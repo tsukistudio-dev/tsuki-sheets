@@ -1,0 +1,42 @@
+name: Tsuki package
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        default: main
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+          key: pkg-${{ matrix.arch }}
+      - name: Install WiX
+        run: dotnet tool install --global wix --version 5.0.2
+      - name: Package (unsigned)
+        shell: pwsh
+        run: pwsh packaging/windows/package.ps1 -Arch ${{ matrix.arch }}
+      - name: Checksums
+        shell: pwsh
+        run: |
+          $lines = Get-ChildItem dist\release -File | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
+          $lines | Set-Content -Path sha256.tmp -Encoding ascii
+          Move-Item sha256.tmp dist\release\SHA256SUMS-${{ matrix.arch }}.txt
+          Get-Content dist\release\SHA256SUMS-${{ matrix.arch }}.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tsuki-package-${{ matrix.arch }}
+          path: dist/release
