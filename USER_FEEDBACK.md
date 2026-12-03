@@ -63,3 +63,10 @@ Found 2 vulnerabilities and 9 warnings. Fixed in commit 51e1619 (CI gate green):
 - Silent MSI install (x64): msiexec exit code 0; files landed in `%LOCALAPPDATA%\Programs\Tsuki Studio\Tsuki Sheets` (gridcraft.exe, gridcraft-cli.exe, NOTICE, ATTRIBUTION.md).
 - Portable gridcraft.exe launched: still running after 20 s, window title "Book1". A screenshot of the Windows desktop (1024x768 session) shows the window with a blank workbook, ribbon and status bar rendering. No update dialog appeared.
 - Not tested: opening/saving files in the GUI, ARM64 (no ARM runner used), uninstall and upgrade, SmartScreen behaviour on a normal user machine, DPI scaling, fonts on a real display, installed-app launch from the Start menu, file associations.
+
+## Opening fixtures in the Windows GUI (run 47163641960, v0.1.0-alpha.3, windows-latest, en-US session)
+
+gridcraft.exe with an .xlsx path on the command line opened all four tried fixtures (gc_table_thisrow, gc_sort_collation, gc_text_codes_de, gc_normal_font_arial10); each window was still running 15 s later with the file name in the title. Screenshots read directly:
+- gc_sort_collation: the SORT result column reads _x, 1, 10, 2, a c, ab, AB, a-b, ac, a-c, apfel, Apfel, Ärger, JO30-WE01-EGH, JO30-WE-1-, x_, x01, x-1, Zebra, which matches the Excel de-DE order stated in the fixture. #890 fix confirmed in the Windows GUI.
+- gc_text_codes_de: the TEXT results still show the German codes unconverted (TT.10.JJJJ, JJJJ-10-TT, TTTT), unlike Excel de-DE's cached values. So the defect is also present in the GUI, with an en-US system locale. Whether it differs under a German region setting was not tested.
+Not tested: saving from the GUI, other fixtures, opening via File > Open, drag and drop.
