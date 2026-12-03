@@ -29,3 +29,11 @@ Run: https://github.com/tsukistudio-dev/tsuki-sheets/actions/runs/47041345650 (c
 Not yet examined: gc_table_thisrow (needs Excel to test), gc_normal_font_*, gc_shared_image, gc_legacy_to_array*, gc_table_header_newline (round trip comparison of styles/XML not yet done).
 
 Update 2026-12-03 (later): #890 fixed on Tsuki main by selectively integrating upstream PR #3458 (verified: gc_sort_collation output equals the German Excel order). #889 coercion fixtures need the app's regional setting (crates/core/src/region.rs) set to de-DE; the default en-US results (e.g. "107,689"*1 = 107689) are correct for en-US, so that part is still "not tested under de-DE". TEXT() German format codes and CELL() German info types remain open defects.
+
+## Additional fixture results (headless, CI run 47043293023 artifacts)
+
+Checked against the expectation text embedded in each fixture, values only (no Excel run by Tsuki):
+- gc_table_thisrow: D2 = 2.5 as expected; all Total/Share cells filled. Not reproduced as a calculation bug. Whether Excel opens the saved file cleanly was not tested (no Excel).
+- gc_table_header_newline: LEN of the two header cells = 16 and 11 as expected. Not reproduced for the value. The saved-XML table header check is not done.
+- gc_legacy_to_array_small: all 25 formula cells computed with plausible values. No Excel oracle exists in the fixture, so correctness is not claimed.
+Still untested: normal-font fixtures (needs styles.xml diff), shared image, fonts/antialiasing (#2099), graphics (#3847).
