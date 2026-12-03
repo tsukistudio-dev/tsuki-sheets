@@ -1,0 +1,34 @@
+name: Tsuki screenshots
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        default: main
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - name: Software Vulkan
+        run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers libvulkan1 fonts-noto-core fonts-dejavu-core
+      - name: Render offscreen
+        run: |
+          mkdir -p shots
+          for s in sales budget grades; do
+            cargo run --release -p gridcraft-ui-egui --example snapshot -- --sample "$s" --size 1280x800 --scale 1 "shots/tsuki-$s.png" 2>&1 | tail -5
+          done
+          cargo run --release -p gridcraft-ui-egui --example snapshot -- --sample sales --size 1280x800 --scale 1 --dark "shots/tsuki-sales-dark.png" 2>&1 | tail -5
+          ls -l shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tsuki-shots
+          path: shots
