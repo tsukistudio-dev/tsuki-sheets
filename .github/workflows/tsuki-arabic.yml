@@ -1,0 +1,30 @@
+name: Tsuki arabic render
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        default: main
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - name: Software Vulkan
+        run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers libvulkan1 fonts-noto-core fonts-dejavu-core
+      - name: Render Arabic text
+        run: |
+          mkdir -p shots
+          cargo run --release -p gridcraft-ui-egui --example snapshot -- --size 1280x500 --scale 1 --cmd 'cell.set={"cell":"B2","input":"مرحبا بالعالم"}' --cmd 'cell.set={"cell":"B3","input":"الإجمالي: 1234"}' --cmd 'cell.set={"cell":"B4","input":"Mixed نص and English"}' shots/tsuki-arabic.png 2>&1 | tail -5
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tsuki-arabic
+          path: shots
