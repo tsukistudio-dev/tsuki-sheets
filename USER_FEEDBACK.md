@@ -57,3 +57,9 @@ Offscreen render of the UI with Arabic entered through `cell.set`: the letters a
 ## Dependency audit (cargo audit, CI run 47143277398)
 
 Found 2 vulnerabilities and 9 warnings. Fixed in commit 51e1619 (CI gate green): tokio 1.53.2 to 1.54.1 (RUSTSEC-2026-0386, unsound AsyncFd) and webpki-root-certs 1.0.9 to 1.0.12 (RUSTSEC-2026-0383, distrusted roots). Still open: `url` 2.5.8 (RUSTSEC-2026-0592, stack overflow in Url::origin() on nested blob: URLs; patched in 2.5.9, but `cargo update -p url` did not move it, cause not yet found). Unmaintained or yanked only: chrono, proc-macro-error, zbus_names, zvariant, zvariant_derive, async-executor, clipboard-win, pin-project-lite. This is dependency scanning only, not a full security review.
+
+## First real Windows test (GitHub Actions windows-latest, run 47159667754, release v0.1.0-alpha.3)
+
+- Silent MSI install (x64): msiexec exit code 0; files landed in `%LOCALAPPDATA%\Programs\Tsuki Studio\Tsuki Sheets` (gridcraft.exe, gridcraft-cli.exe, NOTICE, ATTRIBUTION.md).
+- Portable gridcraft.exe launched: still running after 20 s, window title "Book1". A screenshot of the Windows desktop (1024x768 session) shows the window with a blank workbook, ribbon and status bar rendering. No update dialog appeared.
+- Not tested: opening/saving files in the GUI, ARM64 (no ARM runner used), uninstall and upgrade, SmartScreen behaviour on a normal user machine, DPI scaling, fonts on a real display, installed-app launch from the Start menu, file associations.
