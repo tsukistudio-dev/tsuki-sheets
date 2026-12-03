@@ -27,4 +27,26 @@ No single "percent similar to Excel" is given on purpose. Upstream's own estimat
 | Brand | Name, icon, About page credit | V (source) | CI gate pass; not seen on screen yet |
 
 ## Spec sections not yet started by Tsuki
-Tsuki Query (Power Query alternative), data model/measures, VBA runtime, scripting API, workbook health check/compare/dependency explorer/dashboard builder, optional AI assistance, installer rebrand (MSI strings), ARM64 package, localization of Arabic UI, performance benchmark runs, security review, user/developer guides. Upstream may already cover parts (e.g. DAX engine crate, MCP server); Tsuki has not audited them.
+Tsuki Query (Power Query alternative), data model/measures, VBA runtime, scripting API, workbook health check/compare/dependency explorer/dashboard builder, optional AI assistance, localization of Arabic UI, security review, user/developer guides. Upstream may already cover parts (e.g. DAX engine crate, MCP server); Tsuki has not audited them.
+
+## Evidence: performance benchmark (verified, CI run 47059063310)
+
+`cargo xtask bench` on a GitHub Actions Linux runner (Xeon 6975P-C, 4 vCPU, 15 GB). 100000 rows, 7 reps, median. Upstream baseline file absent, so this is one data point, not a comparison with Excel.
+
+| scenario | median |
+|---|---|
+| edit under 100000-deep running sum | 186 ms |
+| edit read by 100000 formulas | 147 ms |
+| edit under 100 SUMIFS over 100000 rows | 628 ms |
+| edit under 100 XLOOKUPs over 100000 rows | 294 ms |
+| enter 100000 formulas in one paste | 613 ms |
+| full recalc, 300000 formulas | 785 ms |
+| sort 100000 rows x 3 cols | 92.7 ms |
+| save 100000-row model as XLSX | 532 ms |
+| open the model from XLSX (with recalc) | 2062 ms |
+
+No Excel timing was measured, so no speed comparison is claimed.
+
+## Evidence: packaging (verified in CI, not installed)
+
+MSI and portable zip build for Windows x64 and ARM64 (run 47071382215, release v0.1.0-alpha.2). The installer policy check passes. Never installed or launched on Windows; unsigned.
