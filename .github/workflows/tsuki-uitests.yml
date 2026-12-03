@@ -1,0 +1,23 @@
+name: Tsuki UI tests (no fail-fast)
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        default: main
+permissions:
+  contents: read
+jobs:
+  ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - uses: taiki-e/install-action@nextest
+      - name: Run ui-egui tests, report every failure
+        run: cargo nextest run -p gridcraft-ui-egui --no-fail-fast 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tee ui.log | grep -E 'FAIL \[|Summary' | sort -u
