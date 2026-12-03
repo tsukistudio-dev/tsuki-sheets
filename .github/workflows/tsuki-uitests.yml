@@ -23,4 +23,4 @@ jobs:
         run: cargo nextest run -p gridcraft-ui-egui --no-fail-fast --failure-output final 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tee ui.log | grep -E 'FAIL \[|Summary' | sort -u
       - name: Failure details
         if: always()
-        run: grep -E 'panicked at|left:|right:|assertion|^ *(FAIL|STDERR)|Error|unexpected|violation' ui.log | cut -c1-400 | head -80
+        run: grep -E -A2 'panicked at|left:|right:|assertion|^ *(FAIL|STDERR)|Error|unexpected|violation' ui.log | cut -c1-600 | head -120
