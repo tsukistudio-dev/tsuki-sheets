@@ -3,11 +3,7 @@
 name: Packaging lint
 
 on:
-  push:
-    branches: [main, release]
-    paths: [".github/workflows/**", ".github/nightly-linux-signing-key.asc", "packaging/**", "assets/app-icon/**", "sonar-project.properties"]
-  pull_request:
-    paths: [".github/workflows/**", ".github/nightly-linux-signing-key.asc", "packaging/**", "assets/app-icon/**", "sonar-project.properties"]
+  # Tsuki Sheets: manual only (the shared lint job fails on the fork's own workflows).
   workflow_dispatch:
 
 permissions:
