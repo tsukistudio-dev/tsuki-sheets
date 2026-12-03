@@ -21,9 +21,10 @@ pub(super) fn about(ui: &mut egui::Ui, d: &mut Dialog) {
                 ui.label(egui::RichText::new(format!("Built from {commit}")).small());
             }
             ui.add_space(4.0);
-            ui.label("A clean-room, open-source, Rust-native spreadsheet. Part of ArtCraft.");
-            ui.hyperlink_to("getartcraft.com/apps/gridcraft", "https://getartcraft.com/apps/gridcraft");
-            ui.hyperlink_to("Join the ArtCraft Discord", "https://discord.gg/artcraft");
+            ui.label("An open-source, Rust-native spreadsheet by Tsuki Studio.");
+            ui.label("Based on GridCraft by the ArtCraft team (MIT OR Apache-2.0). Upstream copyright and licence notices are kept in the LICENSE and NOTICE files.");
+            ui.hyperlink_to("Source code", "https://github.com/tsukistudio-dev/tsuki-sheets");
+            ui.hyperlink_to("Upstream: GridCraft", "https://github.com/storytold/gridcraft");
         }
     }
 }
