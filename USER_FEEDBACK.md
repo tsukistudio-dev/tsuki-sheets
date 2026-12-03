@@ -37,3 +37,7 @@ Checked against the expectation text embedded in each fixture, values only (no E
 - gc_table_header_newline: LEN of the two header cells = 16 and 11 as expected. Not reproduced for the value. The saved-XML table header check is not done.
 - gc_legacy_to_array_small: all 25 formula cells computed with plausible values. No Excel oracle exists in the fixture, so correctness is not claimed.
 Still untested: normal-font fixtures (needs styles.xml diff), shared image, fonts/antialiasing (#2099), graphics (#3847).
+
+## Normal font round trip (headless XML diff, original vs saved file)
+
+gc_normal_font_aptos and gc_normal_font_arial10: the Normal font name and size are preserved after save (Aptos Narrow 11, Arial 10). The saved file adds a theme colour and family to the font and writes `<sheetFormatPr defaultRowHeight="15"/>` for both, including the Arial 10 case. Whether Excel then shows a different default row height than for the original file was not tested (no Excel, no Windows rendering). Recorded as an observation, not a confirmed bug. Fonts and antialiasing rendering (#2099) remain untested.
