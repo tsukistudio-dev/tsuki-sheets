@@ -45,3 +45,7 @@ gc_normal_font_aptos and gc_normal_font_arial10: the Normal font name and size a
 ## TEXT()/CELL() with German format codes: code-level finding
 
 A case-insensitive search of crates/ and apps/ for the German year code finds it in no Rust file, including the format parser (crates/numfmt/src). So TEXT() does not understand locale-specific format letters (T, M, J; decimal comma) at all. This matches the reproduced fixture results (gc_text_codes_de 7/7 wrong). Fixing it needs a locale input for TEXT() that the engine does not currently have; the file itself does not record the locale (Excel decides from the user's regional setting). Next step: design a minimal fix (workbook/Region setting passed to TEXT and CELL) and test it under de-DE. Not fixed yet.
+
+### TEXT() locale fix: scoping (not implemented)
+
+TEXT is evaluated in crates/calc/src/eval/call.rs and calls `gridcraft_numfmt::text_function(value, code, date_system)`. Neither receives a locale; `Region` lives in crates/core and is a UI-level setting. A fix needs (a) a locale/region field readable through `self.host.workbook()` or the host, (b) a code translation step (e.g. de-DE: T->d, M->m, J->y, TT/TTT/TTTT, JJ/JJJJ, decimal comma and thousands dot) in front of `NumberFormat::parse_cached`, (c) tests for de-DE for the fixtures gc_text_codes_de and gc_cell_info_de. Risk: changes core evaluation semantics and will conflict with upstream if upstream adds its own locale model, so check upstream PRs #2036/#2037/#2787 first.
