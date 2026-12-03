@@ -1,0 +1,26 @@
+name: Tsuki regenerate
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch to regenerate generated files for"
+        required: true
+permissions:
+  contents: read
+jobs:
+  regen:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - run: cargo xtask keytips
+      - run: git diff > regen.patch; wc -l regen.patch; git diff --stat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: regen-patch
+          path: regen.patch
