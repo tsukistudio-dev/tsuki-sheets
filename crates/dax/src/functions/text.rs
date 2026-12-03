@@ -43,7 +43,10 @@ pub static FUNCTIONS: &[FunctionSpec] = &[
          predicate, assuming without validating that different input combinations produce \
          different output strings. Choose a delimiter that cannot occur ambiguously in the \
          values, and remember that the delimiter itself is not escaped.",
-        &["COMBINEVALUES ( \" | \", Customer[Customer Name], Customer[Customer Code] )", "COMBINEVALUES ( \"-\", \"Tsuki Sheets\", \"2024\", \"Q1\" )"],
+        &[
+            "COMBINEVALUES ( \" | \", Customer[Customer Name], Customer[Customer Code] )",
+            "COMBINEVALUES ( \"-\", \"Tsuki Sheets\", \"2024\", \"Q1\" )",
+        ],
     ),
     spec(
         "CONCATENATE",
