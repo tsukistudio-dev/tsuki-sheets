@@ -9,6 +9,7 @@
 
 use serde::{Deserialize, Serialize};
 
+mod ar;
 mod cs;
 mod de;
 mod el;
@@ -54,10 +55,11 @@ pub enum Language {
     Vi,
     Nl,
     Ro,
+    Ar,
 }
 
 impl Language {
-    pub const ALL: [Self; 19] = [
+    pub const ALL: [Self; 20] = [
         Self::En,
         Self::Es,
         Self::El,
@@ -110,6 +112,7 @@ impl Language {
             Self::Vi => "Tiếng Việt",
             Self::Nl => "Nederlands",
             Self::Ro => "Română",
+            Self::Ar => "العربية",
         }
     }
 
@@ -135,6 +138,7 @@ impl Language {
             Self::Vi => "vi",
             Self::Nl => "nl",
             Self::Ro => "ro",
+            Self::Ar => "ar",
         }
     }
 
@@ -169,6 +173,7 @@ impl Language {
             "vi" => Some(Self::Vi),
             "nl" => Some(Self::Nl),
             "ro" => Some(Self::Ro),
+            "ar" => Some(Self::Ar),
             _ => None,
         }
     }
@@ -235,6 +240,7 @@ impl Language {
             Self::Vi => vi::translate(text),
             Self::Nl => nl::translate(text),
             Self::Ro => ro::translate(text),
+            Self::Ar => ar::translate(text),
         }
     }
 
@@ -777,6 +783,17 @@ mod tests {
     }
 
     #[test]
+    fn arabic_translates_the_ribbon_and_keeps_placeholders() {
+        assert_eq!(Language::Ar.tr("Home"), "الصفحة الرئيسية");
+        assert_eq!(Language::Ar.tr("Page {page} of {pages}"), "صفحة {page} من {pages}");
+        assert_eq!(Language::Ar.tr("{n} min ago"), "منذ {n} دقيقة");
+        assert_eq!(Language::Ar.code(), "ar");
+        assert!(Language::for_picker().contains(&Language::Ar));
+        // A label without a translation falls back to English.
+        assert_eq!(Language::Ar.tr("A label that no catalog has"), "A label that no catalog has");
+    }
+
+    #[test]
     fn tags_reduce_to_remaining_supported_languages() {
         assert_eq!(Language::from_tag("uk-XX"), Some(Language::Uk));
         assert_eq!(Language::parse("uk"), Some(Language::Uk));
@@ -788,6 +805,8 @@ mod tests {
         assert_eq!(Language::from_tag("ro-RO"), Some(Language::Ro));
         assert_eq!(Language::from_tag("ro_MD.UTF-8"), Some(Language::Ro));
         assert_eq!(Language::parse("ro"), Some(Language::Ro));
+        assert_eq!(Language::from_tag("ar-EG"), Some(Language::Ar));
+        assert_eq!(Language::parse("ar"), Some(Language::Ar));
     }
     #[test]
     fn an_unset_language_preference_is_english_until_the_app_applies_the_system_one() {
