@@ -10,3 +10,20 @@ Baseline: upstream a4d025e (0.20.0). Upstream tracker had 1443 open issues on 20
 | UF-003 | Excel reports repair of /xl/styles.xml after GridCraft open+save | https://github.com/storytold/gridcraft/issues/2630 | unknown | 2026-10-26 | P0 | File opens with no repair prompt | Repair prompt, styles.xml format records repaired | Issue closed upstream 2026-11-03 | Verify fix, add round-trip test | xlsx styles round trip | Not yet tested | none |
 | UF-004 | Excel graphics not recognised / distorted / placeholders | https://github.com/storytold/gridcraft/issues/3847 | unknown (Windows 11) | 2026-11-12 | P1 | All shapes/pictures preserved | Only some graphics load, distorted | Issue open, needs info | Obtain fixture, audit drawing parts import | drawing round trip | Not yet tested | none |
 | UF-005 | Implicit intersection becomes spill | https://github.com/storytold/gridcraft/issues/410 (cited in #891) | 0.5.0 | 2026-10 | P0 | Legacy formulas keep @ semantics | #SPILL! in 242 cells of one workbook | Not yet tested | Preserve legacy flag, implicit intersection | KNUFFIXX fixtures | Not yet tested | none |
+
+## Fixture run results (unmodified upstream 0.20.0 CLI, Linux CI, 2026-12-03)
+
+Run: https://github.com/tsukistudio-dev/tsuki-sheets/actions/runs/47041345650 (calc oracle + round trip) and .../47043293023 (computed values). Fixtures: https://github.com/KNUFFIXX/artcraft-fixtures (MIT OR Apache-2.0).
+
+| Fixture | Related issue | Result on baseline |
+|---|---|---|
+| gc_text_codes_de | #889 (TEXT with German format codes) | REPRODUCED: 7 of 7 formulas differ from Excel's cached values |
+| gc_cell_info_de | #889 (CELL German info types) | REPRODUCED: 6 of 7 differ |
+| gc_sort_collation | #890 | REPRODUCED: SORT/SORTBY order by code point; Excel (de-DE) order differs (`_x`,1,10,2,a c,ab,AB,a-b,...) |
+| gc_coerce_de, gc_probe_dates_de | #889 | Output differs from the de-DE Excel expectation (e.g. "107,689"*1 gives 107689, German dates give #VALUE!). These fixtures assume a German regional setting; whether the app has a regional-setting switch to test against is NOT yet checked, so not counted as a confirmed bug |
+| gc_implicit_intersection | #410 | NOT reproduced: H9=450, I9=1800, J9=901, K9=5500, L9=900 match the fixture's expected values |
+| gc_scoped_names | #410 | Calc sheet values match expected (H9=450, I9=900); Other sheet not inspected yet |
+| gc_formula_whitespace, gc_spill_single, gc_sumproduct_if_da, gc_table_filter_da, gc_text_cr | #1490/#1491/#64/..., #1488 | NOT reproduced: all formulas match cached Excel values, no round trip differences |
+| all 19 files | | 0 round trip failures, 0 files failed to open |
+
+Not yet examined: gc_table_thisrow (needs Excel to test), gc_normal_font_*, gc_shared_image, gc_legacy_to_array*, gc_table_header_newline (round trip comparison of styles/XML not yet done).
