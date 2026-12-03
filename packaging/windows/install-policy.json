@@ -1,7 +1,7 @@
 {
   "id": "gridcraft",
-  "name": "GridCraft",
-  "upgradeCode": "5511327B-F305-41BE-92D0-EB84944E7C4D",
+  "name": "Tsuki Sheets",
+  "upgradeCode": "DF653096-0ADF-4374-BE11-4997F9B1A683",
   "sources": [
     "gridcraft.wxs"
   ],
@@ -21,127 +21,127 @@
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.Workbook",
+      "Software\\Classes\\TsukiSheets.Workbook",
       "",
-      "GridCraft Workbook"
+      "Tsuki Sheets Workbook"
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.Workbook\\DefaultIcon",
+      "Software\\Classes\\TsukiSheets.Workbook\\DefaultIcon",
       "",
       "\"[#GridcraftExe]\",0"
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.Workbook\\shell\\open\\command",
+      "Software\\Classes\\TsukiSheets.Workbook\\shell\\open\\command",
       "",
       "\"[#GridcraftExe]\" \"%1\""
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.TextData",
+      "Software\\Classes\\TsukiSheets.TextData",
       "",
-      "GridCraft Text Data"
+      "Tsuki Sheets Text Data"
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.TextData\\DefaultIcon",
+      "Software\\Classes\\TsukiSheets.TextData\\DefaultIcon",
       "",
       "\"[#GridcraftExe]\",0"
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.TextData\\shell\\open\\command",
+      "Software\\Classes\\TsukiSheets.TextData\\shell\\open\\command",
       "",
       "\"[#GridcraftExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.xlsx\\OpenWithProgids",
-      "GridCraft.Workbook",
-      "GridCraft.Workbook"
+      "TsukiSheets.Workbook",
+      "TsukiSheets.Workbook"
     ],
     [
       "-1",
       "Software\\Classes\\.xlsm\\OpenWithProgids",
-      "GridCraft.Workbook",
-      "GridCraft.Workbook"
+      "TsukiSheets.Workbook",
+      "TsukiSheets.Workbook"
     ],
     [
       "-1",
       "Software\\Classes\\.xlsb\\OpenWithProgids",
-      "GridCraft.Workbook",
-      "GridCraft.Workbook"
+      "TsukiSheets.Workbook",
+      "TsukiSheets.Workbook"
     ],
     [
       "-1",
       "Software\\Classes\\.ods\\OpenWithProgids",
-      "GridCraft.Workbook",
-      "GridCraft.Workbook"
+      "TsukiSheets.Workbook",
+      "TsukiSheets.Workbook"
     ],
     [
       "-1",
       "Software\\Classes\\.csv\\OpenWithProgids",
-      "GridCraft.TextData",
-      "GridCraft.TextData"
+      "TsukiSheets.TextData",
+      "TsukiSheets.TextData"
     ],
     [
       "-1",
       "Software\\Classes\\.tsv\\OpenWithProgids",
-      "GridCraft.TextData",
-      "GridCraft.TextData"
+      "TsukiSheets.TextData",
+      "TsukiSheets.TextData"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities",
+      "Software\\TsukiSheets\\Capabilities",
       "ApplicationName",
-      "GridCraft"
+      "Tsuki Sheets"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities",
+      "Software\\TsukiSheets\\Capabilities",
       "ApplicationDescription",
       "Open-source spreadsheet for .xlsx, CSV and TSV files"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities\\FileAssociations",
+      "Software\\TsukiSheets\\Capabilities\\FileAssociations",
       ".xlsx",
-      "GridCraft.Workbook"
+      "TsukiSheets.Workbook"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities\\FileAssociations",
+      "Software\\TsukiSheets\\Capabilities\\FileAssociations",
       ".xlsm",
-      "GridCraft.Workbook"
+      "TsukiSheets.Workbook"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities\\FileAssociations",
+      "Software\\TsukiSheets\\Capabilities\\FileAssociations",
       ".csv",
-      "GridCraft.TextData"
+      "TsukiSheets.TextData"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities\\FileAssociations",
+      "Software\\TsukiSheets\\Capabilities\\FileAssociations",
       ".tsv",
-      "GridCraft.TextData"
+      "TsukiSheets.TextData"
     ],
     [
       "-1",
       "Software\\RegisteredApplications",
-      "GridCraft",
-      "Software\\GridCraft\\Capabilities"
+      "Tsuki Sheets",
+      "Software\\TsukiSheets\\Capabilities"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Installer",
+      "Software\\TsukiSheets\\Installer",
       "DesktopShortcut",
       "[DESKTOPSHORTCUT]"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Installer",
+      "Software\\TsukiSheets\\Installer",
       "DesktopShortcutComponent",
       "#1"
     ]
