@@ -20,4 +20,9 @@ jobs:
           cache-on-failure: true
       - uses: taiki-e/install-action@nextest
       - name: Run ui-egui tests, report every failure
-        run: cargo nextest run -p gridcraft-ui-egui --no-fail-fast 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tee ui.log | grep -E 'FAIL \[|Summary' | sort -u
+        run: cargo nextest run -p gridcraft-ui-egui --no-fail-fast --failure-output final 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tee ui.log | grep -E 'FAIL \[|Summary' | sort -u
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-log
+          path: ui.log
