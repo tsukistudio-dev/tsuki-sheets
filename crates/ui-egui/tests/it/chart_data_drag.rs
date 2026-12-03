@@ -209,7 +209,18 @@ fn the_preview_stays_while_the_drag_scrolls_the_chart_away() {
     assert!(values_outline_at(&h, "A1:A8"));
     h.state_mut().view_mut().unwrap().scroll.x = 3000.0;
     h.run_steps(2);
-    assert!(values_outline_at(&h, "A1:A8"), "the dragged block is still previewed");
+    let blues: Vec<_> = {
+        let blue = Tokens::get(&h.ctx).ref_color(0, true);
+        h.output()
+            .shapes
+            .iter()
+            .filter_map(|s| match &s.shape {
+                Shape::Rect(r) if r.stroke.color == blue => Some(r.rect),
+                _ => None,
+            })
+            .collect()
+    };
+    assert!(values_outline_at(&h, "A1:A8"), "the dragged block is still previewed: want {:?}, blue rects {blues:?}", rect(&h, "A1:A8"));
     button(&mut h, target, false);
     assert_eq!(values(&h), "Sheet1!$A$1:$A$8");
 }
