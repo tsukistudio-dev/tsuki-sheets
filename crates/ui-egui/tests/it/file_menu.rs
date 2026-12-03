@@ -114,7 +114,7 @@ fn escape_leaves_file_fields_before_closing_the_view() {
         let copies = h.state().printing.settings.copies;
 
         h.key_press(egui::Key::Escape);
-        // With GridCraft's frame input, as the shells give it: Escape leaves the framework's fields too.
+        // With Tsuki Sheets's frame input, as the shells give it: Escape leaves the framework's fields too.
         crate::support::frames(&mut h, 3);
         assert_eq!(page(&h), Some(page_id), "Esc in {label} keeps File open");
         assert!(!h.ctx.text_edit_focused(), "Esc leaves {label}");
@@ -126,7 +126,7 @@ fn escape_leaves_file_fields_before_closing_the_view() {
         }
 
         h.key_press(egui::Key::Escape);
-        // With GridCraft's frame input, as the shells give it: Escape leaves the framework's fields too.
+        // With Tsuki Sheets's frame input, as the shells give it: Escape leaves the framework's fields too.
         crate::support::frames(&mut h, 3);
         assert_eq!(page(&h), None, "the next Esc returns to the sheet");
     }
@@ -280,7 +280,7 @@ fn file_account_shows_the_version_and_opens_about() {
     // The About dialog also shows the version; it must not be open yet.
     h.get_by_label(env!("CARGO_PKG_VERSION"));
     h.get_by_label(env!("CARGO_PKG_LICENSE"));
-    click(&mut h, "About GridCraft");
+    click(&mut h, "About Tsuki Sheets");
     assert_eq!(h.state().dialog.as_ref().map(|d| d.name()), Some("about"));
     assert_eq!(page(&h), Some("account"), "About opens over the File view, like Protect Workbook on Info");
 }
@@ -802,7 +802,7 @@ fn saving_asks_before_it_drops_a_print_exclusion() {
     // The other format keeps the mark and becomes the workbook's file.
     h.state_mut().run_or_alert("file.save", serde_json::json!({}));
     h.run_steps(3);
-    click(&mut h, "Save as GridCraft Workbook…");
+    click(&mut h, "Save as Tsuki Sheets Workbook…");
     assert_eq!(dialog(&h), None);
     let d = h.state().session.active().unwrap();
     assert!(!d.is_dirty() && d.path.as_deref() == Some(kept.as_str()));
@@ -1010,7 +1010,7 @@ fn closing_goes_on_after_a_second_save_loss_question() {
     let mut h = marked_after_saving(Services { pick_save: Some(Box::new(move |_| Some(target.clone()))), ..Default::default() }, &at("Book.xlsx"));
     request_window_close(&mut h);
     click_commands(&mut h, "Save");
-    let sent = click_commands(&mut h, "Save as GridCraft Workbook…");
+    let sent = click_commands(&mut h, "Save as Tsuki Sheets Workbook…");
     assert!(!sent.contains(&egui::ViewportCommand::Close), "an .xlsx was picked: asked again");
     assert_eq!(dialog(&h).as_deref(), Some("saveLoss"));
     let sent = click_commands(&mut h, "Save Anyway");
@@ -1044,7 +1044,7 @@ fn a_download_asks_before_it_drops_a_print_exclusion() {
     let sink = got.clone();
     let mut h = harness(Services { download: Some(Box::new(move |name, _| sink.lock().unwrap().push(name.to_string()))), ..Default::default() });
     h.state_mut().run("pageLayout.pageSetup", serde_json::json!({"excluded": true})).unwrap();
-    for (answer, kind) in [("Cancel", None), ("Save as GridCraft Workbook…", Some(".json")), ("Save Anyway", Some(".xlsx"))] {
+    for (answer, kind) in [("Cancel", None), ("Save as Tsuki Sheets Workbook…", Some(".json")), ("Save Anyway", Some(".xlsx"))] {
         h.state_mut().run_or_alert("file.save", serde_json::json!({}));
         h.run_steps(3);
         assert_eq!(dialog(&h).as_deref(), Some("saveLoss"));

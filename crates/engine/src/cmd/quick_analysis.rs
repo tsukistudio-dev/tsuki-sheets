@@ -1,7 +1,7 @@
 //! Quick Analysis › Totals: appends totals (or per-cell percentages / running totals) next to a
 //! block of numbers as ordinary formulas, in one undoable edit. The popup in the UI
 //! (`ui.quickAnalysis`) is a thin front end for this command; the control channel, CLI and MCP
-//! call it directly. The layout is GridCraft's own: aggregates go in the row below the block (or
+//! call it directly. The layout is Tsuki Sheets's own: aggregates go in the row below the block (or
 //! the column to its right), per-cell results in a block of the same shape next to it.
 
 use std::collections::BTreeSet;

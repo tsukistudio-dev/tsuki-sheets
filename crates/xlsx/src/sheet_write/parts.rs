@@ -132,7 +132,7 @@ pub(super) fn autofilter_xml(range: RangeRef, criteria: &[(u32, FilterCriterion)
 }
 
 /// The criteria saved in a table's `<autoFilter>`: its own, plus those of a sheet AutoFilter
-/// that starts on the table's header row. GridCraft filters a table through the sheet
+/// that starts on the table's header row. Tsuki Sheets filters a table through the sheet
 /// AutoFilter, but a file can't hold a sheet AutoFilter that overlaps a table (the sheet element
 /// is left out), so without this the criteria would be lost and the rows they hide would reopen
 /// as rows hidden by hand, which SUBTOTAL 1-11 counts.
@@ -366,7 +366,7 @@ pub(super) fn threaded_xml(sheet: &Sheet, ids: &BTreeMap<CellRef, Vec<String>>, 
 pub(crate) fn password_attrs(h: &gridcraft_model::PasswordHash, prefix: &str) -> String {
     let name = |base: &str| crate::sheet_read::password_attr(prefix, base);
     // A SHA-256 digest alone (OpenDocument's form) has no Excel form: the protection is kept
-    // without its password. A password set in GridCraft writes its Excel form.
+    // without its password. A password set in Tsuki Sheets writes its Excel form.
     let Some(h) = h.excel() else { return String::new() };
     match h {
         gridcraft_model::PasswordHash::Sha256Digest(_) | gridcraft_model::PasswordHash::Both { .. } => String::new(),

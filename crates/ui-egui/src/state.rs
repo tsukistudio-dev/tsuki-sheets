@@ -57,7 +57,7 @@ pub(crate) struct PendingSave {
 pub enum SaveLossAnswer {
     /// Save in the format asked for, without what it can't keep.
     Anyway,
-    /// Save as a GridCraft workbook (.json), which keeps it.
+    /// Save as a Tsuki Sheets workbook (.json), which keeps it.
     Json,
     Cancel,
 }

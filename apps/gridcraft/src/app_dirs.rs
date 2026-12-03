@@ -1,4 +1,4 @@
-//! The one place a GridCraft data root is resolved, so the nightly profile and the platform
+//! The one place a Tsuki Sheets data root is resolved, so the nightly profile and the platform
 //! default can never disagree.
 //!
 //! Everything the desktop writes about the user lives under [`config_dir`]: `ui.json`,
@@ -12,8 +12,8 @@ use std::path::PathBuf;
 
 fn default_config_dir(platform: &str, env: &impl Fn(&str) -> Option<OsString>) -> Option<PathBuf> {
     match platform {
-        "macos" => env("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/GridCraft")),
-        "windows" => env("APPDATA").map(|a| PathBuf::from(a).join("GridCraft")),
+        "macos" => env("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/Tsuki Sheets")),
+        "windows" => env("APPDATA").map(|a| PathBuf::from(a).join("Tsuki Sheets")),
         _ => env("XDG_CONFIG_HOME")
             .filter(|v| !v.is_empty())
             .map(PathBuf::from)
@@ -55,11 +55,11 @@ mod tests {
         // The base is joined with the host's own separator, so these hold on any machine the gate
         // runs on: what each platform publishes is the folder name, not how the host spells a slash.
         let appdata = PathBuf::from(r"C:\Users\u\AppData\Roaming");
-        assert_eq!(config_dir_for("windows", &env(&[("APPDATA", &appdata.to_string_lossy())]), None), Some(appdata.join("GridCraft")));
+        assert_eq!(config_dir_for("windows", &env(&[("APPDATA", &appdata.to_string_lossy())]), None), Some(appdata.join("Tsuki Sheets")));
         let home = PathBuf::from("/home/u");
         assert_eq!(
             config_dir_for("macos", &env(&[("HOME", &home.to_string_lossy())]), None),
-            Some(home.join("Library/Application Support/GridCraft"))
+            Some(home.join("Library/Application Support/Tsuki Sheets"))
         );
         assert_eq!(config_dir_for("linux", &env(&[("HOME", &home.to_string_lossy())]), None), Some(home.join(".config").join("gridcraft")));
         assert_eq!(

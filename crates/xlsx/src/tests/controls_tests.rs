@@ -730,7 +730,7 @@ fn vml_only_controls_beside_a_note_are_kept() {
 #[test]
 fn a_note_spelled_in_another_case_or_quote_is_not_kept_beside_the_written_one() {
     // The note's client data reads ObjectType='note': still a note, so the kept drawing drops it
-    // and the note GridCraft writes for the comment is the only one.
+    // and the note Tsuki Sheets writes for the comment is the only one.
     for attr in ["ObjectType='note'", "ObjectType = \"NOTE\"", "ObjectType=\" Note \""] {
         let (wb, report) = read_xlsx(&vml_only_others(false, true, Some(attr))).unwrap();
         assert_eq!(wb.sheet(0).unwrap().comments.len(), 1, "{attr}: {:?}", report.warnings);

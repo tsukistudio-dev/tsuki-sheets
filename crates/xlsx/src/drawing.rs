@@ -289,7 +289,7 @@ fn read_shape(obj: &El, anchor: Anchor) -> Option<Shape> {
         "rightArrow" => ShapeKind::Arrow,
         _ => ShapeKind::Rectangle,
     };
-    // An equation: GridCraft's own source while the marker in the description still matches the
+    // An equation: Tsuki Sheets's own source while the marker in the description still matches the
     // body (another application that edits the Office Math, or the text of a box without Office
     // Math, leaves the description alone, as Excel does), else the Office Math converted back to
     // LaTeX. A box without Office Math whose text was edited is a text box with the edited text,
@@ -298,7 +298,7 @@ fn read_shape(obj: &El, anchor: Anchor) -> Option<Shape> {
     let descr = obj.path(&["nvSpPr", "cNvPr"]).and_then(|c| c.attr("descr")).unwrap_or("");
     let tb = obj.child("txBody");
     let has_math = tb.is_some_and(|tb| crate::omml::find_math(tb, 0).is_some());
-    // The description's source is GridCraft's own only while its marker matches; the saved frame
+    // The description's source is Tsuki Sheets's own only while its marker matches; the saved frame
     // ink belongs to that body alone, not to Office Math another application rewrote.
     let mut own = false;
     let source = match (has_math, described_source(descr)) {
@@ -388,10 +388,10 @@ fn described_source(descr: &str) -> Option<(&str, &str)> {
 }
 
 /// The colour an equation's frame carries (its "ink": the colour of everything the source does
-/// not colour itself). GridCraft saves it on its own Office Math paragraph's `a:endParaRPr`;
+/// not colour itself). Tsuki Sheets saves it on its own Office Math paragraph's `a:endParaRPr`;
 /// another writer's paragraph-end formatting is not that convention, so its first run's colour
 /// stands in, as do the runs of a body without Office Math (one colour throughout: the plain-text
-/// box of an equation outside the subset). The runs of GridCraft's own Office Math cannot stand
+/// box of an equation outside the subset). The runs of Tsuki Sheets's own Office Math cannot stand
 /// in when the source colours some of them (`{\color{green}a}+d` would read back green), so such
 /// a source with no saved ink reads as Automatic, unless every run carries the same colour: that
 /// is how earlier versions saved an explicit ink (on each run, with no paragraph-end fill).

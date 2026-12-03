@@ -991,7 +991,7 @@ const GC_DISTINCT: &str = "<ext uri=\"{80B1AD42-0C9F-45FF-B109-D57FB0F4F0B4}\" x
 #[test]
 fn distinct_count_round_trips_through_a_gridcraft_extension() {
     // The file format's subtotal list has no distinct count: the field is written as Count, which
-    // other readers use, with a GridCraft marker that brings Distinct Count back on open.
+    // other readers use, with a Tsuki Sheets marker that brings Distinct Count back on open.
     let (bytes, table, cache) =
         trend_with(|v| vec![PivotValue { func: PivotFunc::DistinctCount, name: "Distinct Count of Sales".into(), ..v.clone() }]);
     assert!(table.contains("<dataField name=\"Distinct Count of Sales\" fld=\"4\" subtotal=\"count\""), "{table}");

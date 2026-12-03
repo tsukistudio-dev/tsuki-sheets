@@ -478,7 +478,7 @@ fn write_delimited(
             return Err(too_large(format!("more than {} MiB (stopped at row {})", limit >> 20, row + 1)));
         }
     }
-    // A `sep=` line naming the delimiter, which GridCraft and Excel both drop on opening, goes first
+    // A `sep=` line naming the delimiter, which Tsuki Sheets and Excel both drop on opening, goes first
     // when the file wouldn't reopen in the same columns without it: a first row that would read as
     // Excel's `sep=` line (a lone `sep=;` cell) stays data, and output that detection would read
     // with another delimiter (`a,b;x` once `"a,b"` lost its quotes) keeps its own.

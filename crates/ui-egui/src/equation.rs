@@ -170,7 +170,7 @@ const RATEX_TEMPLATES: &[&str] = &[
     "Invalid environment name character: {character}",
 ];
 
-/// A parse error message in the interface language: GridCraft's own checks and RaTeX's fixed
+/// A parse error message in the interface language: Tsuki Sheets's own checks and RaTeX's fixed
 /// messages by their catalog key, RaTeX's messages with a piece of the source by their template.
 fn parse_error_message(lang: crate::i18n::Language, message: &str) -> String {
     let translated = lang.tr_error(message);

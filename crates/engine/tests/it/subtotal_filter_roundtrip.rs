@@ -2,7 +2,7 @@
 //!
 //! Excel (observed in Windows Excel 16 with synthetic workbooks) saves rows a filter hides as plain
 //! `hidden="1"` rows; a hidden row counts as filtered when it lies in an AutoFilter (sheet or table)
-//! that has criteria. Excel can't hold a sheet AutoFilter that overlaps a table, so GridCraft saves
+//! that has criteria. Excel can't hold a sheet AutoFilter that overlaps a table, so Tsuki Sheets saves
 //! a table's filter in the table part and never creates a sheet AutoFilter over part of a table.
 
 use gridcraft_core::{CellRef, Value};

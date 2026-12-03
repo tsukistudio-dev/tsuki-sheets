@@ -7,7 +7,7 @@
 //! runs that program confined, with the given read and executable paths and the system's shared
 //! libraries, and passes its output and exit status through; its own lines then go to standard
 //! error. Every path is absolute. Exit status: 0 when every attempt is
-//! as required (or the program succeeded), 1 otherwise (a refused launch included), 2 when GridCraft
+//! as required (or the program succeeded), 1 otherwise (a refused launch included), 2 when Tsuki Sheets
 //! has no sandbox for this kind of system.
 
 use std::ffi::OsString;

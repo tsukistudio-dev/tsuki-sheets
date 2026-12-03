@@ -3,7 +3,7 @@
 //! The opener is spawned by absolute path where the platform has a fixed one: a bare program name
 //! on Windows is searched for in the application's own directory (and the current directory)
 //! before System32 and the Windows directory, so an `explorer.exe` planted next to a portable
-//! GridCraft would run with the user's session. The target never becomes an option of the opener,
+//! Tsuki Sheets would run with the user's session. The target never becomes an option of the opener,
 //! and on Windows the characters Explorer's own command-line parser treats specially are
 //! percent-encoded. Pure functions, so the tests run on every OS.
 

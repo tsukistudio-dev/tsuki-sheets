@@ -184,7 +184,7 @@ pub(super) fn cf_rule_xml(cf: &CondFormat, priority: u32, out: &mut Out) -> Stri
 }
 
 /// The x14 rule a solid data bar's `cfRule` links to (it holds the fill); `None` for other rules.
-/// GridCraft draws negative values in the bar's colour from the low end, with no axis; the x14
+/// Tsuki Sheets draws negative values in the bar's colour from the low end, with no axis; the x14
 /// defaults are an automatic axis and a separate negative colour, so both are written out.
 pub(super) fn solid_bar_x14(cf: &CondFormat, priority: u32) -> Option<String> {
     let CfRule::DataBar { min, max, gradient: false, .. } = &cf.rule else { return None };

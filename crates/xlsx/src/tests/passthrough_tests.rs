@@ -280,7 +280,7 @@ fn assert_kept_sheet_parts(u: &Unpacked, sheet: &str, sx: &str) {
     assert!(pos("<pageSetup") < pos("<legacyDrawing") && pos("<legacyDrawing") < pos("<oleObjects") && pos("<oleObjects") < pos("<controls"));
     // Query table: a sheet relationship only.
     assert!(u.rels(sheet).iter().any(|r| r.1.ends_with("/queryTable") && u.parts.get(&r.2).is_some_and(|b| b == QUERY_TABLE.as_bytes())));
-    // One VML drawing: the kept control shapes plus GridCraft's note, in a fresh shape block.
+    // One VML drawing: the kept control shapes plus Tsuki Sheets's note, in a fresh shape block.
     let vml_id = attr_of(sx, "legacyDrawing", "r:id");
     let vml_part = u.target(sheet, &vml_id).1;
     let vml = u.text(&vml_part);
@@ -386,7 +386,7 @@ fn damaged_kept_content_is_dropped_without_failing_the_read() {
         ("rId4", "customXml", "../customXml/missing.xml"),
         // A cycle: item1 → itemProps1 → item1.
         ("rId5", "customXml", "../customXml/item1.xml"),
-        // Kept content that points into a part GridCraft rewrites.
+        // Kept content that points into a part Tsuki Sheets rewrites.
         ("rId6", "customXml", "../customXml/item2.xml"),
         // Damaged rels behind a kept part.
         ("rId7", "connections", "connections.xml"),
@@ -860,7 +860,7 @@ fn file_version_and_calc_features_survive_a_save() {
         assert!(text.contains(&format!("<extLst>{x15}{calc_features}</extLst>")), "{text}");
     }
 
-    // A workbook that had neither gets a <fileVersion> naming GridCraft (#1699), kept on the next
+    // A workbook that had neither gets a <fileVersion> naming Tsuki Sheets (#1699), kept on the next
     // save, and no calcFeatures: Excel recalculates it on open.
     let new = write_xlsx(&gridcraft_model::Workbook::new()).unwrap();
     let (reread, _) = read_xlsx(&new).unwrap();
@@ -883,7 +883,7 @@ const HF_VML: &str = r##"<xml xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="u
 const NOTE_VML: &str = r##"<xml xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><o:shapelayout v:ext="edit"><o:idmap v:ext="edit" data="1"/></o:shapelayout><v:shape id="_x0000_s1027" type="#_x0000_t202" style="position:absolute"><v:textbox><div>old note<br></div></v:textbox><x:ClientData ObjectType="Note"><x:Row>0</x:Row><x:Column>0</x:Column></x:ClientData></v:shape></xml>"##;
 
 /// #1257: a letterhead in the header and a picture in the footer (`&G`), drawn from a VML part
-/// that `<legacyDrawingHF>` names, next to a note whose VML drawing GridCraft rewrites.
+/// that `<legacyDrawingHF>` names, next to a note whose VML drawing Tsuki Sheets rewrites.
 fn header_picture_package() -> Vec<u8> {
     let types = r#"<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/comments1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/></Types>"#;
     let workbook = format!(
@@ -1083,7 +1083,7 @@ fn pivot_tables_on_another_workbook_survive_a_save() {
     for by_name in [false, true] {
         let src = ext_pivot_package(by_name, false, "externalLinkPath");
         let (wb, rep) = read_xlsx(&src).unwrap();
-        // Not modelled (GridCraft can't refresh it), but said so.
+        // Not modelled (Tsuki Sheets can't refresh it), but said so.
         assert!(wb.sheets.iter().all(|s| s.pivots.is_empty()));
         assert!(rep.warnings.iter().any(|w| w.contains("Ext1") && w.contains("another workbook")), "{:?}", rep.warnings);
         assert!(!rep.warnings.iter().any(|w| w.contains("dropped")), "{:?}", rep.warnings);
@@ -1155,7 +1155,7 @@ fn written_pivot_caches_do_not_reuse_kept_cache_ids() {
     use gridcraft_core::{CellRef, Value};
     use gridcraft_model::{Cell, PivotField, PivotTable, PivotValue};
     let (mut wb, _) = read_xlsx(&ext_pivot_package(false, false, "externalLinkPath")).unwrap();
-    // A PivotTable GridCraft models, on a list on "More".
+    // A PivotTable Tsuki Sheets models, on a list on "More".
     {
         let more = wb.sheet_mut(1).unwrap();
         for (a, v) in [("D1", Value::text("K")), ("E1", Value::text("V")), ("D2", Value::text("a")), ("E2", Value::number(2.0))] {
@@ -1263,7 +1263,7 @@ struct ConnPkg {
     big_model: bool,
     /// `xl/connections.xml` and its workbook relationship.
     connections: bool,
-    /// The connections part has a relationship to content GridCraft rewrites (so it can't be kept).
+    /// The connections part has a relationship to content Tsuki Sheets rewrites (so it can't be kept).
     connections_blocked: bool,
     /// The connection the Data Model cache names.
     model_connection: u32,
@@ -1374,7 +1374,7 @@ fn kept_bytes(wb: &gridcraft_model::Workbook) -> usize {
 #[test]
 fn pivot_tables_on_the_data_model_and_a_connection_survive_a_save() {
     let (wb, rep) = read_xlsx(&conn_pivot_package(CONN_PKG)).unwrap();
-    assert!(wb.sheets.iter().all(|s| s.pivots.is_empty()), "not modelled: GridCraft can't refresh them");
+    assert!(wb.sheets.iter().all(|s| s.pivots.is_empty()), "not modelled: Tsuki Sheets can't refresh them");
     assert!(rep.warnings.iter().any(|w| w.contains("OnModel") && w.contains("Data Model")), "{:?}", rep.warnings);
     assert!(rep.warnings.iter().any(|w| w.contains("OnConnection") && w.contains("a data connection")), "{:?}", rep.warnings);
     assert!(rep.warnings.iter().any(|w| w.contains("Data Model is kept")), "{:?}", rep.warnings);
@@ -1589,7 +1589,7 @@ const CHART_RELS: &[(&str, &str, &str)] = &[
     ("rId3", "chartUserShapes", "../drawings/drawing2.xml"),
 ];
 
-/// A column chart with what GridCraft's chart model doesn't hold: a title taken from a cell on
+/// A column chart with what Tsuki Sheets's chart model doesn't hold: a title taken from a cell on
 /// another sheet, a title and a chart-wide font size, a series line dash, one point's colour, gap
 /// width and overlap, axis bounds and an axis number format.
 fn formatted_chart_xml() -> String {
@@ -1692,7 +1692,7 @@ fn a_moved_and_resized_kept_chart_keeps_its_xml() {
     let u = Unpacked::new(&out);
     u.assert_valid();
     assert_eq!(u.text(&written_chart(&u)), chart);
-    // The drawing, which GridCraft writes, has the new position.
+    // The drawing, which Tsuki Sheets writes, has the new position.
     let (wb2, _) = read_xlsx(&out).unwrap();
     let a = wb2.sheet(0).unwrap().charts[0].anchor;
     assert_eq!(a.cell, moved.cell);

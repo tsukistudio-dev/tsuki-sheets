@@ -1,7 +1,7 @@
 //! Excel-compatible password hashes for protection (ECMA-376 Part 1 §18.2.29 and §18.3.1.66
 //! attribute sets): the legacy 16-bit hash (`password="CC1A"`) and the iterated, salted hash
 //! (`algorithmName`, `hashValue`, `saltValue`, `spinCount`); and the unsalted SHA-256 digest
-//! OpenDocument stores (`table:protection-key`). A sheet or workbook password set in GridCraft
+//! OpenDocument stores (`table:protection-key`). A sheet or workbook password set in Tsuki Sheets
 //! keeps both an Excel form and the SHA-256 one, so it survives saving in either format (edit
 //! ranges keep only the Excel form). Protection is a convenience, not security, but verification
 //! really checks the password: an unsupported variant is refused, never accepted.
@@ -30,14 +30,14 @@ pub enum PasswordHash {
     /// `table:protection-key-digest-algorithm` (§19.702) names SHA-256. A writer writes both
     /// attributes; a key under any other or no digest algorithm is not this form.
     Sha256Digest(String),
-    /// A password set in GridCraft, kept in the form each file format stores: Excel's hash
+    /// A password set in Tsuki Sheets, kept in the form each file format stores: Excel's hash
     /// (which verifies it) and the SHA-256 digest.
     Both { excel: Box<PasswordHash>, odf: String },
 }
 
-/// How a [`PasswordHash`] is saved in a GridCraft JSON workbook. A password set in GridCraft
+/// How a [`PasswordHash`] is saved in a Tsuki Sheets JSON workbook. A password set in Tsuki Sheets
 /// (`Both` with an iterated Excel form, the usual case) is saved in the `Iterated` shape older
-/// GridCraft versions read, with the SHA-256 digest in an extra `odf` field they ignore, so an
+/// Tsuki Sheets versions read, with the SHA-256 digest in an extra `odf` field they ignore, so an
 /// ordinary Protect Sheet or Protect Workbook doesn't make a workbook unreadable to them. The
 /// shapes older versions don't know (`Sha256Digest`, and `Both` over a legacy hash) come only
 /// from OpenDocument files, which those versions can't open either.
@@ -304,7 +304,7 @@ mod tests {
         Ok(())
     }
 
-    /// An ordinary password set in GridCraft is saved in the shape an older GridCraft reads (its
+    /// An ordinary password set in Tsuki Sheets is saved in the shape an older Tsuki Sheets reads (its
     /// `PasswordHash` had only `Legacy` and `Iterated`), and reads back with both forms.
     #[test]
     fn a_gridcraft_password_is_saved_so_older_versions_read_it() -> Result<(), Box<dyn std::error::Error>> {
