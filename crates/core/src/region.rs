@@ -642,6 +642,21 @@ pub fn default_region() -> &'static Region {
     &EN_US
 }
 
+static SYSTEM_REGION: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// Tsuki Sheets: the region new workbooks start in, the system's region once an app has set it
+/// (`set_system_region`), else [`default_region`]. `TEXT()` reads format codes in its language.
+pub fn system_region() -> &'static Region {
+    let i = SYSTEM_REGION.load(std::sync::atomic::Ordering::Relaxed);
+    if i == 0 { &EN_US } else { ALL.get(i - 1).copied().unwrap_or(&EN_US) }
+}
+
+/// Sets the region new workbooks start in. Call it once at startup, before workbooks are opened.
+pub fn set_system_region(region: &'static Region) {
+    let i = ALL.iter().position(|r| std::ptr::eq(*r, region)).map_or(0, |i| i + 1);
+    SYSTEM_REGION.store(i, std::sync::atomic::Ordering::Relaxed);
+}
+
 /// The region with exactly this tag (`pt-BR`; case and `_` don't matter).
 pub fn find(tag: &str) -> Option<&'static Region> {
     let t = tag.trim().replace('_', "-");

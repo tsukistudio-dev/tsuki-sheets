@@ -480,6 +480,11 @@ fn main() -> eframe::Result<()> {
             None => logger.no_file(),
         }
     }
+    // Tsuki Sheets: new workbooks start in the system's region, so `TEXT()` reads its format
+    // codes the way the user's Excel would (German codes in a German region).
+    if let Some(tag) = sys_locale::get_locale() {
+        gridcraft_engine::core::region::set_system_region(gridcraft_engine::core::region::lookup(&tag));
+    }
     let mut session = Session::new();
     if let Some(s) = &sample
         && let Err(e) = session.execute("file.new", json!({"sample": s}))

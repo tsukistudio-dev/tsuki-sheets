@@ -83,6 +83,10 @@ fn launch_profile_argument(args: &[std::ffi::OsString]) -> Option<String> {
 }
 
 fn main() -> ExitCode {
+    // Tsuki Sheets: TSUKI_REGION=de-DE makes `TEXT()` read format codes as that region's Excel does.
+    if let Ok(tag) = std::env::var("TSUKI_REGION") {
+        gridcraft_engine::core::region::set_system_region(gridcraft_engine::core::region::lookup(&tag));
+    }
     // A confined launcher run (and its probes) comes first, before anything else starts.
     let raw: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
     if let Some(code) = gridcraft_sandbox::handle_args(&raw) {

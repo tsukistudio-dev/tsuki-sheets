@@ -34,8 +34,19 @@ jobs:
           done
           ls results | head -100
           cat results/summary.txt || true
+      - name: Re-run the German fixtures in the de-DE region
+        run: |
+          mkdir -p results-de
+          for n in gc_text_codes_de gc_cell_info_de gc_coerce_de gc_probe_dates_de gc_sort_collation; do
+            f=/tmp/fx/gridcraft/$n.xlsx
+            TSUKI_REGION=de-DE ./target/release/gridcraft-cli check "$f" --json > results-de/$n.check.json 2> results-de/$n.check.err || echo "$n: check exit $?" >> results-de/summary.txt
+            TSUKI_REGION=de-DE ./target/release/gridcraft-cli cat "$f" --range A1:Z30 > results-de/$n.values.txt 2>&1 || true
+          done
+          cat results-de/summary.txt || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: tsuki-fixture-results
-          path: results
+          path: |
+            results
+            results-de

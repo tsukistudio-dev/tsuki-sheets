@@ -5,6 +5,7 @@
 
 mod calendar;
 mod decimal;
+mod locale;
 mod parse;
 mod render;
 
@@ -525,6 +526,17 @@ impl NumberFormat {
 /// Longest text a cell holds, in UTF-16 code units (Excel's 32,767 characters, which XLSB also
 /// stores that way), and so the longest `TEXT` result.
 const MAX_CELL_TEXT_CHARS: usize = 32_767;
+
+/// `TEXT` read in a region's language of format codes (German only so far; any other region is
+/// the canonical English path).
+pub fn text_function_in(v: &Value, code: &str, sys: DateSystem, region: &gridcraft_core::Region) -> Result<String, CellError> {
+    if locale::translates(region)
+        && let Some(r) = locale::text_de(v, code, sys, region)
+    {
+        return r;
+    }
+    text_function(v, code, sys)
+}
 
 pub fn text_function(v: &Value, code: &str, sys: DateSystem) -> Result<String, CellError> {
     if code.is_empty() {
