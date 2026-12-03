@@ -1,0 +1,30 @@
+name: Tsuki bench
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        default: main
+permissions:
+  contents: read
+jobs:
+  bench:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - name: Run upstream bench (recalc baselines)
+        run: cargo xtask bench 2>&1 | tee bench.txt
+      - name: Machine
+        run: (nproc; free -m; lscpu | grep 'Model name') | tee machine.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tsuki-bench
+          path: |
+            bench.txt
+            machine.txt
