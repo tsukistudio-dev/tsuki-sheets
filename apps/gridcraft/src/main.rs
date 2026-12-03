@@ -490,9 +490,10 @@ fn main() -> eframe::Result<()> {
     app.watch_desktop_theme();
     // The updater is a stable-only service: a nightly is installed, replaced and updated by the
     // Launcher, so it never checks for one, never prompts and never writes craft-update's state.
-    if !nightly {
-        app.start_update_check();
-    }
+    // Tsuki Sheets: no startup update check. The updater's release feed is upstream's (ArtCraft),
+    // so a startup check would offer upstream's GridCraft build over this fork. Help > Check for
+    // Updates still runs a check on request.
+    let _ = nightly;
     load_prefs(&mut app);
     // Stamp the startup workbook's author from the persisted user name.
     if app.session.documents().is_empty() {
