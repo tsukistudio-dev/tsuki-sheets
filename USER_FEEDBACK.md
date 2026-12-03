@@ -74,3 +74,13 @@ Not tested: saving from the GUI, other fixtures, opening via File > Open, drag a
 ### TEXT() locale fix: what the code review found (update)
 
 The region is available to the evaluator: `Workbook.region` (crates/model/src/workbook.rs) is set by the engine session from the application's Region setting, and the calc host exposes the workbook, so TEXT can read it. The blocker is `gridcraft-numfmt`: it has no region input at all, so even with translated codes it would print English month and day names and `.`/`,` separators (the fixture expects "Montag", "1.234,50"). A correct fix therefore means (1) a code translator for each language, (2) region-aware names and separators in numfmt's renderer, (3) tests per language. That is a multi-crate change, so it is not started; a partial post-processing hack was rejected because it would give wrong output in edge cases. Priority: medium (affects German and other non-English workbooks that use TEXT with date or number codes).
+
+## Update: TEXT() with German format codes (upstream #889)
+
+Fixed in Tsuki Sheets (commit 8bb8aacc). `TEXT()` now reads format codes in the workbook's region
+(German: T/J/M, `,` decimal, `.` group, month and day names). The GUI takes the region from the OS
+locale; the CLI takes `TSUKI_REGION=de-DE`. Evidence: fixtures run 47188125432, `gc_text_codes_de`
+7 of 7 formulas match the cached Excel values in de-DE.
+
+Limits: German only. A literal `.` or `,` inside a format is not swapped. `CELL()` German codes are
+not fixed (`gc_cell_info_de` still reports mismatches). The GUI path is built but not yet checked on a German-locale Windows desktop.
