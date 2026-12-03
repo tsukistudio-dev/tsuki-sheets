@@ -95,3 +95,7 @@ Limits: one runner, one scaling level, no Excel side by side (Excel sizes are it
 ## Update: default grid size now matches Excel (upstream #2099)
 
 DISPLAY_SCALE changed from 0.8 to 1.0. Windows desktop screenshot (run 47194633738, 1024x768, 100% scaling): rows 20 px, columns 64 px, the same as Excel's defaults (before: 16 px and 51 px). The gate passed on the branch (run 47220170142). Three UI tests hardcoded the old geometry and were adjusted. 125/150/200% scaling was not tested.
+
+## Update: shared image fixture (graphics, related to #3847)
+
+Fixture gc_shared_image (one PNG used by pictures on 4 sheets), round trip from fixtures run 47043293023 (CLI `run`): the file keeps one media part (xl/media/image1.png) and all four pictures with the same relation target. Size is unchanged (2286000 x 2286000 EMU). The anchor is rewritten from oneCellAnchor to twoCellAnchor (col 2 to 5). I did not render the result in Excel, so how it looks there is untested. #3847 itself (graphics from a Windows 11 user's files) is still not reproduced because no fixture exists for it.
