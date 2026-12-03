@@ -211,7 +211,13 @@ fn a_click_selects_every_kind_and_slicers_win_over_charts() {
     let (chart, slicer) = (rect(&h, o.chart), rect(&h, o.slicer));
     assert!(chart.contains(grab_point(&h, &o, o.slicer)) && slicer.intersects(chart), "the slicer's header lies over the chart");
     assert_eq!(h.state().selected_chart(), None, "a slicer is not a chart");
-    click(&mut h, chart.right_bottom() + vec2(120.0, 160.0));
+    // An empty cell (K3) clear of every object, wherever the grid scale puts them.
+    let k3 = {
+        let app = h.state();
+        let sh = app.session.doc().unwrap().wb.active().unwrap();
+        Geo::new(sh, app.grid.rect.unwrap(), app.view().scroll).cell_rect(sh, CellRef::parse("K3").unwrap()).center()
+    };
+    click(&mut h, k3);
     assert_eq!(h.state().selected_object, None, "a click on the cells clears the object selection");
     assert_eq!(kept(&h), Value::text("keep me"));
 }

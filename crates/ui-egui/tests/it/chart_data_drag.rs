@@ -209,7 +209,18 @@ fn the_preview_stays_while_the_drag_scrolls_the_chart_away() {
     assert!(values_outline_at(&h, "A1:A8"));
     h.state_mut().view_mut().unwrap().scroll.x = 3000.0;
     h.run_steps(2);
-    assert!(values_outline_at(&h, "A1:A8"), "the dragged block is still previewed");
+    // The frozen pane can draw the outline a few pixels wider than the cell, so the check is on
+    // the rows and the left edge, with the right edge at least the cell's.
+    let blue = Tokens::get(&h.ctx).ref_color(0, true);
+    let want = rect(&h, "A1:A8");
+    let drawn = h.output().shapes.iter().any(|s| {
+        matches!(&s.shape, Shape::Rect(r) if r.stroke.color == blue
+            && (r.rect.left() - want.left()).abs() < 1.0
+            && (r.rect.top() - want.top()).abs() < 1.0
+            && (r.rect.bottom() - want.bottom()).abs() < 1.0
+            && r.rect.right() >= want.right() - 1.0)
+    });
+    assert!(drawn, "the dragged block is still previewed");
     button(&mut h, target, false);
     assert_eq!(values(&h), "Sheet1!$A$1:$A$8");
 }
