@@ -1,0 +1,55 @@
+name: Tsuki launch test
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        default: v0.1.0-alpha.3
+permissions:
+  contents: read
+jobs:
+  launch:
+    runs-on: windows-latest
+    steps:
+      - name: Download release zip
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "${{ inputs.tag }}" -R tsukistudio-dev/tsuki-sheets -p '*windows-x64-portable.zip' -D dl
+          Expand-Archive dl/*.zip -DestinationPath app
+          Get-ChildItem app -Recurse | Select-Object FullName, Length
+      - name: Install MSI silently, then launch
+        shell: pwsh
+        run: |
+          gh release download "${{ inputs.tag }}" -R tsukistudio-dev/tsuki-sheets -p '*windows-x64.msi' -D dl
+          $msi = (Get-ChildItem dl/*.msi).FullName
+          $p = Start-Process msiexec -ArgumentList "/i `"$msi`" /qn /l*v msi.log" -Wait -PassThru
+          "msiexec exit code: $($p.ExitCode)"
+          Get-ChildItem "$env:LOCALAPPDATA\Programs\Tsuki Studio" -Recurse -ErrorAction SilentlyContinue | Select-Object FullName
+          Get-ChildItem "$env:ProgramFiles\Tsuki Studio" -Recurse -ErrorAction SilentlyContinue | Select-Object FullName
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Launch portable exe and screenshot
+        shell: pwsh
+        run: |
+          $exe = (Get-ChildItem app -Recurse -Filter gridcraft.exe | Select-Object -First 1).FullName
+          $proc = Start-Process $exe -PassThru
+          Start-Sleep -Seconds 20
+          $proc.Refresh()
+          "running after 20s: $(-not $proc.HasExited)  title: $($proc.MainWindowTitle)"
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          New-Item -ItemType Directory -Force out | Out-Null
+          $bmp.Save("out/windows-launch.png")
+          "screen: $($b.Width)x$($b.Height)"
+          if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tsuki-launch
+          path: |
+            out
+            msi.log
