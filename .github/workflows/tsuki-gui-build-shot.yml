@@ -1,0 +1,42 @@
+name: Tsuki GUI build and screenshot
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        default: main
+permissions:
+  contents: read
+jobs:
+  shot:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - run: cargo build --release -p gridcraft
+      - run: git clone --depth 1 https://github.com/KNUFFIXX/artcraft-fixtures fx
+      - name: Open fixture and screenshot
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          New-Item -ItemType Directory -Force out | Out-Null
+          $exe = (Resolve-Path target/release/gridcraft.exe).Path
+          $file = (Resolve-Path "fx/gridcraft/gc_normal_font_arial10.xlsx").Path
+          $proc = Start-Process $exe -ArgumentList "`"$file`"" -PassThru
+          Start-Sleep -Seconds 20
+          "running: $(-not $proc.HasExited) title: $($proc.MainWindowTitle)"
+          $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("out/shot.png")
+          if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tsuki-gui-shot
+          path: out
