@@ -53,3 +53,7 @@ TEXT is evaluated in crates/calc/src/eval/call.rs and calls `gridcraft_numfmt::t
 ## Arabic text rendering (CI render, run 47119158570)
 
 Offscreen render of the UI with Arabic entered through `cell.set`: the letters are joined (shaped) and read right to left, and Arabic text in a cell is right-aligned by default; mixed Arabic and English text in one cell renders. Seen only in a software-rendered image on Linux with Noto fonts installed in CI, not on Windows. Not tested: sheet-level right-to-left layout (column A on the right), an Arabic UI language (the snapshot tool lists en, es, zh, ja, ko, ru, pt, de, cs, fr, tr, with no Arabic), Arabic-Indic digits, and typing/IME input. So an Arabic interface does not exist yet.
+
+## Dependency audit (cargo audit, CI run 47143277398)
+
+Found 2 vulnerabilities and 9 warnings. Fixed in commit 51e1619 (CI gate green): tokio 1.53.2 to 1.54.1 (RUSTSEC-2026-0386, unsound AsyncFd) and webpki-root-certs 1.0.9 to 1.0.12 (RUSTSEC-2026-0383, distrusted roots). Still open: `url` 2.5.8 (RUSTSEC-2026-0592, stack overflow in Url::origin() on nested blob: URLs; patched in 2.5.9, but `cargo update -p url` did not move it, cause not yet found). Unmaintained or yanked only: chrono, proc-macro-error, zbus_names, zvariant, zvariant_derive, async-executor, clipboard-win, pin-project-lite. This is dependency scanning only, not a full security review.
