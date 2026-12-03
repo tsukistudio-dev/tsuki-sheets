@@ -1,0 +1,32 @@
+name: Tsuki build
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch or SHA to build"
+        default: main
+permissions:
+  contents: read
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release -p gridcraft -p gridcraft-cli
+      - name: Package portable zip with checksums
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory out | Out-Null
+          Copy-Item target\release\gridcraft.exe out\
+          Copy-Item target\release\gridcraft-cli.exe out\
+          Copy-Item LICENSE-MIT,LICENSE-APACHE,NOTICE,ATTRIBUTION.md out\
+          Get-ChildItem out | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Out-File out\SHA256SUMS.txt -Encoding ascii
+          Get-Content out\SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tsuki-windows-x64
+          path: out
