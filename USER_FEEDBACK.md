@@ -27,3 +27,5 @@ Run: https://github.com/tsukistudio-dev/tsuki-sheets/actions/runs/47041345650 (c
 | all 19 files | | 0 round trip failures, 0 files failed to open |
 
 Not yet examined: gc_table_thisrow (needs Excel to test), gc_normal_font_*, gc_shared_image, gc_legacy_to_array*, gc_table_header_newline (round trip comparison of styles/XML not yet done).
+
+Update 2026-12-03 (later): #890 fixed on Tsuki main by selectively integrating upstream PR #3458 (verified: gc_sort_collation output equals the German Excel order). #889 coercion fixtures need the app's regional setting (crates/core/src/region.rs) set to de-DE; the default en-US results (e.g. "107,689"*1 = 107689) are correct for en-US, so that part is still "not tested under de-DE". TEXT() German format codes and CELL() German info types remain open defects.
