@@ -1,0 +1,45 @@
+name: Tsuki launch with files
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        default: v0.1.0-alpha.3
+permissions:
+  contents: read
+jobs:
+  launch:
+    runs-on: windows-latest
+    steps:
+      - name: Download release and fixtures
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "${{ inputs.tag }}" -R tsukistudio-dev/tsuki-sheets -p '*windows-x64-portable.zip' -D dl
+          Expand-Archive dl/*.zip -DestinationPath app
+          git clone --depth 1 https://github.com/KNUFFIXX/artcraft-fixtures fx
+      - name: Open fixtures in the GUI and screenshot
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          New-Item -ItemType Directory -Force out | Out-Null
+          $exe = (Get-ChildItem app -Recurse -Filter gridcraft.exe | Select-Object -First 1).FullName
+          foreach ($name in 'gc_table_thisrow','gc_sort_collation','gc_text_codes_de','gc_normal_font_arial10') {
+            $file = (Resolve-Path "fx/gridcraft/$name.xlsx").Path
+            $proc = Start-Process $exe -ArgumentList "`"$file`"" -PassThru
+            Start-Sleep -Seconds 15
+            $proc.Refresh()
+            "$name running: $(-not $proc.HasExited) title: $($proc.MainWindowTitle)"
+            $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save("out/$name.png")
+            if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+            Start-Sleep -Seconds 2
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tsuki-launch-files
+          path: out
