@@ -28,6 +28,8 @@ jobs:
             n=$(basename "$f" .xlsx)
             ./target/release/gridcraft-cli check "$f" --json > results/$n.check.json 2> results/$n.check.err || echo "$n: check exit $?" >> results/summary.txt
             ./target/release/gridcraft-cli cat "$f" --formulas > results/$n.cat.txt 2>&1 || true
+            ./target/release/gridcraft-cli convert "$f" results/$n.values.json > /dev/null 2>&1 || true
+            ./target/release/gridcraft-cli cat "$f" --range A1:Z30 > results/$n.values.txt 2>&1 || true
             ./target/release/gridcraft-cli run --in "$f" --out results/$n.roundtrip.xlsx --quiet > results/$n.run.txt 2>&1 || echo "$n: run failed" >> results/summary.txt
           done
           ls results | head -100
