@@ -91,3 +91,7 @@ Source: GUI screenshot from run 47163641960 (windows-latest, 1024x768, 100% scal
 - Antialiasing: NOT reproduced. Cell text and row numbers show grey edge pixels (179 distinct colours in the grid crop).
 - Grid size: reproduced as a measurement. Default rows are about 16 px high and default columns about 51 px wide. Excel's default (15 pt row, 8.43-char column) is 20 px by 64 px at 96 DPI, so the grid is about 80% of Excel's size, which matches the issue.
 Limits: one runner, one scaling level, no Excel side by side (Excel sizes are its documented defaults). 125/150/200% scaling was not tested. No fix yet.
+
+## Update: default grid size now matches Excel (upstream #2099)
+
+DISPLAY_SCALE changed from 0.8 to 1.0. Windows desktop screenshot (run 47194633738, 1024x768, 100% scaling): rows 20 px, columns 64 px, the same as Excel's defaults (before: 16 px and 51 px). The gate passed on the branch (run 47220170142). Three UI tests hardcoded the old geometry and were adjusted. 125/150/200% scaling was not tested.
