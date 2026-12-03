@@ -1,0 +1,39 @@
+name: Tsuki fixtures
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch or SHA of tsuki-sheets to test"
+        default: main
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - run: cargo build --release -p gridcraft-cli
+      - name: Fetch public fixtures (MIT OR Apache-2.0)
+        run: git clone --depth 1 https://github.com/KNUFFIXX/artcraft-fixtures /tmp/fx && git -C /tmp/fx rev-parse HEAD
+      - name: Run check on each fixture
+        run: |
+          mkdir -p results
+          for f in /tmp/fx/gridcraft/*.xlsx; do
+            n=$(basename "$f" .xlsx)
+            ./target/release/gridcraft-cli check "$f" --json > results/$n.check.json 2> results/$n.check.err || echo "$n: check exit $?" >> results/summary.txt
+            ./target/release/gridcraft-cli cat "$f" --formulas > results/$n.cat.txt 2>&1 || true
+            ./target/release/gridcraft-cli run --in "$f" --out results/$n.roundtrip.xlsx --quiet > results/$n.run.txt 2>&1 || echo "$n: run failed" >> results/summary.txt
+          done
+          ls results | head -100
+          cat results/summary.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tsuki-fixture-results
+          path: results
