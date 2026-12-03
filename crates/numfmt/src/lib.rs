@@ -1,4 +1,4 @@
-//! GridCraft number formats: Excel format codes (`#,##0.00;[Red](#,##0.00)`, dates, fractions,
+//! Tsuki Sheets number formats: Excel format codes (`#,##0.00;[Red](#,##0.00)`, dates, fractions,
 //! scientific…), the General display format and the `TEXT()` worksheet function. en-US only.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
@@ -410,7 +410,7 @@ pub fn format_value(v: &Value, fmt: &NumberFormat, sys: DateSystem) -> Formatted
 /// Formats a cell value as Save As CSV/Text writes it: like [`format_value`], except that a number
 /// shown as General (a General or Text section, with or without colour and literals) is not
 /// narrowed to the cell width but written by `general_full`: `124412140710`, not `1.24412E+11`.
-/// Excel writes the cell display here; GridCraft keeps the digits.
+/// Excel writes the cell display here; Tsuki Sheets keeps the digits.
 pub fn format_value_full(v: &Value, fmt: &NumberFormat, sys: DateSystem) -> Formatted {
     format_value_with(v, fmt, sys, true)
 }

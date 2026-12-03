@@ -1,4 +1,4 @@
-//! A confined launcher for helper processes that run code GridCraft doesn't trust, such as a
+//! A confined launcher for helper processes that run code Tsuki Sheets doesn't trust, such as a
 //! workbook's Python cells.
 //!
 //! The parent builds a [`Policy`] (the paths the program may read, and the programs it may
@@ -176,7 +176,7 @@ use unsupported as platform;
 mod unsupported {
     use super::{Command, OsString, Path, Result, SandboxError, Support, policy::Checked};
 
-    const WHY: &str = "GridCraft confines programs on Linux and macOS only";
+    const WHY: &str = "Tsuki Sheets confines programs on Linux and macOS only";
 
     pub fn support() -> Support {
         Support::Unsupported(WHY.into())

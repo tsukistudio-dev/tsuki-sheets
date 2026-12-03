@@ -155,7 +155,7 @@ pub(super) fn keyboard(app: &mut SheetApp, ctx: &egui::Context, resp: &egui::Res
                     Key::F8 if !cmd => toggle_selection_mode(app, shift),
                     Key::F9 => app.run_or_alert("formulas.calculateNow", json!({})),
                     Key::F4 if !cmd => {}
-                    // Ctrl+Shift+letter (⌘⇧letter) runs the macro with that shortcut, unless GridCraft uses it.
+                    // Ctrl+Shift+letter (⌘⇧letter) runs the macro with that shortcut, unless Tsuki Sheets uses it.
                     _ if cmd && shift && !m.alt && crate::macro_ui::run_shortcut(app, key) => {}
                     _ if cmd && !crate::keymap::altgr_text(ctx, m, ctx.os() == egui::os::OperatingSystem::Mac) => {
                         // The same key the English table reads: Ctrl+Shift+, typing `;` is Ctrl+;.

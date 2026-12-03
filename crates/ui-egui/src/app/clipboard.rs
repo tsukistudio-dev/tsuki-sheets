@@ -27,8 +27,8 @@ impl SheetApp {
     /// Paste text that came from the system clipboard (Cmd/Ctrl+V, or the ribbon and menu Paste),
     /// with the clipboard's HTML flavour when the host can read it.
     ///
-    /// Excel pastes a cut once: after GridCraft's cut has been pasted, the system clipboard text
-    /// that came with it is not pasted again over the moved block; GridCraft's own (empty)
+    /// Excel pastes a cut once: after Tsuki Sheets's cut has been pasted, the system clipboard text
+    /// that came with it is not pasted again over the moved block; Tsuki Sheets's own (empty)
     /// clipboard is pasted instead, which reports "Nothing to paste.". Other text means the
     /// clipboard has moved on, so the cut's text is forgotten and pastes normally later.
     pub fn paste_external(&mut self, text: String) {
@@ -49,7 +49,7 @@ impl SheetApp {
 
     /// Ribbon and menu Paste: paste the text on the system clipboard, as Cmd/Ctrl+V does. With no
     /// text there but a picture, the picture is pasted. With neither, no host clipboard (web), or
-    /// the text that was there when GridCraft last copied without publishing, GridCraft's own
+    /// the text that was there when Tsuki Sheets last copied without publishing, Tsuki Sheets's own
     /// clipboard is pasted.
     pub fn paste_from_clipboard(&mut self) {
         match self.system_clipboard_text() {
@@ -73,7 +73,7 @@ impl SheetApp {
     /// The text From Clipboard imports, or why there is none.
     pub(crate) fn clipboard_text_to_import(&mut self) -> Result<String, String> {
         if self.services.paste_text.is_none() {
-            return Err("GridCraft can't read the clipboard here. Paste the text into a cell, then use Text to Columns.".into());
+            return Err("Tsuki Sheets can't read the clipboard here. Paste the text into a cell, then use Text to Columns.".into());
         }
         self.system_clipboard_text().filter(|t| !t.trim().is_empty()).ok_or_else(|| "There's no text on the clipboard to import.".into())
     }

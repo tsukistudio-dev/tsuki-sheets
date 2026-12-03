@@ -2667,7 +2667,7 @@ fn inserting_a_column_next_to_far_right_data_names_gridcraft_in_the_refusal() {
     let mut sess = s();
     sess.execute("cell.set", json!({"cell": "XFD1", "input": "2"})).unwrap();
     let e = sess.execute("home.insertColumns", json!({"cols": "A:A"})).unwrap_err();
-    assert!(e.to_string().contains("GridCraft cannot shift nonblank cells"), "{e}");
+    assert!(e.to_string().contains("Tsuki Sheets cannot shift nonblank cells"), "{e}");
     assert!(!e.to_string().contains("Excel"), "{e}");
 }
 
@@ -2679,7 +2679,7 @@ fn inserting_cells_refuses_to_push_values_off_the_sheet() {
         sess.execute("cell.set", json!({"cell": edge, "input": "2"})).unwrap();
         let e = sess.execute("home.insertCells", json!({"range": "A1", "shift": shift})).unwrap_err();
         assert!(e.to_string().contains("loss of data"), "{e}");
-        assert!(e.to_string().contains("GridCraft") && !e.to_string().contains("Excel"), "{e}");
+        assert!(e.to_string().contains("Tsuki Sheets") && !e.to_string().contains("Excel"), "{e}");
         assert_eq!(v(&sess, "A1"), Value::Number(1.0));
         assert_eq!(v(&sess, edge), Value::Number(2.0));
         // A value that still fits moves to the last valid cell.
@@ -4470,7 +4470,7 @@ fn xls_import_keeps_formulas_and_never_saves_back_to_xls() {
 #[test]
 fn xls_formulas_calculate_with_legacy_implicit_intersection() {
     // Data!A1 = 11, B1:G1 = 1, A2 = 5, A3 = 7. Report!B1:G1 are filled, so a formula in Report!A1
-    // that spilled would show #SPILL!. Every cached result is 0, so the values below are GridCraft's.
+    // that spilled would show #SPILL!. Every cached result is 0, so the values below are Tsuki Sheets's.
     fn rec(id: u16, payload: &[u8]) -> Vec<u8> {
         [&id.to_le_bytes()[..], &(payload.len() as u16).to_le_bytes(), payload].concat()
     }
@@ -7795,7 +7795,7 @@ fn pivot_new_sheet_destination_respects_workbook_structure_protection() {
     assert!(s.execute("insert.pivotTable", json!({"source": "A1:B3", "location": "New"})).is_err());
 }
 
-/// A password set in GridCraft is kept in every form a file stores; XLSX writes its Excel form,
+/// A password set in Tsuki Sheets is kept in every form a file stores; XLSX writes its Excel form,
 /// so a sheet or workbook password survives saving and reopening and still unprotects.
 #[test]
 fn passwords_set_in_gridcraft_survive_xlsx_saving() {

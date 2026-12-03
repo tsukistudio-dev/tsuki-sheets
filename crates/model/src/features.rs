@@ -911,7 +911,7 @@ pub enum ShapeKind {
     Line,
     Arrow,
     TextBox,
-    /// An icon from GridCraft's own icon set; `Shape::text` holds the icon name.
+    /// An icon from Tsuki Sheets's own icon set; `Shape::text` holds the icon name.
     Icon,
     /// A freehand ink stroke; `Shape::text` holds the points as `x,y;x,y;…` relative to the
     /// anchor (sheet points), `Shape::line` the ink colour and `fill` unused.
@@ -1068,7 +1068,7 @@ pub enum ControlAction {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         output: Option<String>,
     },
-    /// Runs one GridCraft command with fixed parameters.
+    /// Runs one Tsuki Sheets command with fixed parameters.
     Command {
         id: String,
         #[serde(default)]
@@ -1475,7 +1475,7 @@ mod series_kind_tests {
     }
 
     /// A series' own markers or lines outside a combo are honoured wherever they come from: an
-    /// XLSX file's per-series markers, or a kind left in an older GridCraft JSON workbook by a
+    /// XLSX file's per-series markers, or a kind left in an older Tsuki Sheets JSON workbook by a
     /// type change made before `chart.set` cleared series kinds on a change of type (not
     /// migrated: the two can't be told apart).
     /// A file's per-series kinds make a chart of one family, or a combo, that draws them so.

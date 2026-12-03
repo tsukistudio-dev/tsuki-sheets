@@ -2272,7 +2272,7 @@ fn r1c1_reference_style_is_kept() {
 #[test]
 fn remove_personal_information_is_kept_and_honoured() {
     // #3089: `<workbookPr filterPrivacy="1"/>` was dropped, so a workbook cleaned of personal
-    // information came back with it switched off, and GridCraft wrote the author and company back.
+    // information came back with it switched off, and Tsuki Sheets wrote the author and company back.
     let bytes = super::minimal("<sheetData/>", &[], "", r#"<workbookPr filterPrivacy="1"/>"#);
     let (mut wb, _) = read_xlsx(&bytes).unwrap();
     assert!(wb.remove_personal_info);
@@ -2296,7 +2296,7 @@ fn remove_personal_information_is_kept_and_honoured() {
     assert!(String::from_utf8(pkg.read("docProps/core.xml").unwrap().unwrap()).unwrap().contains("Jane Example"));
 }
 
-/// A password set in GridCraft (both forms) is written as its Excel form, which reads back and
+/// A password set in Tsuki Sheets (both forms) is written as its Excel form, which reads back and
 /// verifies; a SHA-256 digest alone has no XLSX form, so its protection is kept without it.
 #[test]
 fn protection_passwords_write_the_form_xlsx_stores() {

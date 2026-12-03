@@ -1,4 +1,4 @@
-//! Legacy formulas (no dynamic-array metadata) keep one value through GridCraft (issue #410), on
+//! Legacy formulas (no dynamic-array metadata) keep one value through Tsuki Sheets (issue #410), on
 //! a calculated workbook:
 //! - every function that returns several values: a legacy cell formula calling it opens with
 //!   Excel's implicit `@` and does not spill, and a typed `=@F(…)` saves and reopens with the same

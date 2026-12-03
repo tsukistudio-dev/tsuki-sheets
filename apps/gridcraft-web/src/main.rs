@@ -1,4 +1,4 @@
-//! GridCraft in the browser.
+//! Tsuki Sheets in the browser.
 //!
 //! Runs the same [`gridcraft_ui_egui::SheetApp`] as the desktop app through eframe's web runner
 //! (wgpu: WebGPU where available, WebGL2 otherwise). Build with `trunk build --release` from
@@ -10,7 +10,7 @@
 //!
 //! URL query flags: `?webgl` forces WebGL2; `?sample=sales|budget|grades` opens a sample;
 //! `?host=parent` (inside an `<iframe>`) talks to a same-origin parent page instead: it sends the
-//! workbook to open and stores what GridCraft saves (`host`). A page can host GridCraft in its
+//! workbook to open and stores what Tsuki Sheets saves (`host`). A page can host Tsuki Sheets in its
 //! own document (no iframe) with `data-host="page"` on the canvas, talking over DOM `CustomEvent`s
 //! on the canvas. `&author=` names the user for notes and comments in either host mode.
 //! `window.gridcraft` (`craft-web-api`) is the page command API in every mode: `request`,

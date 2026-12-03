@@ -14,7 +14,7 @@ use gridcraft_ui_egui::{Services, SheetApp};
 
 pub type Harness = egui_kittest::Harness<'static, SheetApp>;
 
-/// A kittest builder with the UI runtime, the deterministic font set and GridCraft's visuals
+/// A kittest builder with the UI runtime, the deterministic font set and Tsuki Sheets's visuals
 /// installed.
 pub fn builder<State>() -> HarnessBuilder<State> {
     egui_kittest::Harness::builder().with_context_setup(|ctx| {

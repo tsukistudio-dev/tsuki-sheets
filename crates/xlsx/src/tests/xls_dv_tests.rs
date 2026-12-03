@@ -288,7 +288,7 @@ fn malformed_rules_are_repaired_or_skipped() {
         ),
         ("truncated message", rec(0x01BE, &cat(&[&flags(1, 0, 4, DEFAULTS).to_le_bytes(), &u16s(&[40]), &[0], b"short"])), None),
         ("empty record", rec(0x01BE, &[]), None),
-        // A formula GridCraft can't decode (an unknown token).
+        // A formula Tsuki Sheets can't decode (an unknown token).
         ("unknown token", rule(7, 0, 0, &[0xFF], &[], &[[1, 5, 1, 1]]), None),
         // No ranges at all.
         ("no ranges", rule(1, 0, 4, &hex("1e0000"), &[], &[]), None),

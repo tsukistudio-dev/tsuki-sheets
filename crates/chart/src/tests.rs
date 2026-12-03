@@ -2046,7 +2046,7 @@ fn explicit_style_nine_draws_white_column_outlines() {
 }
 
 /// Excel's default line weights are 3 pt for style 1 and 5 pt for style 9.
-/// Other styles retain GridCraft's existing stroke width.
+/// Other styles retain Tsuki Sheets's existing stroke width.
 #[test]
 fn explicit_excel_styles_set_line_stroke_width() {
     let color: Rgba = [17, 73, 131, 255];

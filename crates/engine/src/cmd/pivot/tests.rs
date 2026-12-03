@@ -1469,7 +1469,7 @@ fn sort_by_value_in_a_column_keeps_its_scope() {
     let again = crate::io::save_bytes(&wb, "t.xlsx").unwrap();
     let (back, _) = crate::io::open_bytes("t.xlsx", &again).unwrap();
     assert_eq!(back.sheet(si).unwrap().pivots.last().unwrap().rows[0].sort_scope, p.rows[0].sort_scope);
-    // A scope GridCraft can't represent (two Product items) loads as a sort by label, with
+    // A scope Tsuki Sheets can't represent (two Product items) loads as a sort by label, with
     // a warning, instead of as a sort by the grand total.
     let bad = format!("<references count=\"2\">{values_ref}<reference field=\"1\" count=\"2\" selected=\"0\"><x v=\"0\"/><x v=\"1\"/></reference>");
     let (wb2, warnings) = reopen_patched(&s, |x| x.replace(one, &bad));
@@ -1921,7 +1921,7 @@ fn bench_edit_on_sheet_with_large_report() {
 
 #[test]
 fn rank_ties_are_dense_and_count_numbers_is_captioned_count_of() {
-    // #1448 items 10 and 12: Excel ranks 5, 4, 3, 3, 4 as 1, 2, 3, 3, 2 (GridCraft gave 1, 2, 4,
+    // #1448 items 10 and 12: Excel ranks 5, 4, 3, 3, 4 as 1, 2, 3, 3, 2 (Tsuki Sheets gave 1, 2, 4,
     // 4, 2), and captions a Count Numbers field "Count of Val".
     let mut s = Session::new();
     s.new_workbook();

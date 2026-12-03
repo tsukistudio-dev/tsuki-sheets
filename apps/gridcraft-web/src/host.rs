@@ -1,18 +1,18 @@
-//! Host modes: a page that runs GridCraft (as an iframe, or in its own document) opens workbooks
+//! Host modes: a page that runs Tsuki Sheets (as an iframe, or in its own document) opens workbooks
 //! in it and stores what it saves instead of the browser downloading. The messages and the two
 //! transports are `craft-web-host`'s (storytold/craft-libs), the same contract as the other Craft
-//! apps' bridges, with the `gridcraft:` prefix. This module is GridCraft's part of it.
+//! apps' bridges, with the `gridcraft:` prefix. This module is Tsuki Sheets's part of it.
 //!
 //! - `?host=parent` (an `<iframe>`, such as a Nextcloud app) talks to the same-origin parent over
 //!   `postMessage`; `data-host="page"` on the canvas (the page's own document, no iframe) uses
 //!   DOM `CustomEvent`s on the canvas instead. `?host=parent` wins when both are present. With no
 //!   parent, or a parent on another origin, there is no bridge: the normal app with downloads.
-//! - `gridcraft:ready` once the app is listening; send a file now. GridCraft reads bytes, so it
+//! - `gridcraft:ready` once the app is listening; send a file now. Tsuki Sheets reads bytes, so it
 //!   says `file: false` and a host sends `bytes`.
 //! - `gridcraft:open` (from the host): `{ name, bytes }`. It opens like a workbook picked with
 //!   File › Open or dropped on the window; a file over [`MAX_OPEN_BYTES`] is refused before it is
 //!   copied.
-//! - `gridcraft:save` (to the host): `{ name, saveAs, bytes, export }` for every file GridCraft
+//! - `gridcraft:save` (to the host): `{ name, saveAs, bytes, export }` for every file Tsuki Sheets
 //!   would otherwise download. With `export: false`, the host stores the XLSX workbook; with
 //!   `export: true`, it stores a separate file (such as a PDF) without replacing the workbook.
 //!   `saveAs` remains `false`; it does not distinguish Save from Save As here.
@@ -52,7 +52,7 @@ pub struct Bridge {
 }
 
 impl Bridge {
-    /// The bridge for this page, or `None` when GridCraft isn't hosted: no `?host=parent` and no
+    /// The bridge for this page, or `None` when Tsuki Sheets isn't hosted: no `?host=parent` and no
     /// `data-host="page"` on the canvas, an unframed `?host=parent` page (it stays the normal app
     /// with downloads), or a parent on another origin.
     pub fn detect(canvas: &web_sys::HtmlCanvasElement) -> Option<Self> {
@@ -161,7 +161,7 @@ impl SaveTarget {
 /// the app's memory (the data's own length, not the host's claim).
 fn deliver_open(inbox: &Inbox, ctx: &egui::Context, name: &str, data: &FileData) {
     let FileData::Bytes(array) = data else {
-        log::warn!("host file {name} came as a File; GridCraft reads bytes only; not opened");
+        log::warn!("host file {name} came as a File; Tsuki Sheets reads bytes only; not opened");
         return;
     };
     if data.size() > MAX_OPEN_BYTES as f64 {
