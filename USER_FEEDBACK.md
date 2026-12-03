@@ -41,3 +41,7 @@ Still untested: normal-font fixtures (needs styles.xml diff), shared image, font
 ## Normal font round trip (headless XML diff, original vs saved file)
 
 gc_normal_font_aptos and gc_normal_font_arial10: the Normal font name and size are preserved after save (Aptos Narrow 11, Arial 10). The saved file adds a theme colour and family to the font and writes `<sheetFormatPr defaultRowHeight="15"/>` for both, including the Arial 10 case. Whether Excel then shows a different default row height than for the original file was not tested (no Excel, no Windows rendering). Recorded as an observation, not a confirmed bug. Fonts and antialiasing rendering (#2099) remain untested.
+
+## TEXT()/CELL() with German format codes: code-level finding
+
+A case-insensitive search of crates/ and apps/ for the German year code finds it only in test files, none in the format parser (crates/numfmt/src). So TEXT() does not understand locale-specific format letters (T, M, J; decimal comma) at all. This matches the reproduced fixture results (gc_text_codes_de 7/7 wrong). Fixing it needs a locale input for TEXT() that the engine does not currently have; the file itself does not record the locale (Excel decides from the user's regional setting). Next step: design a minimal fix (workbook/Region setting passed to TEXT and CELL) and test it under de-DE. Not fixed yet.
