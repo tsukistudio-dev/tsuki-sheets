@@ -19,12 +19,12 @@ $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $InstallDir = Join-Path $env:ProgramFiles 'Tsuki Studio\Tsuki Sheets'
 $DesktopLink = Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'Tsuki Sheets.lnk'
 $StartLink = Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'Tsuki Sheets.lnk'
-$ChoiceKey = 'HKLM:\Software\TsukiSheets\Installer'
-$ComponentKey = 'HKLM:\Software\TsukiSheets\Installer'
+$ChoiceKey = 'HKLM:\Software\Tsuki Sheets\Installer'
+$ComponentKey = 'HKLM:\Software\Tsuki Sheets\Installer'
 $UninstallRoot = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall'
 $Icon = Join-Path $Root 'assets\app-icon\gridcraft.ico'
 if ((Test-Path $InstallDir) -or (Test-Path $DesktopLink) -or (Test-Path $StartLink) -or
-    (Test-Path 'HKLM:\Software\TsukiSheets') -or (Test-Path 'HKCU:\Software\TsukiSheets')) {
+    (Test-Path 'HKLM:\Software\Tsuki Sheets') -or (Test-Path 'HKCU:\Software\Tsuki Sheets')) {
   throw 'Refusing to run against an existing Tsuki Sheets installation or its settings.'
 }
 New-Item -ItemType Directory -Force -Path $WorkDir | Out-Null
@@ -96,7 +96,7 @@ function Assert-Desktop([bool] $Enabled) {
   Assert-That ((Test-Path $DesktopLink) -eq $Enabled) "Desktop shortcut presence should be $Enabled"
   $marker = Get-OptionalRegistryValue $ComponentKey 'DesktopShortcutComponent'
   Assert-That (($null -ne $marker) -eq $Enabled) 'Shortcut component marker must match the machine-wide shortcut'
-  Assert-That ($null -eq (Get-OptionalRegistryValue 'HKCU:\Software\TsukiSheets\Installer' 'DesktopShortcutComponent')) 'Shortcut component must not leave a per-user marker'
+  Assert-That ($null -eq (Get-OptionalRegistryValue 'HKCU:\Software\Tsuki Sheets\Installer' 'DesktopShortcutComponent')) 'Shortcut component must not leave a per-user marker'
   $choice = Get-ItemPropertyValue -Path $ChoiceKey -Name DesktopShortcut
   Assert-That ($choice -eq $(if ($Enabled) { '1' } else { '0' })) 'Installer did not persist the selected desktop choice'
   if (-not $Enabled) { return }

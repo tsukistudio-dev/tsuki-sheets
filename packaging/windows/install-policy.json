@@ -93,37 +93,37 @@
     ],
     [
       "-1",
-      "Software\\TsukiSheets\\Capabilities",
+      "Software\\Tsuki Sheets\\Capabilities",
       "ApplicationName",
       "Tsuki Sheets"
     ],
     [
       "-1",
-      "Software\\TsukiSheets\\Capabilities",
+      "Software\\Tsuki Sheets\\Capabilities",
       "ApplicationDescription",
       "Open-source spreadsheet for .xlsx, CSV and TSV files"
     ],
     [
       "-1",
-      "Software\\TsukiSheets\\Capabilities\\FileAssociations",
+      "Software\\Tsuki Sheets\\Capabilities\\FileAssociations",
       ".xlsx",
       "TsukiSheets.Workbook"
     ],
     [
       "-1",
-      "Software\\TsukiSheets\\Capabilities\\FileAssociations",
+      "Software\\Tsuki Sheets\\Capabilities\\FileAssociations",
       ".xlsm",
       "TsukiSheets.Workbook"
     ],
     [
       "-1",
-      "Software\\TsukiSheets\\Capabilities\\FileAssociations",
+      "Software\\Tsuki Sheets\\Capabilities\\FileAssociations",
       ".csv",
       "TsukiSheets.TextData"
     ],
     [
       "-1",
-      "Software\\TsukiSheets\\Capabilities\\FileAssociations",
+      "Software\\Tsuki Sheets\\Capabilities\\FileAssociations",
       ".tsv",
       "TsukiSheets.TextData"
     ],
@@ -131,17 +131,17 @@
       "-1",
       "Software\\RegisteredApplications",
       "Tsuki Sheets",
-      "Software\\TsukiSheets\\Capabilities"
+      "Software\\Tsuki Sheets\\Capabilities"
     ],
     [
       "-1",
-      "Software\\TsukiSheets\\Installer",
+      "Software\\Tsuki Sheets\\Installer",
       "DesktopShortcut",
       "[DESKTOPSHORTCUT]"
     ],
     [
       "-1",
-      "Software\\TsukiSheets\\Installer",
+      "Software\\Tsuki Sheets\\Installer",
       "DesktopShortcutComponent",
       "#1"
     ]

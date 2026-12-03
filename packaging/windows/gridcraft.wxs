@@ -141,8 +141,8 @@
       <?endif?>
       <ComponentGroupRef Id="GridcraftFiles" />
     </Feature>
-  <Property Id="CRAFT_OPTION_1_M" Secure="yes"><RegistrySearch Id="CRAFT_OPTION_1_MSearch" Root="HKLM" Key="Software\TsukiSheets\Installer" Name="DesktopShortcut" Type="raw" />
-    </Property><SetProperty Id="SAVEDDESKTOPSHORTCUT" Action="CraftLoadOption1M" Value="[CRAFT_OPTION_1_M]" After="LaunchConditions" Sequence="both" Condition="ALLUSERS = 1" /><Property Id="CRAFT_OPTION_1_U" Secure="yes"><RegistrySearch Id="CRAFT_OPTION_1_USearch" Root="HKCU" Key="Software\TsukiSheets\Installer" Name="DesktopShortcut" Type="raw" />
+  <Property Id="CRAFT_OPTION_1_M" Secure="yes"><RegistrySearch Id="CRAFT_OPTION_1_MSearch" Root="HKLM" Key="Software\Tsuki Sheets\Installer" Name="DesktopShortcut" Type="raw" />
+    </Property><SetProperty Id="SAVEDDESKTOPSHORTCUT" Action="CraftLoadOption1M" Value="[CRAFT_OPTION_1_M]" After="LaunchConditions" Sequence="both" Condition="ALLUSERS = 1" /><Property Id="CRAFT_OPTION_1_U" Secure="yes"><RegistrySearch Id="CRAFT_OPTION_1_USearch" Root="HKCU" Key="Software\Tsuki Sheets\Installer" Name="DesktopShortcut" Type="raw" />
     </Property><SetProperty Id="SAVEDDESKTOPSHORTCUT" Action="CraftLoadOption1U" Value="[CRAFT_OPTION_1_U]" After="CraftLoadOption1M" Sequence="both" Condition="ALLUSERS &lt;&gt; 1" /></Package>
 
   <Fragment>
@@ -179,14 +179,14 @@
         <RegistryValue Root="HKMU" Key="Software\Classes\.tsv\OpenWithProgids" Name="TsukiSheets.TextData" Value="TsukiSheets.TextData" Type="string" />
 
         <!-- Settings > Default apps: lets the user pick Tsuki Sheets for these types. -->
-        <RegistryValue Root="HKMU" Key="Software\TsukiSheets\Capabilities" Name="ApplicationName" Value="Tsuki Sheets" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\TsukiSheets\Capabilities" Name="ApplicationDescription" Value="Open-source spreadsheet for .xlsx, CSV and TSV files" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\TsukiSheets\Capabilities\FileAssociations" Name=".xlsx" Value="TsukiSheets.Workbook" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\TsukiSheets\Capabilities\FileAssociations" Name=".xlsm" Value="TsukiSheets.Workbook" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\TsukiSheets\Capabilities\FileAssociations" Name=".csv" Value="TsukiSheets.TextData" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\TsukiSheets\Capabilities\FileAssociations" Name=".tsv" Value="TsukiSheets.TextData" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\RegisteredApplications" Name="Tsuki Sheets" Value="Software\TsukiSheets\Capabilities" Type="string" />
-      <RegistryValue Root="HKMU" Key="Software\TsukiSheets" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Tsuki Sheets\Capabilities" Name="ApplicationName" Value="Tsuki Sheets" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Tsuki Sheets\Capabilities" Name="ApplicationDescription" Value="Open-source spreadsheet for .xlsx, CSV and TSV files" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Tsuki Sheets\Capabilities\FileAssociations" Name=".xlsx" Value="TsukiSheets.Workbook" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Tsuki Sheets\Capabilities\FileAssociations" Name=".xlsm" Value="TsukiSheets.Workbook" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Tsuki Sheets\Capabilities\FileAssociations" Name=".csv" Value="TsukiSheets.TextData" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Tsuki Sheets\Capabilities\FileAssociations" Name=".tsv" Value="TsukiSheets.TextData" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\RegisteredApplications" Name="Tsuki Sheets" Value="Software\Tsuki Sheets\Capabilities" Type="string" />
+      <RegistryValue Root="HKMU" Key="Software\Tsuki Sheets" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
       </Component>
 
       <Component Id="GridcraftCli">
@@ -196,13 +196,13 @@
       <!-- Persist both on and off, independently of the optional shortcut. AppSearch reads
            this before MajorUpgrade removes the previous product. -->
       <Component Id="DesktopShortcutPreference">
-        <RegistryValue Root="HKMU" Key="Software\TsukiSheets\Installer" Name="DesktopShortcut" Value="[DESKTOPSHORTCUT]" Type="string" KeyPath="yes" />
+        <RegistryValue Root="HKMU" Key="Software\Tsuki Sheets\Installer" Name="DesktopShortcut" Value="[DESKTOPSHORTCUT]" Type="string" KeyPath="yes" />
       </Component>
       <Component Id="DesktopShortcutComponent" Directory="DesktopFolder" Condition="DESKTOPSHORTCUT = &quot;1&quot;">
         <Shortcut Id="DesktopShortcut" Name="Tsuki Sheets" Description="Tsuki Sheets spreadsheet" Target="[#GridcraftExe]" WorkingDirectory="INSTALLFOLDER" Icon="GridcraftIcon.ico" IconIndex="0" />
         <!-- HKMU resolves to HKLM for this per-machine package, so another account can
              uninstall the marker too. MSI root -1 also satisfies ICE43 for this shortcut. -->
-        <RegistryValue Root="HKMU" Key="Software\TsukiSheets\Installer" Name="DesktopShortcutComponent" Value="1" Type="integer" KeyPath="yes" />
+        <RegistryValue Root="HKMU" Key="Software\Tsuki Sheets\Installer" Name="DesktopShortcutComponent" Value="1" Type="integer" KeyPath="yes" />
       </Component>
     </ComponentGroup>
   </Fragment>
