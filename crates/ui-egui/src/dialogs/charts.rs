@@ -60,7 +60,8 @@ fn chart_icon(t: &str) -> Icon {
 }
 
 pub(super) fn recommended_charts(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
-    ui.horizontal(|ui| {
+    let tabs_dir = crate::mirror::row(ui, egui::Align::Center);
+    ui.with_layout(tabs_dir, |ui| {
         for tab in ["Recommended Charts", "All Charts"] {
             if ui.selectable_label(d.tab == tab, tab).clicked() && d.tab != tab {
                 d.tab = tab.to_string();

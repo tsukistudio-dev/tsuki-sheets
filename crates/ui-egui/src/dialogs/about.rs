@@ -3,7 +3,8 @@ use super::Dialog;
 /// Help ▸ About Tsuki Sheets: the app, its contributors and the AI models that helped. The credits
 /// are compiled in (`crate::credits`, docs/contributors.md).
 pub(super) fn about(ui: &mut egui::Ui, d: &mut Dialog) {
-    ui.horizontal(|ui| {
+    let tabs_dir = crate::mirror::row(ui, egui::Align::Center);
+    ui.with_layout(tabs_dir, |ui| {
         for tab in ["About", "Contributors", "Models"] {
             if ui.selectable_label(d.tab == tab, tab).clicked() {
                 d.tab = tab.to_string();
