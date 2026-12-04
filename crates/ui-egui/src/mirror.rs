@@ -41,14 +41,14 @@ mod tests {
     fn mirrored_in_frame(language: Option<Language>, style_flag: bool) -> bool {
         let ctx = egui::Context::default();
         let mut mirrored = false;
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        let _ = ctx.run_ui(egui::RawInput::default(), |ui| {
             if let Some(language) = language {
-                i18n::set_current(ctx, language);
+                i18n::set_current(ui.ctx(), language);
             }
-            if ctx.global_style().right_to_left != style_flag {
-                ctx.all_styles_mut(|s| s.right_to_left = style_flag);
+            if ui.ctx().global_style().right_to_left != style_flag {
+                ui.ctx().all_styles_mut(|s| s.right_to_left = style_flag);
             }
-            egui::CentralPanel::default().show(ctx, |ui| mirrored = is_rtl(ui));
+            ui.scope(|ui| mirrored = is_rtl(ui));
         });
         mirrored
     }
