@@ -261,3 +261,19 @@ The lesson for any row inside one of these dialogs: `mirror::row` is only safe o
 The six-tab desktop capture (run 47297849264) showed Theme Colors, Standard Colors, More Colors and Preview still in English inside the Arabic Format Cells dialog. They were not missing catalog rows: they were English literals drawn straight into the widgets (widgets.rs, border_preview.rs, equation.rs), so the catalog was never asked. They now go through tr(ui, ...) and ar.rs has rows for them (abf5a605); the offscreen Arabic renders of the Font and Border tabs (runs 47300049338, 47301011234) show ألوان النسق, الألوان القياسية, مزيد من الألوان... and معاينة. Wording is a draft and is on the ARABIC_REVIEW.md list.
 
 Known gap left: inside the Font tab the palette section labels and the swatch grids stay anchored to the left edge in Arabic, where Excel puts them at the right. The palette is drawn inside a popup that sizes itself to its content, the same situation that made a right-to-left layout explode the Name Manager dialog, so it needs the bounded-width treatment before it is attempted.
+
+## Known gap: English button labels still hardcoded in dialogs (audit 2026-12-04)
+
+Same class as the palette labels: drawn as literals, so the catalog is never asked. Found by searching the dialog and widget sources for direct English literals:
+
+| Where | Label |
+|---|---|
+| dialogs/find.rs:77, :86, :94, :99 | Replace All, Replace, Find All, Find Next |
+| dialogs/show.rs:411 | Blank workbook |
+| dialogs/cond_format_rules.rs:44 | Delete |
+| dialogs/analysis.rs:236, :241, :564, :595, :636 | Replace, Cancel, Reset All, Options, Replace |
+| dialogs/spelling.rs:36, :39, :44, :48 | Ignore Once, Add to Dictionary, Change, Change All |
+| dialogs/charts.rs:155 | Keep |
+| widgets.rs:571 | Cancel |
+
+Most of these words already have rows in ar.rs, so routing them through the translation is a substitution, not new wording. The ones that need a new row are Blank workbook, Reset All, Ignore Once, Add to Dictionary, Change, Change All and Keep.
