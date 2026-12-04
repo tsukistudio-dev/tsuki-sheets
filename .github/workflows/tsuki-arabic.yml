@@ -62,6 +62,14 @@ jobs:
           $shot = (Join-Path $PWD 'out/arabic-format-cells.png') -replace '\\', '\\\\'
           $reply = & $cli send 7979 ui.screenshot ('{"path":"' + $shot + '"}')
           "format cells shot: $reply" | Tee-Object -Append $report
+          foreach ($tab in 'Alignment', 'Font', 'Border', 'Fill', 'Protection') {
+            $reply = & $cli send 7979 ui.dialog.set ('{"field":"tab","value":"' + $tab + '"}')
+            "format cells tab ${tab}: $reply" | Tee-Object -Append $report
+            Start-Sleep -Seconds 2
+            $shot = (Join-Path $PWD ('out/arabic-format-cells-' + $tab + '.png')) -replace '\\', '\\\\'
+            $reply = & $cli send 7979 ui.screenshot ('{"path":"' + $shot + '"}')
+            "format cells tab shot ${tab}: $reply" | Tee-Object -Append $report
+          }
           $reply = & $cli send 7979 ui.dialog.cancel '{"name":"formatCells"}'
           "format cells cancel: $reply" | Tee-Object -Append $report
           $reply = & $cli send 7979 ui.dialog '{"name":"nameManager"}'
