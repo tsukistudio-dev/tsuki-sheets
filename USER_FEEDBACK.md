@@ -112,7 +112,14 @@ Limits: one runner, one scaling level, no Excel side by side (Excel sizes are it
 
 ## Update: default grid size now matches Excel (upstream #2099)
 
-DISPLAY_SCALE changed from 0.8 to 1.0. Windows desktop screenshot (run 47194633738, 1024x768, 100% scaling): rows 20 px, columns 64 px, the same as Excel's defaults (before: 16 px and 51 px). The gate passed on the branch (run 47220170142). Three UI tests hardcoded the old geometry and were adjusted. 125/150/200% scaling was not tested.
+DISPLAY_SCALE changed from 0.8 to 1.0. Windows desktop screenshot (run 47194633738, 1024x768, 100% scaling): rows 20 px, columns 64 px, the same as Excel's defaults (before: 16 px and 51 px). The gate passed on the branch (run 47220170142). Three UI tests hardcoded the old geometry and were adjusted.
+
+Scaling: the same workbook rendered offscreen at pixels-per-point 1.0, 1.25, 1.5 and 2.0 (run
+47252143783, 1280x800 up to 2560x1600). Grid row pitch measured 16, 20, 24 and 32 px, exactly
+proportional, and the ribbon, formula bar, status bar and sheet tabs scale with it; the 1.0 and 2.0
+renders laid out identically, with no clipped or overlapping text. These are Linux offscreen
+renders, not a Windows desktop: a real Windows DPI change and Windows text antialiasing at those
+scales are still untested.
 
 ## Update: shared image fixture (graphics, related to #3847)
 
@@ -124,4 +131,25 @@ Added an Arabic interface language (`ar`, picker name العربية). The catal
 
 Sheet-level right-to-left already exists upstream (View > Sheet Right-to-Left). The existing tests `right_to_left::column_a_is_drawn_on_the_right_and_clicks_hit_the_mirrored_cells` and `left_and_right_arrows_follow_the_screen` pass in CI.
 
-Not done or not tested: mirroring the ribbon and dialogs themselves (the interface chrome stays left to right in Arabic), Arabic-Indic digits, IME typing, and a visual check of the Arabic interface on Windows. Arabic glyphs need the Noto Sans Arabic face from the craft fonts, or a system Arabic font.
+Not done or not tested at that point: mirroring the ribbon and dialogs themselves, Arabic-Indic
+digits, IME typing, and a visual check of the Arabic interface on Windows. Arabic glyphs need the
+Noto Sans Arabic face from the craft fonts, or a system Arabic font.
+
+## Update: the Arabic interface is mirrored
+
+An Arabic interface now mirrors. `Style::right_to_left` is set from the language, which turns egui's
+own widgets around (menus, popups, combo boxes, checkboxes, scroll bars, resize grips), and the
+app's own bars lay their rows out right to left (`crates/ui-egui/src/mirror.rs`). Mirrored: the
+ribbon tab row (ملف at the right edge), the formula bar (Name Box at the right, its dropdown at the
+box's left, fx / ✓ / ✕ to the left of it, the field filling the rest, the expand chevron at the far
+left) and the status bar (zoom at the left, Ready at the right).
+
+Evidence: offscreen renders of one workbook in English and in Arabic, run 47255097823
+(`mirror-en.png`, `mirror-ar.png` in the tsuki-mirror artifact). The full CI gate passed on the
+branch (runs 47254337357 and 47255101429). The first render showed two defects that are now fixed:
+the Name Box painted under the field, and then its dropdown chevron sat on top of the text.
+
+Still left to right in Arabic: the ribbon groups themselves (they sit in a horizontal ScrollArea
+whose content lays out from the right edge, so flipping the row is not enough), the title bar, the
+sheet tab strip, and every dialog. Not tested: the Arabic interface on a real Windows desktop,
+Arabic-Indic digits, IME typing.
