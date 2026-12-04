@@ -45,7 +45,10 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
             let max = ui.ctx().input(|i| i.viewport().maximized.unwrap_or(false));
             ui.ctx().send_viewport_cmd(egui::ViewportCommand::Maximized(!max));
         }
-        ui.horizontal_centered(|ui| {
+        // A mirrored interface puts the quick-access controls at the right and the window controls
+        // and window-wide buttons at the left, as Windows does for a right-to-left language.
+        let rtl = crate::mirror::is_rtl(ui);
+        ui.with_layout(crate::mirror::row(ui, egui::Align::Center), |ui| {
             ui.add_space(TITLE_LEFT_PAD);
             // AutoSave toggle (saves after each change when the workbook has a file).
             ui.label(egui::RichText::new(app.ui.language.tr("AutoSave")).font(theme::ui_font(12.5)).color(t.text_dim));
@@ -118,8 +121,8 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
                     app.print_now(json!({}));
                 }
             });
-            let left_end = ui.min_rect().right();
-            let right = ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let left_end = if rtl { ui.min_rect().left() } else { ui.min_rect().right() };
+            let right = ui.with_layout(crate::mirror::far_end(ui, egui::Align::Center), |ui| {
                 if app.window_controls {
                     ui.add_space(3.0 * CONTROL_W);
                 }
@@ -157,7 +160,7 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
                     act(app, "view.darkMode", json!({}));
                 }
                 theme.context_menu(|ui| theme_choices(app, ui));
-                ui.min_rect().left()
+                if rtl { ui.min_rect().right() } else { ui.min_rect().left() }
             });
             // Centred title, cut with "…" so it never runs under the controls on either side.
             let title = app.session.active().map(|d| d.display_title()).unwrap_or_default();
@@ -225,11 +228,16 @@ pub fn window_frame(app: &mut SheetApp, ctx: &egui::Context) {
     }
     let t = Tokens::get(ctx);
     let screen = ctx.content_rect();
-    let controls = egui::Rect::from_min_size(egui::pos2(screen.max.x - 3.0 * CONTROL_W, screen.min.y), egui::vec2(3.0 * CONTROL_W, CONTROL_TITLE_H));
+    // A right-to-left interface moves the caption buttons to the left edge and turns their order
+    // round, so Close ends up furthest left.
+    let rtl = ctx.style().right_to_left;
+    let controls_x = if rtl { screen.min.x } else { screen.max.x - 3.0 * CONTROL_W };
+    let controls = egui::Rect::from_min_size(egui::pos2(controls_x, screen.min.y), egui::vec2(3.0 * CONTROL_W, CONTROL_TITLE_H));
     egui::Area::new(egui::Id::unique("gc_window_controls")).order(egui::Order::Foreground).fixed_pos(controls.min).show(ctx, |ui| {
         ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
         ui.horizontal(|ui| {
-            for kind in ["minimize", "maximize", "close"] {
+            let kinds = if rtl { ["close", "maximize", "minimize"] } else { ["minimize", "maximize", "close"] };
+            for kind in kinds {
                 let (r, resp) = ui.allocate_exact_size(egui::vec2(CONTROL_W, CONTROL_TITLE_H), egui::Sense::click());
                 let label = app.ui.language.tr(match kind {
                     "minimize" => "Minimize",
