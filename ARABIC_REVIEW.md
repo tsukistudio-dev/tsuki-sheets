@@ -187,3 +187,4 @@ The licence attribution line stays in English.
 | Left to right | من اليسار إلى اليمين |
 | Right to left | من اليمين إلى اليسار |
 | Locking cells or hiding formulas has no effect until you protect the worksheet (Review › Protect Sheet). | لا يسري قفل الخلايا أو إخفاء الصيغ إلا بعد حماية ورقة العمل (مراجعة › حماية الورقة). |
+| No dictionary is available on this system (Tsuki Sheets uses the system word list). | لا يتوفر قاموس على هذا النظام (يستخدم Tsuki Sheets قائمة الكلمات الخاصة بالنظام). |
