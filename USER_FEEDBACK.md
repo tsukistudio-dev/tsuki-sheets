@@ -103,6 +103,27 @@ Limits: the German info types only, which is what the fixture covers. `CELL()` u
 localisations (French, Spanish, …) has no fixture and is untested. The GUI path on a German-locale
 Windows desktop is still untested.
 
+## Arabic mirroring: partial on a real desktop, fixed (2026-12-04)
+
+The offscreen renders showed each bar mirrored, so the interface was described as mirrored. Running
+the real app on a Windows runner (workflow `tsuki-arabic.yml`: start it with its control port, send
+`app.language.set` with `ar`, capture the window and the desktop) showed otherwise in alpha.5: the
+title bar and the ribbon mirrored, while the sheet tab strip stayed left to right, the formula bar
+kept its name box on the left, and the status bar kept Ready at the left and the zoom at the right.
+A 20-second wait and a resize changed nothing, so it was not a half-drawn frame (runs 47274681201,
+47274882196).
+
+Cause: every bar asks `mirror::is_rtl`, which read egui's `Style::right_to_left`. That flag is set
+once a frame by `SheetApp::logic` and does not reach every bar in the frame it draws in. Fixed by
+reading the frame's language (`i18n::current_opt`, written at the top of every frame) and falling
+back to the flag for a frame that sets no language; unit test
+`the_frame_language_decides_and_the_style_flag_is_only_the_fallback` covers all four combinations.
+
+Verified on a real Windows desktop after the fix (run 47276950278, built from the branch): caption
+buttons left, AutoSave right, ribbon tabs and groups right to left, the name box at the right of the
+formula bar, the sheet tab at the right of its strip with the navigation buttons beyond it, and the
+zoom at the left of the status bar with Ready at the right. Not reviewed by a native speaker yet.
+
 ## Fixture run on current main (2026-12-04, run 47274015680)
 
 The whole fixture set re-run on main after the Arabic mirroring and the locale fixes, artifacts read
