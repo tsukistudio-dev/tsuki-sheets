@@ -5,6 +5,14 @@
 /// Returns the Spanish translation for `text`, or `None` so callers fall back to English.
 pub(super) fn translate(text: &str) -> Option<&'static str> {
     Some(match text {
+        // Name Manager
+        "New…" => "Nuevo…",
+        "Edit…" => "Editar…",
+        "Name" => "Nombre",
+        "Value" => "Valor",
+        "Refers To" => "Se refiere a",
+        "Scope" => "Ámbito",
+        "No names defined" => "No hay nombres definidos",
         "Linear Trend" => "Tendencia lineal",
         "Growth Trend" => "Tendencia geométrica",
         "Diagram" => "Diagrama",
