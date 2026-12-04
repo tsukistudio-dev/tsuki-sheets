@@ -164,3 +164,20 @@ Name, Value, Refers To, Scope, No names defined, Close) inside an Arabic interfa
 are not in the catalogs at all, so no language translates them.
 
 Not tested: the Arabic interface on a real Windows desktop, Arabic-Indic digits, IME typing.
+
+## Update: the ARM64 build runs (Windows on ARM)
+
+Until now the ARM64 binaries were only packaged, never run. Run 47262410547 on a `windows-11-arm`
+runner (image windows-11-vs2026-arm64, PROCESSOR_ARCHITECTURE=ARM64), using the v0.1.0-alpha.4
+assets:
+- `gridcraft-cli.exe --version` prints `gridcraft-cli 0.20.0` and exits 0; the GUI's file and
+  product versions are 0.20.0.
+- `check` on the 19 public fixtures: 17 match every cached Excel value. The two that report
+  mismatches are the German fixtures (gc_cell_info_de 6, gc_text_codes_de 7) run in the runner's
+  en-US session without TSUKI_REGION=de-DE, which is the same result the x64 build gives there.
+- The GUI opens a real window (title "Book1", 1040x736), and the window capture shows the ribbon,
+  formula bar, grid, sheet tab and status bar drawn normally. The desktop capture itself is the
+  runner's first-run privacy page over the window; the window was captured with PrintWindow.
+
+Not tested: the ARM64 MSI (only the portable zip was used), an Excel round trip of a file saved on
+ARM, and how the app behaves on real ARM hardware rather than a virtual runner.
