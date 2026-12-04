@@ -149,7 +149,18 @@ Evidence: offscreen renders of one workbook in English and in Arabic, run 472550
 branch (runs 47254337357 and 47255101429). The first render showed two defects that are now fixed:
 the Name Box painted under the field, and then its dropdown chevron sat on top of the text.
 
+Dialogs: the OK/Cancel footers and the other far-end clusters in dialogs now sit at the left in an
+Arabic interface, and egui puts a dialog's close button at the left by itself. Evidence: offscreen
+Arabic renders of Format Cells, Insert Paste and Name Manager (run 47257103880); the full gate
+passed (run 47257107855).
+
 Still left to right in Arabic: the ribbon groups themselves (they sit in a horizontal ScrollArea
-whose content lays out from the right edge, so flipping the row is not enough), the title bar, the
-sheet tab strip, and every dialog. Not tested: the Arabic interface on a real Windows desktop,
-Arabic-Indic digits, IME typing.
+whose content lays out from the right edge, so flipping the row is not enough), a dialog's own tab
+strip and its column layout (Format Cells draws Category and Sample with `ui.columns(2)`, which
+needs the columns swapped rather than a flipped row), the title bar, and the sheet tab strip.
+
+Found while rendering those dialogs: the Name Manager shows English labels (New…, Edit…, Delete,
+Name, Value, Refers To, Scope, No names defined, Close) inside an Arabic interface. Those strings
+are not in the catalogs at all, so no language translates them.
+
+Not tested: the Arabic interface on a real Windows desktop, Arabic-Indic digits, IME typing.
