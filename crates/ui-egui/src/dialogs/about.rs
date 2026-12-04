@@ -23,8 +23,7 @@ pub(super) fn about(ui: &mut egui::Ui, d: &mut Dialog) {
                 ui.label(egui::RichText::new(format!("Built from {commit}")).small());
             }
             ui.add_space(4.0);
-            let about =
-                crate::i18n::tr(ui, "An open-source, Rust-native spreadsheet by Tsuki Studio.");
+            let about = crate::i18n::tr(ui, "An open-source, Rust-native spreadsheet by Tsuki Studio.");
             ui.label(about);
             ui.label("Based on GridCraft by the ArtCraft team (MIT OR Apache-2.0). Upstream copyright and licence notices are kept in the LICENSE and NOTICE files.");
             ui.hyperlink_to("Source code", "https://github.com/tsukistudio-dev/tsuki-sheets");

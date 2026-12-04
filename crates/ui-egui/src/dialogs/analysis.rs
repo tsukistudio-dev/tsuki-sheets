@@ -231,8 +231,7 @@ const TOOLPAK_CHROME: f32 = 240.0;
 pub(super) fn analysis_toolpak(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
     use gridcraft_engine::cmd::analysis::TOOLS;
     if d.values.get("askOverwrite").and_then(Json::as_bool) == Some(true) {
-        let holds_data =
-            crate::i18n::tr(ui, "The output range already holds data. Replace it with the report?");
+        let holds_data = crate::i18n::tr(ui, "The output range already holds data. Replace it with the report?");
         ui.label(holds_data);
         ui.horizontal(|ui| {
             if ui.button(crate::i18n::current(ui.ctx()).tr("Replace")).clicked() {
