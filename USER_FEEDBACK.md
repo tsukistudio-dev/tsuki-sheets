@@ -255,3 +255,9 @@ Cause, established from the three captures: a right-to-left layout inside `with_
 - Attempt 4 (d230019a, on main): the row is allocated at the dialog's own width first (`ui.allocate_ui_with_layout` with `width - 20`, the same width the dialog sets as its minimum), so the right-to-left layout is bounded and the buttons start at the right edge. The offscreen render of the dialog in Arabic (run 47293714735, `tsuki-dialog-shot.yml`) shows the frame, the title, the header row, "no names defined" and Close all intact, with New at the right edge, then Edit, then Delete. The English render and a Windows desktop capture of a package built from it are the remaining checks.
 
 The lesson for any row inside one of these dialogs: `mirror::row` is only safe once the row has a bounded width; an auto-sizing window gives it none until something else in the dialog has set the width.
+
+## Update: Arabic strings that never reached the catalog (2026-12-04)
+
+The six-tab desktop capture (run 47297849264) showed Theme Colors, Standard Colors, More Colors and Preview still in English inside the Arabic Format Cells dialog. They were not missing catalog rows: they were English literals drawn straight into the widgets (widgets.rs, border_preview.rs, equation.rs), so the catalog was never asked. They now go through tr(ui, ...) and ar.rs has rows for them (abf5a605); the offscreen Arabic renders of the Font and Border tabs (runs 47300049338, 47301011234) show ألوان النسق, الألوان القياسية, مزيد من الألوان... and معاينة. Wording is a draft and is on the ARABIC_REVIEW.md list.
+
+Known gap left: inside the Font tab the palette section labels and the swatch grids stay anchored to the left edge in Arabic, where Excel puts them at the right. The palette is drawn inside a popup that sizes itself to its content, the same situation that made a right-to-left layout explode the Name Manager dialog, so it needs the bounded-width treatment before it is attempted.
