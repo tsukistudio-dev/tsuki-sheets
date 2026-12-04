@@ -18,7 +18,7 @@ pub(super) fn name_manager(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
     });
     let remove = selected.as_ref().map(|n| json!({"name": field(n, "name"), "scope": field(n, "scope")}));
     type ButtonAction<'a> = Box<dyn FnOnce(&mut SheetApp, &mut egui::Ui) + 'a>;
-    let mut buttons: Vec<ButtonAction<'_>> = vec![
+    let buttons: Vec<ButtonAction<'_>> = vec![
         Box::new(move |app: &mut SheetApp, ui: &mut egui::Ui| {
             if ui.button(lang.tr("New…")).clicked() {
                 app.open_dialog("defineName", json!({}));
