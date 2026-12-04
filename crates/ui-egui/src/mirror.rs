@@ -14,9 +14,14 @@ use egui::{Align, Layout, Ui};
 /// `SheetApp::logic` does not reach every bar in the frame they draw in. A frame that sets no
 /// language (a test harness drawing one bar) still follows the flag.
 pub(crate) fn is_rtl(ui: &Ui) -> bool {
-    match crate::i18n::current_opt(ui.ctx()) {
+    mirrored(crate::i18n::current_opt(ui.ctx()), ui.style().right_to_left)
+}
+
+/// The decision itself: the frame's language when it set one, else the style flag.
+fn mirrored(language: Option<crate::i18n::Language>, style_flag: bool) -> bool {
+    match language {
         Some(language) => language.is_rtl(),
-        None => ui.style().right_to_left,
+        None => style_flag,
     }
 }
 
@@ -35,29 +40,13 @@ pub(crate) fn far_end(ui: &Ui, align: Align) -> Layout {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::i18n::{self, Language};
-
-    /// Whether a bar drawn in one frame comes out mirrored.
-    fn mirrored_in_frame(language: Option<Language>, style_flag: bool) -> bool {
-        let ctx = egui::Context::default();
-        let mut mirrored = false;
-        let _ = ctx.run_ui(egui::RawInput::default(), |ui| {
-            if let Some(language) = language {
-                i18n::set_current(ui.ctx(), language);
-            }
-            if ui.ctx().global_style().right_to_left != style_flag {
-                ui.ctx().all_styles_mut(|s| s.right_to_left = style_flag);
-            }
-            ui.scope(|ui| mirrored = is_rtl(ui));
-        });
-        mirrored
-    }
+    use crate::i18n::Language;
 
     #[test]
     fn the_frame_language_decides_and_the_style_flag_is_only_the_fallback() {
-        assert!(mirrored_in_frame(Some(Language::Ar), false), "an Arabic frame is mirrored even where the style flag has not reached");
-        assert!(!mirrored_in_frame(Some(Language::En), true), "an English frame is not mirrored, whatever the flag still says");
-        assert!(mirrored_in_frame(None, true), "a frame that sets no language follows the style flag");
-        assert!(!mirrored_in_frame(None, false));
+        assert!(mirrored(Some(Language::Ar), false), "an Arabic frame is mirrored even where the style flag has not reached");
+        assert!(!mirrored(Some(Language::En), true), "an English frame is not mirrored, whatever the flag still says");
+        assert!(mirrored(None, true), "a frame that sets no language follows the style flag");
+        assert!(!mirrored(None, false));
     }
 }
