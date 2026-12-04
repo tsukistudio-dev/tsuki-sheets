@@ -32,22 +32,25 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
     match d.tab.as_str() {
         "Number" => {
             let mut code = st.num_fmt.as_str().to_string();
+            // Category and Sample swap sides in a mirrored interface: the first column of an Arabic
+            // dialog is the one on the right.
+            let (cat, cat_end) = if crate::mirror::is_rtl(ui) { (1, 0) } else { (0, 1) };
             ui.columns(2, |cols| {
-                cols[0].label(egui::RichText::new(lang.tr("Category:")).strong());
+                cols[cat].label(egui::RichText::new(lang.tr("Category:")).strong());
                 for name in
                     ["General", "Number", "Currency", "Accounting", "Short Date", "Long Date", "Time", "Percentage", "Fraction", "Scientific", "Text"]
                 {
                     let c = gridcraft_engine::cmd::format::format_code_for(name).to_string();
-                    if cols[0].selectable_label(code == c, lang.tr(name)).clicked() {
+                    if cols[cat].selectable_label(code == c, lang.tr(name)).clicked() {
                         code = c;
                     }
                 }
-                cols[1].label(egui::RichText::new(lang.tr("Sample")).strong());
+                cols[cat_end].label(egui::RichText::new(lang.tr("Sample")).strong());
                 let preview = app.session.active().map(|doc| gridcraft_engine::display::format(&sample, &code, &doc.wb).text).unwrap_or_default();
-                cols[1].label(egui::RichText::new(preview).font(theme::ui_font(15.0)));
-                cols[1].add_space(8.0);
-                let label = cols[1].label(lang.tr("Type (custom format code):"));
-                cols[1].text_edit_singleline(&mut code).labelled_by(label.id);
+                cols[cat_end].label(egui::RichText::new(preview).font(theme::ui_font(15.0)));
+                cols[cat_end].add_space(8.0);
+                let label = cols[cat_end].label(lang.tr("Type (custom format code):"));
+                cols[cat_end].text_edit_singleline(&mut code).labelled_by(label.id);
                 for c in [
                     "0",
                     "0.00",
@@ -66,7 +69,7 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
                     "[h]:mm:ss",
                     "@",
                 ] {
-                    if cols[1].small_button(c).clicked() {
+                    if cols[cat_end].small_button(c).clicked() {
                         code = c.to_string();
                     }
                 }
