@@ -407,7 +407,14 @@ fn lang_key() -> egui::Id {
 
 /// The language the current frame is drawing in. `En` when unset.
 pub fn current(ctx: &egui::Context) -> Language {
-    ctx.data(|d| d.get_temp(lang_key())).unwrap_or_default()
+    current_opt(ctx).unwrap_or_default()
+}
+
+/// The language the current frame is drawing in, when this frame set one: `None` in a frame that
+/// draws without going through `SheetApp::ui` (a test harness, a preview), which is what lets the
+/// mirroring fall back to the style flag there.
+pub fn current_opt(ctx: &egui::Context) -> Option<Language> {
+    ctx.data(|d| d.get_temp(lang_key()))
 }
 
 /// Sets the language for the current frame; call once per frame before anything is drawn.
