@@ -59,6 +59,17 @@ jobs:
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          # The runner's first sign-in leaves a Windows privacy page over the desktop, so the screen
+          # capture shows that page. PrintWindow draws the app's own window instead, occluded or not.
+          Add-Type -TypeDefinition @'
+          using System;
+          using System.Runtime.InteropServices;
+          public class Win32 {
+            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hwnd, IntPtr hdcBlt, uint flags);
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
+            public struct RECT { public int Left, Top, Right, Bottom; }
+          }
+          '@
           $gui = (Get-ChildItem app -Recurse -Filter gridcraft.exe | Select-Object -First 1).FullName
           $proc = Start-Process $gui -PassThru
           Start-Sleep -Seconds 25
@@ -68,7 +79,22 @@ jobs:
           $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
           $g = [System.Drawing.Graphics]::FromImage($bmp)
           $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
-          $bmp.Save("out/arm64-shot.png")
+          $bmp.Save("out/arm64-screen.png")
+          $h = $proc.MainWindowHandle
+          "window handle: $h"
+          $r = New-Object Win32+RECT
+          [void][Win32]::GetWindowRect($h, [ref]$r)
+          $w = $r.Right - $r.Left; $ht = $r.Bottom - $r.Top
+          "window size: $w x $ht"
+          if ($w -gt 100 -and $ht -gt 100) {
+            $wb = New-Object System.Drawing.Bitmap $w, $ht
+            $wg = [System.Drawing.Graphics]::FromImage($wb)
+            $hdc = $wg.GetHdc()
+            $drawn = [Win32]::PrintWindow($h, $hdc, 2)
+            $wg.ReleaseHdc($hdc)
+            "PrintWindow: $drawn"
+            $wb.Save("out/arm64-window.png")
+          }
           if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
       - uses: actions/upload-artifact@v4
         if: always()
