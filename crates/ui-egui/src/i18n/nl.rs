@@ -3,6 +3,14 @@
 /// Returns the Dutch translation for `text`, or `None` so callers fall back to English.
 pub(super) fn translate(text: &str) -> Option<&'static str> {
     Some(match text {
+        // Name Manager
+        "New…" => "Nieuw…",
+        "Edit…" => "Bewerken…",
+        "Name" => "Naam",
+        "Value" => "Waarde",
+        "Refers To" => "Verwijst naar",
+        "Scope" => "Bereik",
+        "No names defined" => "Geen namen gedefinieerd",
         "Linear Trend" => "Lineaire trend",
         "Growth Trend" => "Groeitrend",
         "Diagram" => "Diagram",

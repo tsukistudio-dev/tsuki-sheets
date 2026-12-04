@@ -3,6 +3,14 @@
 /// Returns the Chinese translation for `text`, or `None` so callers fall back to English.
 pub(super) fn translate(text: &str) -> Option<&'static str> {
     Some(match text {
+        // Name Manager
+        "New…" => "新建…",
+        "Edit…" => "编辑…",
+        "Name" => "名称",
+        "Value" => "值",
+        "Refers To" => "引用位置",
+        "Scope" => "范围",
+        "No names defined" => "未定义名称",
         "Linear Trend" => "线性趋势",
         "Growth Trend" => "等比趋势",
         "Diagram" => "图示",

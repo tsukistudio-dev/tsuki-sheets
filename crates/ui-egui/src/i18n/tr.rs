@@ -4,6 +4,14 @@
 /// Returns the Turkish translation for `text`, or `None` so callers fall back to English.
 pub(super) fn translate(text: &str) -> Option<&'static str> {
     Some(match text {
+        // Name Manager
+        "New…" => "Yeni…",
+        "Edit…" => "Düzenle…",
+        "Name" => "Ad",
+        "Value" => "Değer",
+        "Refers To" => "Başvuru",
+        "Scope" => "Kapsam",
+        "No names defined" => "Tanımlı ad yok",
         "Linear Trend" => "Doğrusal Eğilim",
         "Growth Trend" => "Büyüme Eğilimi",
         "Diagram" => "Diyagram",
