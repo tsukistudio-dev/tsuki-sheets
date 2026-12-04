@@ -28,6 +28,12 @@ jobs:
           mkdir -p shots
           cargo run --release -p gridcraft-ui-egui --example snapshot -- --size 1280x800 --scale 1 --language en --cmd 'cell.set={"cell":"B2","input":"Total 1234"}' shots/mirror-en.png 2>&1 | tail -3
           cargo run --release -p gridcraft-ui-egui --example snapshot -- --size 1280x800 --scale 1 --language ar --cmd 'cell.set={"cell":"B2","input":"الإجمالي 1234"}' shots/mirror-ar.png 2>&1 | tail -3
+      - name: Render dialogs in both directions
+        run: |
+          cargo run --release -p gridcraft-ui-egui --example snapshot -- --size 1100x780 --scale 1 --language en --dialog formatCells shots/dlg-en-format.png 2>&1 | tail -3
+          cargo run --release -p gridcraft-ui-egui --example snapshot -- --size 1100x780 --scale 1 --language ar --dialog formatCells shots/dlg-ar-format.png 2>&1 | tail -3
+          cargo run --release -p gridcraft-ui-egui --example snapshot -- --size 1100x780 --scale 1 --language ar --dialog insertPaste shots/dlg-ar-paste.png 2>&1 | tail -3
+          cargo run --release -p gridcraft-ui-egui --example snapshot -- --size 1100x780 --scale 1 --language ar --dialog nameManager shots/dlg-ar-names.png 2>&1 | tail -3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
