@@ -380,6 +380,8 @@ fn check_inner(path: &str, bytes: &[u8], opts: &Options) -> FileReport {
     };
     report.warnings = warnings;
     let mut fresh = cached.clone();
+    // A file opened by path reports it to CELL("filename"); opening from bytes does not.
+    fresh.source_path = gridcraft_engine::io::source_path(path);
     let mut calc = Calc::new();
     calc.recalc_all(&mut fresh);
     let trust_cache = !full_calc_on_load(bytes);
