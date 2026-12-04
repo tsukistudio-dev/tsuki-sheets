@@ -117,3 +117,15 @@ Please mark anything that reads oddly, or suggest the wording you would expect.
 | Transpose | تبديل الصفوف والأعمدة |
 | Paste Link | لصق رابط |
 | Paste Special… | لصق خاص… |
+
+## Colour palette and border preview (added 2026-12-04)
+
+These five were still English inside the Arabic dialog until this change: they were drawn straight into the widgets and never reached the translation catalog.
+
+| English | Arabic |
+|---|---|
+| Theme Colors | ألوان النسق |
+| Standard Colors | الألوان القياسية |
+| Recent Colors | ألوان حديثة |
+| More Colors… | مزيد من الألوان… |
+| Preview (Border tab) | معاينة |
