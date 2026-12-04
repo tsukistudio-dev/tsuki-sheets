@@ -398,12 +398,15 @@ fn name_box(app: &mut SheetApp, ui: &mut egui::Ui, t: &Tokens) -> Rect {
     let rect = Rect::from_min_size(pos2(x, ui.cursor().min.y), vec2(118.0, 24.0));
     ui.painter().rect_filled(rect, 4.0, t.input_bg);
     ui.painter().rect_stroke(rect, 4.0, Stroke::new(1.0, t.input_border), StrokeKind::Inside);
-    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(Rect::from_min_size(rect.min + vec2(6.0, 3.0), vec2(96.0, 18.0))));
+    // The dropdown sits at the box's left in a mirrored interface, so the text starts past it.
+    let text_x = if rtl { 22.0 } else { 6.0 };
+    let text_w = 118.0 - text_x - if rtl { 4.0 } else { 16.0 };
+    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(Rect::from_min_size(rect.min + vec2(text_x, 3.0), vec2(text_w, 18.0))));
     // The box has no visible label of its own: screen readers and the strict accessibility check
     // need a name (egui 0.37 makes unnamed text inputs a test failure).
     let accessible_name = app.ui.language.tr("Name Box").to_string();
     let resp = child
-        .add(TextEdit::singleline(&mut text).id(id).frame(egui::Frame::NONE).font(theme::ui_font(13.0)).desired_width(96.0))
+        .add(TextEdit::singleline(&mut text).id(id).frame(egui::Frame::NONE).font(theme::ui_font(13.0)).desired_width(text_w))
         .accessible_name(accessible_name);
     if resp.gained_focus() {
         app.name_box = Some(shown.clone());
