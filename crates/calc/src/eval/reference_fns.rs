@@ -292,6 +292,22 @@ impl<'h> Evaluator<'h> {
         let c = a.range.start;
         let wb = self.host.workbook();
         let sheet = wb.sheet(a.sheet);
+        // A German Excel writes the info type in German into the file (`CELL("adresse",A1)`); the
+        // names do not clash with the English ones, so they are read whatever the region is.
+        let kind = match kind.as_str() {
+            "adresse" => "address".to_string(),
+            "zeile" => "row".to_string(),
+            "spalte" => "col".to_string(),
+            "inhalt" => "contents".to_string(),
+            "typ" => "type".to_string(),
+            "breite" => "width".to_string(),
+            "dateiname" => "filename".to_string(),
+            "schutz" => "protect".to_string(),
+            "farbe" => "color".to_string(),
+            "klammern" => "parentheses".to_string(),
+            "präfix" | "praefix" => "prefix".to_string(),
+            _ => kind,
+        };
         match kind.as_str() {
             "address" => Ev::V(Value::text(format!("${}${}", gridcraft_core::col_to_letters(c.col), c.row + 1))),
             "row" => Ev::V(Value::number(c.row as f64 + 1.0)),

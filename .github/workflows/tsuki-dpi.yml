@@ -1,0 +1,32 @@
+name: Tsuki DPI renders
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        default: main
+permissions:
+  contents: read
+jobs:
+  dpi:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - name: Software Vulkan
+        run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers libvulkan1 fonts-noto-core fonts-dejavu-core
+      - name: Render at 100, 125, 150 and 200 percent
+        run: |
+          mkdir -p dpi
+          for s in 1 1.25 1.5 2; do
+            cargo run --release -p gridcraft-ui-egui --example snapshot -- --sample sales --size 1280x800 --scale $s "dpi/sales-$s.png" 2>&1 | tail -2
+          done
+          ls -l dpi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dpi
+          path: dpi

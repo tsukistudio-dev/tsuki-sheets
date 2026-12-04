@@ -1,0 +1,50 @@
+name: Tsuki upgrade and uninstall
+on:
+  workflow_dispatch:
+    inputs:
+      old:
+        default: v0.1.0-alpha.3
+      new:
+        default: v0.1.0-alpha.4
+permissions:
+  contents: read
+jobs:
+  msi:
+    runs-on: windows-latest
+    steps:
+      - name: Download both MSIs
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "${{ inputs.old }}" -R tsukistudio-dev/tsuki-sheets -p '*windows-x64.msi' -D old
+          gh release download "${{ inputs.new }}" -R tsukistudio-dev/tsuki-sheets -p '*windows-x64.msi' -D new
+      - name: Install old, upgrade to new, uninstall
+        shell: pwsh
+        run: |
+          function Installed {
+            Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+              Where-Object { $_.DisplayName -like '*Tsuki*' -or $_.DisplayName -like '*GridCraft*' } |
+              Select-Object DisplayName, DisplayVersion, PSChildName | Format-Table -AutoSize | Out-String
+          }
+          function Files {
+            $d = "$env:LOCALAPPDATA\Programs\Tsuki Studio\Tsuki Sheets"
+            if (Test-Path $d) { "dir exists: $d"; (Get-ChildItem $d -Recurse -File | Measure-Object).Count; (Get-Item "$d\gridcraft.exe" -ErrorAction SilentlyContinue).Length } else { "dir missing: $d" }
+          }
+          $old = (Get-ChildItem old/*.msi).FullName
+          $new = (Get-ChildItem new/*.msi).FullName
+          $p = Start-Process msiexec -ArgumentList "/i `"$old`" /qn /l*v old.log" -Wait -PassThru
+          "install old exit: $($p.ExitCode)"; Installed; Files
+          $p = Start-Process msiexec -ArgumentList "/i `"$new`" /qn /l*v new.log" -Wait -PassThru
+          "install new over old exit: $($p.ExitCode)"; Installed; Files
+          Select-String -Path new.log -Pattern 'RemoveExistingProducts|FindRelatedProducts|Product: Tsuki|1638|Installation completed' | Select-Object -First 8 | ForEach-Object { $_.Line.Substring(0, [Math]::Min(200, $_.Line.Length)) }
+          $p = Start-Process msiexec -ArgumentList "/x `"$new`" /qn /l*v un.log" -Wait -PassThru
+          "uninstall exit: $($p.ExitCode)"; Installed; Files
+          Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.Name -like '*Tsuki*' } | Select-Object FullName
+          Get-Item 'HKCU:\Software\Tsuki Sheets' -ErrorAction SilentlyContinue | Out-String
+          Get-ChildItem 'HKCU:\Software\Classes' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -like 'TsukiSheets*' } | Select-Object PSChildName
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: msi-logs
+          path: '*.log'
