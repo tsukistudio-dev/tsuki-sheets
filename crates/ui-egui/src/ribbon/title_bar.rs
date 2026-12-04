@@ -165,7 +165,9 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
             // Centred title, cut with "…" so it never runs under the controls on either side.
             let title = app.session.active().map(|d| d.display_title()).unwrap_or_default();
             let dirty = app.session.active().is_some_and(|d| d.is_dirty());
-            let max_w = title_max_width(rect.center().x, left_end, right.inner);
+            // A mirrored bar keeps the first cluster on the right, so its edge is the title's right limit.
+            let (l_end, r_start) = if rtl { (right.inner, left_end) } else { (left_end, right.inner) };
+            let max_w = title_max_width(rect.center().x, l_end, r_start);
             paint_title(ui, rect.center(), &title, dirty, max_w, t.text);
         });
     });
