@@ -126,19 +126,28 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
             ui.checkbox(&mut st.align.shrink, lang.tr("Shrink to fit"));
         }
         "Font" => {
-            egui::ComboBox::from_label(lang.tr("Font")).selected_text(st.font.name.clone()).show_ui(ui, |ui| {
-                for f in crate::fonts::families() {
-                    ui.selectable_value(&mut st.font.name, f.clone(), f.clone());
-                }
+            // A mirrored interface runs every row from the right, as Excel's Arabic dialog does. A row
+            // is given its own height: a layout handed the dialog's whole remaining height pushes the
+            // footer out of the window.
+            let row = crate::mirror::row(ui, egui::Align::Center);
+            let row_size = egui::vec2(ui.available_width(), ui.spacing().interact_size.y);
+            ui.allocate_ui_with_layout(row_size, row, |ui| {
+                egui::ComboBox::from_label(lang.tr("Font")).selected_text(st.font.name.clone()).show_ui(ui, |ui| {
+                    for f in crate::fonts::families() {
+                        ui.selectable_value(&mut st.font.name, f.clone(), f.clone());
+                    }
+                });
             });
-            ui.add(egui::Slider::new(&mut st.font.size, 6.0..=72.0).text(lang.tr("Size")));
-            ui.horizontal(|ui| {
+            ui.allocate_ui_with_layout(row_size, row, |ui| {
+                ui.add(egui::Slider::new(&mut st.font.size, 6.0..=72.0).text(lang.tr("Size")));
+            });
+            ui.allocate_ui_with_layout(row_size, row, |ui| {
                 ui.checkbox(&mut st.font.bold, lang.tr("Bold"));
                 ui.checkbox(&mut st.font.italic, lang.tr("Italic"));
                 ui.checkbox(&mut st.font.strike, lang.tr("Strikethrough"));
             });
             use gridcraft_engine::model::{Underline, VertAlign};
-            ui.horizontal(|ui| {
+            ui.allocate_ui_with_layout(row_size, row, |ui| {
                 for (u, n) in [
                     (Underline::None, "None"),
                     (Underline::Single, "Single"),
@@ -149,17 +158,29 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
                     ui.radio_value(&mut st.font.underline, u, lang.tr(n));
                 }
             });
-            ui.horizontal(|ui| {
+            ui.allocate_ui_with_layout(row_size, row, |ui| {
                 ui.radio_value(&mut st.font.vert, VertAlign::Baseline, lang.tr("Normal"));
                 ui.radio_value(&mut st.font.vert, VertAlign::Superscript, lang.tr("Superscript"));
                 ui.radio_value(&mut st.font.vert, VertAlign::Subscript, lang.tr("Subscript"));
             });
-            ui.label(lang.tr("Color:"));
+            ui.allocate_ui_with_layout(row_size, row, |ui| ui.label(lang.tr("Color:")));
             let colors = app.session.active().map(|doc| doc.wb.theme.colors).unwrap_or_default();
-            if let Some(c) = crate::widgets::color_palette(ui, &colors, lang.tr("Automatic")) {
-                st.font.color =
-                    if c == "none" { gridcraft_engine::model::Color::Auto } else { gridcraft_engine::model::Color::from_hex(&c).unwrap_or_default() };
-            }
+            // The palette is a fixed-width block: pad its start so it sits against the same edge as the
+            // rows above instead of taking the dialog's width.
+            ui.horizontal_top(|ui| {
+                let slack = if crate::mirror::is_rtl(ui) { (ui.available_width() - crate::widgets::PALETTE_WIDTH).max(0.0) } else { 0.0 };
+                ui.add_space(slack);
+                let size = egui::vec2(crate::widgets::PALETTE_WIDTH, 0.0);
+                ui.allocate_ui_with_layout(size, egui::Layout::top_down(egui::Align::Min), |ui| {
+                    if let Some(c) = crate::widgets::color_palette(ui, &colors, lang.tr("Automatic")) {
+                        st.font.color = if c == "none" {
+                            gridcraft_engine::model::Color::Auto
+                        } else {
+                            gridcraft_engine::model::Color::from_hex(&c).unwrap_or_default()
+                        };
+                    }
+                });
+            });
         }
         "Border" => {
             use gridcraft_engine::model::{BorderLine, BorderStyle};

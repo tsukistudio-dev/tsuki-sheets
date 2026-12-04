@@ -360,6 +360,9 @@ impl MoreColors {
     }
 }
 
+/// The width of a colour palette block: the theme grid is ten columns of the grid's 40-point minimum plus 2 points between them.
+pub(crate) const PALETTE_WIDTH: f32 = 418.0;
+
 /// Our colour palette (theme row + tints + standard colours, then Recent Colors and More Colors…),
 /// returns a picked hex colour, `Some("none")` for No Fill/Automatic. Arrow keys move a highlight
 /// through the swatches and Enter applies; the key events are stripped so the grid behind the popup
