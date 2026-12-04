@@ -1,0 +1,41 @@
+name: Tsuki dialog shot
+
+# Renders one dialog offscreen in a chosen interface language. A layout change inside a dialog shows
+# up here in a few minutes, before it is worth building a package and starting a Windows desktop.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch or SHA of tsuki-sheets to render"
+        default: main
+      dialog:
+        description: "Dialog name, as passed to the app's dialog registry"
+        default: nameManager
+      language:
+        description: "Interface language code"
+        default: ar
+permissions:
+  contents: read
+jobs:
+  shot:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - name: Software Vulkan and fonts
+        run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers libvulkan1 fonts-noto-core fonts-dejavu-core
+      - name: Render the dialog
+        run: |
+          mkdir -p shots
+          cargo run --release -p gridcraft-ui-egui --example snapshot -- --sample sales --size 1000x700 --scale 1 --dialog "${{ inputs.dialog }}" --language "${{ inputs.language }}" "shots/${{ inputs.dialog }}-${{ inputs.language }}.png" 2>&1 | tail -5
+          ls -l shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tsuki-dialog-shot
+          path: shots
