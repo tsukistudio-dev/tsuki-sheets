@@ -127,8 +127,11 @@ zoom at the left of the status bar with Ready at the right. Not reviewed by a na
 Dialogs on the same desktop (run 47279085214, opened through the control channel with `ui.dialog`):
 Format Cells is mirrored throughout - title at the right, tabs right to left, labels right aligned,
 OK and Cancel at the bottom left - and keeps its format codes in their invariant English, as it must.
-Name Manager was mirrored except its New/Edit/Delete row, which sat at the top left; that row now
-follows the interface direction too. Only the Number tab of Format Cells was opened, so the other
+Name Manager was mirrored except its New/Edit/Delete row, which sits at the top left. A first fix
+for that row laid it out with `ui.with_layout`, which claims the whole available rectangle: the
+dialog's frame and Close button were pushed off screen (run 47287193145, and the same in English). It
+was reverted (3ac079b5), so the row is still at the left in Arabic; the fix has to reverse the draw
+order inside `ui.horizontal` instead, the way the ribbon groups do. Only the Number tab of Format Cells was opened, so the other
 tabs are still seen in offscreen renders only.
 
 ## Fixture run on current main (2026-12-04, run 47274015680)
