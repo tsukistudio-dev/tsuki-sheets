@@ -14,6 +14,9 @@ on:
       language:
         description: "Interface language code"
         default: ar
+      tab:
+        description: "Tab inside the dialog, when it has tabs (empty: the dialog's own default)"
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -32,7 +35,14 @@ jobs:
       - name: Render the dialog
         run: |
           mkdir -p shots
-          cargo run --release -p gridcraft-ui-egui --example snapshot -- --sample sales --size 1000x700 --scale 1 --dialog "${{ inputs.dialog }}" --language "${{ inputs.language }}" "shots/${{ inputs.dialog }}-${{ inputs.language }}.png" 2>&1 | tail -5
+          dialog="${{ inputs.dialog }}"
+          name="${{ inputs.dialog }}"
+          if [ -n "${{ inputs.tab }}" ]; then
+            dialog="$dialog={\"tab\":\"${{ inputs.tab }}\"}"
+            name="$name-${{ inputs.tab }}"
+          fi
+          echo "dialog argument: $dialog"
+          cargo run --release -p gridcraft-ui-egui --example snapshot -- --sample sales --size 1000x700 --scale 1 --dialog "$dialog" --language "${{ inputs.language }}" "shots/$name-${{ inputs.language }}.png" 2>&1 | tail -5
           ls -l shots
       - uses: actions/upload-artifact@v4
         if: always()
