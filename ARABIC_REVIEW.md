@@ -1,6 +1,6 @@
 # Arabic interface strings for review
 
-English label on the left, the Arabic the interface currently shows on the right. The Arabic is an AI-assisted draft written from the plain meaning of the English, with no product localisation consulted, so wording and terminology are open to correction.
+English label on the left, the Arabic the interface currently shows on the right. The Arabic is an AI-assisted draft. About 20 labels use the term from Microsoft's published Terminology Collection (Arabic) where it has a clear UI-sense entry. Everything else has no glossary entry and has not been checked against the Excel Arabic interface, so wording and terminology are open to correction.
 
 Please mark anything that reads oddly, or suggest the wording you would expect.
 
@@ -50,7 +50,7 @@ Please mark anything that reads oddly, or suggest the wording you would expect.
 | Underline | تسطير |
 | Wrap Text | التفاف النص |
 | Merge & Center | دمج وتوسيط |
-| Conditional Formatting | التنسيق الشرطي |
+| Conditional Formatting | تنسيق شرطي |
 | Format as Table | تنسيق كجدول |
 | Cell Styles | أنماط الخلايا |
 | Delete | حذف |
@@ -114,7 +114,7 @@ Please mark anything that reads oddly, or suggest the wording you would expect.
 | Paste Values | لصق القيم |
 | Paste Formulas | لصق الصيغ |
 | Paste Formatting | لصق التنسيق |
-| Transpose | تبديل الصفوف والأعمدة |
+| Transpose | تبديل الموضع |
 | Paste Link | لصق رابط |
 | Paste Special… | لصق خاص… |
 
@@ -167,7 +167,7 @@ The licence attribution line stays in English.
 | Anova: Two-Factor With Replication | تحليل التباين: عاملان مع تكرار |
 | Anova: Two-Factor Without Replication | تحليل التباين: عاملان بدون تكرار |
 | Correlation | الارتباط |
-| Covariance | التغاير |
+| Covariance | التباين المشترك |
 | Descriptive Statistics | الإحصاء الوصفي |
 | Exponential Smoothing | التمهيد الأسي |
 | F-Test Two-Sample for Variances | اختبار F لعينتين للتباين |
