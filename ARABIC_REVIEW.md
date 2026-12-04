@@ -158,3 +158,27 @@ The licence attribution line in the About box stays in English on purpose: it na
 | Upstream: GridCraft | المصدر الأصلي: GridCraft |
 
 The licence attribution line stays in English.
+
+## Analysis ToolPak tool names (added 2026-12-04)
+
+| English | Arabic |
+|---|---|
+| Anova: Single Factor | تحليل التباين: عامل واحد |
+| Anova: Two-Factor With Replication | تحليل التباين: عاملان مع تكرار |
+| Anova: Two-Factor Without Replication | تحليل التباين: عاملان بدون تكرار |
+| Correlation | الارتباط |
+| Covariance | التغاير |
+| Descriptive Statistics | الإحصاء الوصفي |
+| Exponential Smoothing | التمهيد الأسي |
+| F-Test Two-Sample for Variances | اختبار F لعينتين للتباين |
+| Fourier Analysis | تحليل فورييه |
+| Histogram | المدرج التكراري |
+| Moving Average | المتوسط المتحرك |
+| Random Number Generation | توليد أرقام عشوائية |
+| Rank and Percentile | الترتيب والمئين |
+| Regression | الانحدار |
+| Sampling | أخذ العينات |
+| t-Test: Paired Two Sample for Means | اختبار t: عينتان مقترنتان للمتوسطات |
+| t-Test: Two-Sample Assuming Equal Variances | اختبار t: عينتان بافتراض تباينين متساويين |
+| t-Test: Two-Sample Assuming Unequal Variances | اختبار t: عينتان بافتراض تباينين غير متساويين |
+| z-Test: Two Sample for Means | اختبار z: عينتان للمتوسطات |
