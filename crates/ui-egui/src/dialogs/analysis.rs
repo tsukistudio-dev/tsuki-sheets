@@ -346,7 +346,7 @@ fn solver_options(ui: &mut egui::Ui, d: &mut Dialog, edit: impl Fn(&mut egui::Ui
     // A row as tall as the buttons (see `ok_cancel`): a right-to-left layout straight in the
     // window takes all the height it is offered.
     ui.horizontal(|ui| {
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+        ui.with_layout(crate::mirror::far_end(ui, egui::Align::Center), |ui| {
             if ui.button(" Cancel ").clicked() {
                 cancel_solver_options(d);
             }
@@ -652,7 +652,7 @@ pub(super) fn solver(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, conf
     // the form shorter, and a right-to-left layout straight in the window would fill what is
     // left.
     ui.horizontal(|ui| {
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+        ui.with_layout(crate::mirror::far_end(ui, egui::Align::Center), |ui| {
             let t = crate::theme::Tokens::get(ui.ctx());
             let solve = ui.add(egui::Button::new(egui::RichText::new("  Solve  ").color(t.on_accent)).fill(t.accent));
             if solve.clicked() && !text(d, "objective").trim().is_empty() {
