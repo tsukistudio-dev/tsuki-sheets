@@ -1,6 +1,6 @@
 # Arabic interface strings for review
 
-English label on the left, the Arabic the interface currently shows on the right. The Arabic is an AI-assisted draft. About 20 labels use the term from Microsoft's published Terminology Collection (Arabic) where it has a clear UI-sense entry. Everything else has no glossary entry and has not been checked against the Excel Arabic interface, so wording and terminology are open to correction.
+English label on the left, the Arabic the interface currently shows on the right. The Arabic is an AI-assisted draft. About 20 labels use the term from Microsoft's published Terminology Collection (Arabic) where it has a clear UI-sense entry, and 11 labels use the wording of Microsoft's Arabic Excel support pages (support.microsoft.com/ar-sa, compared with the English page). Everything else has no glossary entry and has not been checked against the Excel Arabic interface, so wording and terminology are open to correction.
 
 Please mark anything that reads oddly, or suggest the wording you would expect.
 
@@ -87,7 +87,7 @@ Please mark anything that reads oddly, or suggest the wording you would expect.
 | General | عام |
 | Currency | عملة |
 | Accounting | محاسبة |
-| Short Date | تاريخ قصير |
+| Short Date | تاريخ مختصر |
 | Long Date | تاريخ طويل |
 | Time | وقت |
 | Percentage | نسبة مئوية |
@@ -115,7 +115,7 @@ Please mark anything that reads oddly, or suggest the wording you would expect.
 | Paste Formulas | لصق الصيغ |
 | Paste Formatting | لصق التنسيق |
 | Transpose | تبديل الموضع |
-| Paste Link | لصق رابط |
+| Paste Link | لصق الارتباط |
 | Paste Special… | لصق خاص… |
 
 ## Colour palette and border preview (added 2026-12-04)
