@@ -9,7 +9,7 @@ on:
         description: "Branch or SHA of tsuki-sheets to render"
         default: main
       dialog:
-        description: "Dialog name, as passed to the app's dialog registry"
+        description: "Dialog name, as passed to the app's dialog registry (none: the window on its own)"
         default: nameManager
       language:
         description: "Interface language code"
@@ -36,6 +36,7 @@ jobs:
         run: |
           mkdir -p shots
           dialog="${{ inputs.dialog }}"
+          if [ "$dialog" = "none" ]; then dialog=""; fi
           name="${dialog:-window}"
           extra=()
           if [ -n "$dialog" ]; then
