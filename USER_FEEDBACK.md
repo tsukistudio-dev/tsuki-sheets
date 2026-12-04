@@ -82,8 +82,26 @@ Fixed in Tsuki Sheets (commit 8bb8aacc). `TEXT()` now reads format codes in the 
 locale; the CLI takes `TSUKI_REGION=de-DE`. Evidence: fixtures run 47188125432, `gc_text_codes_de`
 7 of 7 formulas match the cached Excel values in de-DE.
 
-Limits: German only. A literal `.` or `,` inside a format is not swapped. `CELL()` German codes are
-not fixed (`gc_cell_info_de` still reports mismatches). The GUI path is built but not yet checked on a German-locale Windows desktop.
+Limits: German only. A literal `.` or `,` inside a format is not swapped. The GUI path is built but
+not yet checked on a German-locale Windows desktop. `CELL()`'s German info types are fixed
+separately, below.
+
+## Update: CELL() with German info types (upstream #889)
+
+Fixed in Tsuki Sheets (commit b1c67bd4, and 28d4ffa8 for the file name). `CELL()` reads the German
+info types as Excel does: `adresse`, `zeile`, `spalte`, `inhalt`, `typ`, `breite`, `dateiname`,
+`schutz`, `farbe`, `klammern` and `präfix` (also typed `praefix`) mean the English types in every
+region, so a workbook written by German Excel computes the same values. Separately, the CLI's
+`check` opened files from bytes, so `CELL("filename")` was empty there; it now passes the file's
+path, which is what Excel reports.
+
+Evidence: fixtures run 47252572072, `gc_cell_info_de` 7 of 7 formulas match the values German
+Excel 365 cached (B1:B8 = `$A$1`, 3, 3, 1234.5, TRUE, Info, `$A$1`, Info), with
+`TSUKI_REGION=de-DE`.
+
+Limits: the German info types only, which is what the fixture covers. `CELL()` under other
+localisations (French, Spanish, …) has no fixture and is untested. The GUI path on a German-locale
+Windows desktop is still untested.
 
 ## Update: font rendering and default grid size (upstream #2099), measured on a Windows desktop
 
