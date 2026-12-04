@@ -241,3 +241,15 @@ assets:
 
 Not tested: the ARM64 MSI (only the portable zip was used), an Excel round trip of a file saved on
 ARM, and how the app behaves on real ARM hardware rather than a virtual runner.
+
+## Update: the Name Manager button row (2026-12-04)
+
+Two attempts, both checked on a real Windows desktop with the Arabic interface.
+
+- Attempt 1 (c069f167): `ui.with_layout(mirror::row(...))`. The dialog broke: frame, title and Close pushed off screen, in English as well as Arabic. Reverted in 3ac079b5.
+- Attempt 2 (a1179f5c, on main): draw New, Edit and Delete in reverse order inside the plain `ui.horizontal`. The dialog stays intact and the three buttons read in the right order, but the row still hugs the left edge of the dialog (package run 47289385564, Arabic desktop run 47291104510).
+- Attempt 3 (branch names-rtl-start, PR #2, closed): back to `mirror::row` now that `mirror::far_end` was known to work in this dialog. Broke the same way as attempt 1 (package run 47291400216, Arabic desktop run 47293391151): no frame, no title, no Close, the contents floating on the bare grid.
+
+Cause, established from the three captures: a right-to-left layout inside `with_layout` takes its width from the available width, and this dialog sizes itself from its content, so the row asks for an unbounded width and the frame grows past the window. `mirror::far_end` is safe only because in a mirrored interface it is left-to-right.
+
+What is left: a bounded-width placement. Reserve the row's height, learn the dialog's inner width from the table below it, then place the three buttons at that width. Not done yet.
