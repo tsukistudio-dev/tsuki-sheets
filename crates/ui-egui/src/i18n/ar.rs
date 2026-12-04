@@ -1218,6 +1218,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Standard Colors" => "الألوان القياسية",
         "Recent Colors" => "ألوان حديثة",
         "More Colors…" => "مزيد من الألوان…",
+        "Reset All" => "إعادة تعيين الكل",
         "Preview" => "معاينة",
         _ => return None,
     })
