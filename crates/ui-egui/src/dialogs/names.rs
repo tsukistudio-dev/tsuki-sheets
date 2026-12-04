@@ -97,7 +97,7 @@ pub(super) fn paste_name(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, 
     d.list_index = d.list_index.min(last);
     ui.label(app.ui.language.tr("Paste name"));
     if names.is_empty() {
-        ui.label(egui::RichText::new(lang.tr("No names defined")).italics());
+        ui.label(egui::RichText::new(app.ui.language.tr("No names defined")).italics());
     }
     // A workbook can hold thousands of names: only the rows in view are laid out.
     let row_height = ui.text_style_height(&egui::TextStyle::Button) + 2.0 * ui.spacing().button_padding.y;
