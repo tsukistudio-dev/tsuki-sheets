@@ -222,7 +222,8 @@ pub fn contributors_ui(ui: &mut egui::Ui) {
         }
         ui.separator();
         ui.label(crate::i18n::tr(ui, "Sort"));
-        egui::ComboBox::from_id_salt("credits_sort").selected_text(crate::i18n::tr(ui, v.key.label().0)).show_ui(ui, |ui| {
+        let sort_name = crate::i18n::tr(ui, "Sort");
+        let r = egui::ComboBox::from_id_salt("credits_sort").selected_text(crate::i18n::tr(ui, v.key.label().0)).show_ui(ui, |ui| {
             for k in SortKey::ALL {
                 if ui.selectable_label(v.key == k, crate::i18n::tr(ui, k.label().0)).clicked() {
                     v.key = k;
@@ -230,6 +231,7 @@ pub fn contributors_ui(ui: &mut egui::Ui) {
                 }
             }
         });
+        r.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, sort_name));
         if ui.button(if v.ascending { "▲" } else { "▼" }).on_hover_text(crate::i18n::tr(ui, "Reverse the order")).clicked() {
             v.ascending = !v.ascending;
         }
