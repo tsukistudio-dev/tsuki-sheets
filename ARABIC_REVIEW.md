@@ -172,13 +172,13 @@ The licence attribution line stays in English.
 | Exponential Smoothing | التمهيد الأسي |
 | F-Test Two-Sample for Variances | اختبار F لعينتين للتباين |
 | Fourier Analysis | تحليل فورييه |
-| Histogram | المدرج التكراري |
+| Histogram | مدرج تكراري |
 | Moving Average | المتوسط المتحرك |
 | Random Number Generation | توليد أرقام عشوائية |
-| Rank and Percentile | الترتيب والمئين |
+| Rank and Percentile | الرتبة والمئين |
 | Regression | الانحدار |
 | Sampling | أخذ العينات |
-| t-Test: Paired Two Sample for Means | اختبار t: عينتان مقترنتان للمتوسطات |
+| t-Test: Paired Two Sample for Means | اختبار t: عينتان مزدوجتان للمتوسطات |
 | t-Test: Two-Sample Assuming Equal Variances | اختبار t: عينتان بافتراض تباينين متساويين |
 | t-Test: Two-Sample Assuming Unequal Variances | اختبار t: عينتان بافتراض تباينين غير متساويين |
 | z-Test: Two Sample for Means | اختبار z: عينتان للمتوسطات |
