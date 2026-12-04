@@ -9,7 +9,10 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
     let lang = app.ui.language;
     // The tab strip starts at the right in a mirrored interface, as Excel's Arabic dialog does.
     let tabs_dir = crate::mirror::row(ui, egui::Align::Center);
-    ui.with_layout(tabs_dir, |ui| {
+    // As tall as a row of controls, like `ui.horizontal`: a layout that took the dialog's whole
+    // remaining height pushed the footer out of the window.
+    let tabs_size = egui::vec2(ui.available_width(), ui.spacing().interact_size.y);
+    ui.allocate_ui_with_layout(tabs_size, tabs_dir, |ui| {
         for (tab, key) in [
             ("Number", "Number"),
             ("Alignment", "Alignment"),
