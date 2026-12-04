@@ -99,3 +99,11 @@ DISPLAY_SCALE changed from 0.8 to 1.0. Windows desktop screenshot (run 471946337
 ## Update: shared image fixture (graphics, related to #3847)
 
 Fixture gc_shared_image (one PNG used by pictures on 4 sheets), round trip from fixtures run 47043293023 (CLI `run`): the file keeps one media part (xl/media/image1.png) and all four pictures with the same relation target. Size is unchanged (2286000 x 2286000 EMU). The anchor is rewritten from oneCellAnchor to twoCellAnchor (col 2 to 5). I did not render the result in Excel, so how it looks there is untested. #3847 itself (graphics from a Windows 11 user's files) is still not reproduced because no fixture exists for it.
+
+## Update: Arabic interface language and sheet-level right-to-left
+
+Added an Arabic interface language (`ar`, picker name العربية). The catalog covers every string the Romanian catalog covers (about 1,190), plus the equation error messages. It is an AI-assisted draft, not reviewed by a native speaker, and no Excel localisation was consulted. The full CI gate passed on the branch (run 47238685704), including the tests that require every catalog to translate the same strings with the same placeholders.
+
+Sheet-level right-to-left already exists upstream (View > Sheet Right-to-Left). The existing tests `right_to_left::column_a_is_drawn_on_the_right_and_clicks_hit_the_mirrored_cells` and `left_and_right_arrows_follow_the_screen` pass in CI.
+
+Not done or not tested: mirroring the ribbon and dialogs themselves (the interface chrome stays left to right in Arabic), Arabic-Indic digits, IME typing, and a visual check of the Arabic interface on Windows. Arabic glyphs need the Noto Sans Arabic face from the craft fonts, or a system Arabic font.
