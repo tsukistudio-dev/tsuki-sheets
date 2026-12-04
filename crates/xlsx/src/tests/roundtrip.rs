@@ -2550,3 +2550,96 @@ fn issue_778_full_workbook_import_save_reopen_roundtrip() {
     let out_chart = read_part("xl/charts/chart1.xml");
     assert!(out_chart.contains("<c:numCache>") && out_chart.contains("<c:v>42.5</c:v>"), "{out_chart}");
 }
+
+/// What Excel checks before it opens a file without offering to repair it: `styles.xml` declares the
+/// number of records it holds, every index an `xf` uses names a record that exists, the first two
+/// fills are the two Excel requires, and each custom number format code has one id. A file failing
+/// any of these is the repair prompt of #2630.
+#[test]
+fn styles_xml_passes_the_checks_excel_repairs_a_file_for() {
+    let mut wb = Workbook::new();
+    let money = wb.styles.derive(StyleId::DEFAULT, |s| {
+        s.font.bold = true;
+        s.fill = Fill::solid(Color::Rgb(0xFFEE00));
+        s.num_fmt = NumFmt::new("#,##0.00 \"€\"");
+    });
+    let pct = wb.styles.derive(StyleId::DEFAULT, |s| {
+        s.font = Font { name: "Arial".into(), size: 9.5, italic: true, ..Font::default() };
+        s.num_fmt = NumFmt::new("0.00%");
+        s.borders.bottom = BorderLine { style: BorderStyle::Double, color: Color::Rgb(0xFF0000) };
+        s.align = Alignment { h: HAlign::Center, rotation: -30, wrap: true, ..Alignment::default() };
+    });
+    let date = wb.styles.derive(StyleId::DEFAULT, |s| {
+        s.num_fmt = NumFmt::new("yyyy-mm-dd");
+        s.protection.locked = false;
+        s.font.color = Color::Rgb(0x112233);
+    });
+    wb.cell_styles.push(("Good".into(), wb.styles.get(money).clone()));
+    wb.cell_styles.push(("Warning".into(), wb.styles.get(pct).clone()));
+    {
+        let s = wb.sheet_mut(0).unwrap();
+        for (i, id) in [money, pct, date, StyleId::DEFAULT].into_iter().enumerate() {
+            s.cells.set(at(&format!("A{}", i + 1)), Cell { value: Value::Number(i as f64), formula: None, style: id, py: None });
+        }
+    }
+    let bytes = write_xlsx(&wb).unwrap();
+    let root = Package::open(&bytes).unwrap().read_xml("xl/styles.xml").unwrap().expect("styles.xml is written");
+
+    let count = |name: &str| root.child(name).and_then(|e| e.attr_u32("count")).unwrap_or(0) as usize;
+    for name in ["numFmts", "fonts", "fills", "borders", "cellStyleXfs", "cellXfs", "cellStyles"] {
+        if let Some(e) = root.child(name) {
+            assert_eq!(e.attr_u32("count").map(|c| c as usize), Some(e.children.len()), "{name} declares the records it holds");
+        }
+    }
+
+    // The two fills Excel requires first, whatever the workbook uses.
+    let fills: Vec<&crate::xml::El> = root.child("fills").unwrap().kids("fill").collect();
+    assert_eq!(fills[0].path(&["patternFill"]).and_then(|p| p.attr("patternType")), Some("none"));
+    assert_eq!(fills[1].path(&["patternFill"]).and_then(|p| p.attr("patternType")), Some("gray125"));
+
+    // Custom number formats: built-in ids are not redeclared, and no id carries two codes.
+    let mut codes = BTreeMap::new();
+    for f in root.child("numFmts").map(|e| e.kids("numFmt").collect::<Vec<_>>()).unwrap_or_default() {
+        let id = f.attr_u32("numFmtId").unwrap();
+        assert!(id >= 164, "numFmtId {id} redeclares a built-in format");
+        let code = f.attr("formatCode").unwrap().to_string();
+        assert_eq!(codes.insert(id, code), None, "numFmtId {id} is declared twice");
+    }
+    assert_eq!(codes.values().collect::<std::collections::BTreeSet<_>>().len(), codes.len(), "two ids carry one format code: {codes:?}");
+
+    // Every index an xf uses names a record that exists.
+    let (fonts, borders) = (count("fonts"), count("borders"));
+    let style_xfs = root.child("cellStyleXfs").map(|e| e.kids("xf").count()).unwrap_or(0);
+    for xf in root.child("cellXfs").unwrap().kids("xf") {
+        assert!(xf.attr_u32("fontId").unwrap_or(0) < fonts as u32, "fontId past the fonts: {xf:?}");
+        assert!(xf.attr_u32("fillId").unwrap_or(0) < fills.len() as u32, "fillId past the fills: {xf:?}");
+        assert!(xf.attr_u32("borderId").unwrap_or(0) < borders as u32, "borderId past the borders: {xf:?}");
+        assert!(xf.attr_u32("xfId").unwrap_or(0) < style_xfs as u32, "xfId past the cellStyleXfs: {xf:?}");
+        let nf = xf.attr_u32("numFmtId").unwrap_or(0);
+        assert!(nf < 164 || codes.contains_key(&nf), "numFmtId {nf} is not declared");
+    }
+
+    // Named styles are unique and point at a cellStyleXf.
+    let mut names = std::collections::BTreeSet::new();
+    for style in root.child("cellStyles").unwrap().kids("cellStyle") {
+        let name = style.attr("name").unwrap();
+        assert!(names.insert(name), "{name} is declared twice");
+        assert!((style.attr_u32("xfId").unwrap_or(0) as usize) < style_xfs, "{name} points past the cellStyleXfs");
+    }
+
+    // The parts come in the order the schema fixes.
+    let order = ["numFmts", "fonts", "fills", "borders", "cellStyleXfs", "cellXfs", "cellStyles", "dxfs", "tableStyles", "colors", "extLst"];
+    let mut last = 0;
+    for c in &root.children {
+        let i = order.iter().position(|n| *n == c.name).unwrap_or_else(|| panic!("styles.xml holds an unexpected part: {}", c.name));
+        assert!(i >= last, "{} comes after {}", c.name, order[last]);
+        last = i;
+    }
+
+    // And the styles come back as they went in.
+    let (back, _) = read_xlsx(&bytes).unwrap();
+    for id in [money, pct, date] {
+        assert_eq!(back.styles.get(id), wb.styles.get(id));
+    }
+    assert_eq!(back.cell_styles.iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>(), ["Good", "Warning"]);
+}
