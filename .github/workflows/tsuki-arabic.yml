@@ -38,10 +38,16 @@ jobs:
           "windows: $reply" | Tee-Object -Append $report
           $reply = & $cli send 7979 engine.execute '{"command":"app.language.set","params":{"language":"ar"}}'
           "language set: $reply" | Tee-Object -Append $report
-          Start-Sleep -Seconds 5
+          Start-Sleep -Seconds 20
           $shot = (Join-Path $PWD 'out/arabic-window.png') -replace '\\', '\\\\'
           $reply = & $cli send 7979 ui.screenshot ('{"path":"' + $shot + '"}')
-          "screenshot: $reply" | Tee-Object -Append $report
+          "screenshot after 20s: $reply" | Tee-Object -Append $report
+          $reply = & $cli send 7979 ui.resize '{"width":1000,"height":700}'
+          "resize: $reply" | Tee-Object -Append $report
+          Start-Sleep -Seconds 4
+          $shot = (Join-Path $PWD 'out/arabic-window-resized.png') -replace '\\', '\\\\'
+          $reply = & $cli send 7979 ui.screenshot ('{"path":"' + $shot + '"}')
+          "screenshot after resize: $reply" | Tee-Object -Append $report
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
           $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
