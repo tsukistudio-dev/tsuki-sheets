@@ -1,6 +1,21 @@
 use super::show::ok_cancel;
 use super::{Dialog, SheetApp, json, theme};
 
+/// Runs `add` in a box one control tall that follows the interface direction. A right-to-left layout
+/// handed the dialog's remaining height stretches the dialog, so the row gets its own height.
+fn mrow(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
+    let row = crate::mirror::row(ui, egui::Align::Center);
+    let size = egui::vec2(ui.available_width(), ui.spacing().interact_size.y);
+    ui.allocate_ui_with_layout(size, row, add);
+}
+
+/// Like [`mrow`] for a row that may wrap onto further lines.
+fn mrow_wrap(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
+    let row = crate::mirror::row(ui, egui::Align::Center).with_main_wrap(true);
+    let size = egui::vec2(ui.available_width(), ui.spacing().interact_size.y);
+    ui.allocate_ui_with_layout(size, row, add);
+}
+
 /// Draws the six-tab Format Cells editor (number, alignment, font, border, fill, protection); the Number tab shows a sample preview, and the style draft updates.
 pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool) {
     // `d.tab` stays the English name (it is what `open_dialog` and tests pass); only the drawn
@@ -78,8 +93,10 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
         }
         "Alignment" => {
             use gridcraft_engine::model::{HAlign, ReadingOrder, VAlign};
-            ui.label(egui::RichText::new(lang.tr("Horizontal")).strong());
-            ui.horizontal_wrapped(|ui| {
+            mrow(ui, |ui| {
+                ui.label(egui::RichText::new(lang.tr("Horizontal")).strong());
+            });
+            mrow_wrap(ui, |ui| {
                 for (h, n) in [
                     (HAlign::General, "General"),
                     (HAlign::Left, "Left"),
@@ -93,8 +110,10 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
                     ui.radio_value(&mut st.align.h, h, lang.tr(n));
                 }
             });
-            ui.label(egui::RichText::new(lang.tr("Vertical")).strong());
-            ui.horizontal_wrapped(|ui| {
+            mrow(ui, |ui| {
+                ui.label(egui::RichText::new(lang.tr("Vertical")).strong());
+            });
+            mrow_wrap(ui, |ui| {
                 for (v, n) in [
                     (VAlign::Top, "Top"),
                     (VAlign::Center, "Center"),
@@ -105,8 +124,10 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
                     ui.radio_value(&mut st.align.v, v, lang.tr(n));
                 }
             });
-            ui.label(egui::RichText::new(lang.tr("Reading direction")).strong());
-            ui.horizontal_wrapped(|ui| {
+            mrow(ui, |ui| {
+                ui.label(egui::RichText::new(lang.tr("Reading direction")).strong());
+            });
+            mrow_wrap(ui, |ui| {
                 for (order, name) in
                     [(ReadingOrder::Context, "Context"), (ReadingOrder::LeftToRight, "Left to right"), (ReadingOrder::RightToLeft, "Right to left")]
                 {
@@ -117,13 +138,21 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
                 }
             });
             let mut indent = st.align.indent as f32;
-            ui.add(egui::Slider::new(&mut indent, 0.0..=15.0).text(lang.tr("Indent")));
+            mrow(ui, |ui| {
+                ui.add(egui::Slider::new(&mut indent, 0.0..=15.0).text(lang.tr("Indent")));
+            });
             st.align.indent = indent as u8;
             let mut rot = if st.align.rotation == 255 { 0.0 } else { st.align.rotation as f32 };
-            ui.add(egui::Slider::new(&mut rot, -90.0..=90.0).text(lang.tr("Orientation (degrees)")));
+            mrow(ui, |ui| {
+                ui.add(egui::Slider::new(&mut rot, -90.0..=90.0).text(lang.tr("Orientation (degrees)")));
+            });
             st.align.rotation = rot as i16;
-            ui.checkbox(&mut st.align.wrap, lang.tr("Wrap text"));
-            ui.checkbox(&mut st.align.shrink, lang.tr("Shrink to fit"));
+            mrow(ui, |ui| {
+                ui.checkbox(&mut st.align.wrap, lang.tr("Wrap text"));
+            });
+            mrow(ui, |ui| {
+                ui.checkbox(&mut st.align.shrink, lang.tr("Shrink to fit"));
+            });
         }
         "Font" => {
             // A mirrored interface runs every row from the right, as Excel's Arabic dialog does. A row
@@ -185,7 +214,7 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
         "Border" => {
             use gridcraft_engine::model::{BorderLine, BorderStyle};
             let line = BorderLine { style: BorderStyle::Thin, color: gridcraft_engine::model::Color::Auto };
-            ui.horizontal(|ui| {
+            mrow_wrap(ui, |ui| {
                 if ui.button(lang.tr("None")).clicked() {
                     st.borders = Default::default();
                 }
@@ -205,7 +234,7 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
                 ("Diagonal ↗", &mut st.borders.diag_up),
             ] {
                 let n = lang.tr(n);
-                ui.horizontal(|ui| {
+                mrow_wrap(ui, |ui| {
                     ui.label(format!("{n}:"));
                     for (s, label) in [
                         (BorderStyle::None, "none"),
@@ -231,18 +260,32 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
         }
         "Fill" => {
             let colors = app.session.active().map(|doc| doc.wb.theme.colors).unwrap_or_default();
-            ui.label(lang.tr("Background Color:"));
-            if let Some(c) = crate::widgets::color_palette(ui, &colors, lang.tr("No Color")) {
-                st.fill = if c == "none" {
-                    Default::default()
-                } else {
-                    gridcraft_engine::model::Fill::solid(gridcraft_engine::model::Color::from_hex(&c).unwrap_or_default())
-                };
-            }
+            mrow(ui, |ui| {
+                ui.label(lang.tr("Background Color:"));
+            });
+            ui.horizontal_top(|ui| {
+                let slack = if crate::mirror::is_rtl(ui) { (ui.available_width() - crate::widgets::PALETTE_WIDTH).max(0.0) } else { 0.0 };
+                ui.add_space(slack);
+                let size = egui::vec2(crate::widgets::PALETTE_WIDTH, 0.0);
+                ui.allocate_ui_with_layout(size, egui::Layout::top_down(egui::Align::Min), |ui| {
+                    if let Some(c) = crate::widgets::color_palette(ui, &colors, lang.tr("No Color")) {
+                        st.fill = if c == "none" {
+                            Default::default()
+                        } else {
+                            gridcraft_engine::model::Fill::solid(gridcraft_engine::model::Color::from_hex(&c).unwrap_or_default())
+                        };
+                    }
+                });
+            });
+        }
         }
         "Protection" => {
-            ui.checkbox(&mut st.protection.locked, lang.tr("Locked"));
-            ui.checkbox(&mut st.protection.hidden, lang.tr("Hidden"));
+            mrow(ui, |ui| {
+                ui.checkbox(&mut st.protection.locked, lang.tr("Locked"));
+            });
+            mrow(ui, |ui| {
+                ui.checkbox(&mut st.protection.hidden, lang.tr("Hidden"));
+            });
             ui.label(
                 egui::RichText::new(
                     lang.tr("Locking cells or hiding formulas has no effect until you protect the worksheet (Review › Protect Sheet)."),

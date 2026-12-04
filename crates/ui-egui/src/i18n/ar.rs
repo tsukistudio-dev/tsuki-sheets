@@ -1237,6 +1237,10 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
             "يمكن تشغيل Tsuki Sheets بالكامل بواسطة الوكلاء. كل عنصر قائمة وزر وإيماءة أمرٌ:"
         }
         "Preview" => "معاينة",
+        "Reading direction" => "اتجاه القراءة",
+        "Context" => "السياق",
+        "Left to right" => "من اليسار إلى اليمين",
+        "Right to left" => "من اليمين إلى اليسار",
         _ => return None,
     })
 }
