@@ -104,8 +104,11 @@ pub fn show(app: &mut SheetApp, ui: &mut egui::Ui) {
         .exact_size(h)
         .frame(egui::Frame::NONE.fill(t.window).inner_margin(egui::Margin { left: 8, right: 8, top: 3, bottom: 3 }))
         .show(ui, |ui| {
-            // Top-aligned: the Name Box and buttons stay on the first line as the field grows.
-            ui.with_layout(egui::Layout::left_to_right(egui::Align::Min), |ui| {
+            // Top-aligned: the Name Box and buttons stay on the first line as the field grows. In an
+            // Arabic interface the row runs right to left: Name Box at the right, the field left of
+            // the buttons.
+            let dir = crate::mirror::row(ui, egui::Align::Min);
+            ui.with_layout(dir, |ui| {
                 ui.spacing_mut().item_spacing.x = 4.0;
                 layout.name_box = name_box(app, ui, &t);
                 ui.add_space(4.0);
@@ -133,7 +136,10 @@ pub fn show(app: &mut SheetApp, ui: &mut egui::Ui) {
                 ui.add_space(4.0);
                 // The formula field fills the rest, as tall as the bar.
                 let avail = ui.available_width() - 24.0;
-                let field = Rect::from_min_size(ui.cursor().min, vec2(avail, ui.available_height()));
+                // The field takes the room the chevron leaves: from the left in a left-to-right
+                // interface, from the right when mirrored, where the chevron sits at the far left.
+                let left = if crate::mirror::is_rtl(ui) { ui.cursor().max.x - avail } else { ui.cursor().min.x };
+                let field = Rect::from_min_size(pos2(left, ui.cursor().min.y), vec2(avail, ui.available_height()));
                 ui.painter().rect_filled(field, 4.0, t.input_bg);
                 ui.painter().rect_stroke(field, 4.0, Stroke::new(1.0, t.input_border), StrokeKind::Inside);
                 let inner = field.shrink2(vec2(6.0, 3.0));

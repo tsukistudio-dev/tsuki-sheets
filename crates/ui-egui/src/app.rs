@@ -129,6 +129,13 @@ impl SheetApp {
             self.desktop_dark = Some(answer);
         }
         self.sync_theme_preference(ctx);
+        // An Arabic interface is mirrored: egui turns its own widgets around on this flag, and the
+        // app's own bars lay their rows out right to left (`mirror`). The flag is compared so a
+        // steady language writes it once, not every frame.
+        let rtl = self.ui.language.is_rtl();
+        if ctx.global_style().right_to_left != rtl {
+            ctx.all_styles_mut(|s| s.right_to_left = rtl);
+        }
         // The geometry captures are bound to. Native frames recorded it from their fresh
         // `RawInput` in `raw_input_hook` (including hidden logic-only ticks); the epoch is
         // monotonic, so a resize back to the original values is still a new epoch and old pixels

@@ -52,6 +52,7 @@ pub mod keymap;
 pub mod keytips;
 pub mod macro_editor;
 pub mod macro_ui;
+mod mirror;
 pub mod objects;
 pub mod outline;
 pub mod panes;
