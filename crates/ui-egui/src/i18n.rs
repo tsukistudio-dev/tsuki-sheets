@@ -143,6 +143,12 @@ impl Language {
         }
     }
 
+    /// Whether the language is written right to left. An Arabic interface is mirrored: egui's own
+    /// widgets turn around and the app's bars run right to left, as Excel's Arabic interface does.
+    pub const fn is_rtl(self) -> bool {
+        matches!(self, Self::Ar)
+    }
+
     pub fn parse(code: &str) -> Option<Self> {
         Self::from_tag(code)
     }

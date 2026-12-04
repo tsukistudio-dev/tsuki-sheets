@@ -415,7 +415,10 @@ pub fn status_bar(app: &mut SheetApp, ui: &mut Ui) {
             let text = |ui: &mut Ui, rich: egui::RichText| {
                 ui.add(egui::Label::new(rich).selectable(false));
             };
-            ui.horizontal_centered(|ui| {
+            // Mirrored for an Arabic interface: the mode and messages take the right side and the
+            // zoom and view controls the left.
+            let dir = crate::mirror::row(ui, egui::Align::Center);
+            ui.with_layout(dir, |ui| {
                 let mode = match app.session.mode {
                     gridcraft_engine::Mode::Ready => "Ready",
                     gridcraft_engine::Mode::Enter => "Enter",
@@ -457,7 +460,8 @@ pub fn status_bar(app: &mut SheetApp, ui: &mut Ui) {
                         );
                     }
                 }
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                let far = crate::mirror::far_end(ui, egui::Align::Center);
+                ui.with_layout(far, |ui| {
                     // Zoom percentage and slider.
                     let zoom = app.session.active().and_then(|d| d.wb.active().map(|s| s.zoom)).unwrap_or(100);
                     let zl = ui.add(
