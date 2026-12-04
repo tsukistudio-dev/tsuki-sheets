@@ -1,0 +1,77 @@
+name: Tsuki ARM64 run
+
+# The ARM64 build has been packaged but never run. This starts it on a Windows-on-ARM runner: the
+# CLI has to report its version, check a fixture against Excel's cached values, and the GUI has to
+# open a window that is still running a few seconds later.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        default: v0.1.0-alpha.4
+permissions:
+  contents: read
+jobs:
+  arm64:
+    # GitHub's Windows on ARM image; if the label is not offered to this repository the job fails
+    # to start, which is itself the answer to whether the runner is available.
+    runs-on: windows-11-arm
+    steps:
+      - name: Say what we are running on
+        shell: pwsh
+        run: |
+          "OS: $([System.Environment]::OSVersion.VersionString)"
+          "Arch: $env:PROCESSOR_ARCHITECTURE"
+      - name: Download the ARM64 assets
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "${{ inputs.tag }}" -R tsukistudio-dev/tsuki-sheets -p '*windows-arm64*' -D dl
+          Get-ChildItem dl | Select-Object Name, Length
+      - name: Run the CLI
+        shell: pwsh
+        run: |
+          Expand-Archive (Get-ChildItem dl/*arm64-portable.zip).FullName -DestinationPath app
+          $cli = (Get-ChildItem app -Recurse -Filter gridcraft-cli.exe | Select-Object -First 1).FullName
+          "cli: $cli"
+          & $cli --version
+          "version exit: $LASTEXITCODE"
+          $gui = (Get-ChildItem app -Recurse -Filter gridcraft.exe | Select-Object -First 1).FullName
+          "gui: $gui"
+          (Get-Item $gui).VersionInfo | Select-Object FileVersion, ProductVersion | Format-List
+      - name: Check a fixture with the ARM64 CLI
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/KNUFFIXX/artcraft-fixtures fx
+          $cli = (Get-ChildItem app -Recurse -Filter gridcraft-cli.exe | Select-Object -First 1).FullName
+          New-Item -ItemType Directory -Force out | Out-Null
+          $ok = 0; $bad = 0
+          foreach ($f in Get-ChildItem fx/gridcraft/*.xlsx) {
+            $json = & $cli check $f.FullName --json 2>$null
+            $code = $LASTEXITCODE
+            $mismatch = 0
+            try { $mismatch = ($json | ConvertFrom-Json).files[0].calc.mismatched } catch { $mismatch = -1 }
+            "{0}: exit {1} mismatched {2}" -f $f.BaseName, $code, $mismatch | Tee-Object -Append out/check.txt
+            if ($code -eq 0) { $ok++ } else { $bad++ }
+          }
+          "fixtures that matched: $ok, that reported mismatches: $bad"
+      - name: Open the GUI and screenshot it
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $gui = (Get-ChildItem app -Recurse -Filter gridcraft.exe | Select-Object -First 1).FullName
+          $proc = Start-Process $gui -PassThru
+          Start-Sleep -Seconds 25
+          $proc.Refresh()
+          "running after 25s: $(-not $proc.HasExited)  title: $($proc.MainWindowTitle)"
+          $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("out/arm64-shot.png")
+          if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arm64-run
+          path: out
