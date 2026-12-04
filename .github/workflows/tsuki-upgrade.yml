@@ -22,6 +22,10 @@ jobs:
       - name: Install old, upgrade to new, uninstall
         shell: pwsh
         run: |
+          # Everything this step prints goes into report.log, which the artifact carries: the run's
+          # own log is not always retrievable, and the registry and folder checks below are the
+          # evidence for whether an upgrade replaced the old product and whether uninstall cleaned up.
+          Start-Transcript -Path report.log
           function Installed {
             Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
               Where-Object { $_.DisplayName -like '*Tsuki*' -or $_.DisplayName -like '*GridCraft*' } |
@@ -43,6 +47,7 @@ jobs:
           Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.Name -like '*Tsuki*' } | Select-Object FullName
           Get-Item 'HKCU:\Software\Tsuki Sheets' -ErrorAction SilentlyContinue | Out-String
           Get-ChildItem 'HKCU:\Software\Classes' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -like 'TsukiSheets*' } | Select-Object PSChildName
+          Stop-Transcript
       - uses: actions/upload-artifact@v4
         if: always()
         with:
