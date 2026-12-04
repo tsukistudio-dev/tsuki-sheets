@@ -408,7 +408,8 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
                 "start" => {
                     ui.heading("Start a new workbook");
                     ui.horizontal_wrapped(|ui| {
-                        if ui.button("Blank workbook").clicked() {
+                        let blank = crate::i18n::current(ui.ctx()).tr("Blank workbook");
+                        if ui.button(blank).clicked() {
                             app.run_or_alert("file.new", json!({}));
                             open = false;
                         }
