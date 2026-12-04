@@ -25,9 +25,12 @@ No single "percent similar to Excel" is given on purpose. Upstream's own estimat
 | File | Opens in real Excel without repair prompt | ? | no Excel available to Tsuki; upstream has a Windows COM script (packaging/windows/excel-open-check) |
 | UI | Launch, ribbon, grid, dialogs on Windows | ? | no Windows machine; never launched by Tsuki |
 | Brand | Name, icon, About page credit | V (source) | CI gate pass; not seen on screen yet |
+| UI | Arabic interface language (`ar`) and an interface mirrored for it | V (render) | catalog passes the gate; offscreen Arabic renders of the ribbon, formula bar, status bar, title bar, sheet tab strip and dialogs (runs 47255097823, 47267098074, 47266562856, 47269760963); not seen on a Windows desktop, not reviewed by a native speaker |
+| UI | Sheet-level right-to-left (View > Sheet Right-to-Left) | V | upstream tests `right_to_left::column_a_is_drawn_on_the_right_and_clicks_hit_the_mirrored_cells`, `left_and_right_arrows_follow_the_screen` |
+| UI | Arabic-Indic digits, IME input | ? | not implemented or tested |
 
 ## Spec sections not yet started by Tsuki
-Tsuki Query (Power Query alternative), data model/measures, VBA runtime, scripting API, workbook health check/compare/dependency explorer/dashboard builder, optional AI assistance, localization of Arabic UI, security review, user/developer guides. Upstream may already cover parts (e.g. DAX engine crate, MCP server); Tsuki has not audited them.
+Tsuki Query (Power Query alternative), data model/measures, VBA runtime, scripting API, workbook health check/compare/dependency explorer/dashboard builder, optional AI assistance, security review, user/developer guides. Upstream may already cover parts (e.g. DAX engine crate, MCP server); Tsuki has not audited them.
 
 ## Evidence: performance benchmark (verified, CI run 47059063310)
 

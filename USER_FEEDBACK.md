@@ -154,16 +154,32 @@ Arabic interface, and egui puts a dialog's close button at the left by itself. E
 Arabic renders of Format Cells, Insert Paste and Name Manager (run 47257103880); the full gate
 passed (run 47257107855).
 
-Still left to right in Arabic: the ribbon groups themselves (they sit in a horizontal ScrollArea
-whose content lays out from the right edge, so flipping the row is not enough), a dialog's own tab
-strip and its column layout (Format Cells draws Category and Sample with `ui.columns(2)`, which
-needs the columns swapped rather than a flipped row), the title bar, and the sheet tab strip.
+Those four items are now done as well: a dialog's own tab strip (its tab row is laid out right to
+left and stays one row tall), Format Cells' two columns (Category and Sample swap sides), the title
+bar (quick-access controls at the right, search/share/comments/theme at the left, caption buttons at
+the left with Close furthest left, the workbook title still centred) and the sheet tab strip (tabs
+start at the right with the navigation arrows beyond them, New sheet to their left, the horizontal
+scrollbar filling the left of the bar, and tab drag-reorder running the other way).
 
-Found while rendering those dialogs: the Name Manager shows English labels (New…, Edit…, Delete,
-Name, Value, Refers To, Scope, No names defined, Close) inside an Arabic interface. Those strings
-are not in the catalogs at all, so no language translates them.
+The ribbon's groups are mirrored too. Each tab now builds its groups as closures, so a mirrored
+ribbon draws them in the other order: Paste at the right edge, then Font, Alignment, Number, Styles,
+Cells and Editing leftward. The row keeps its own scroll offset, because egui's `ScrollArea` only
+scrolls content that overflows to the right; the left arrow reveals the groups the row hides.
 
-Not tested: the Arabic interface on a real Windows desktop, Arabic-Indic digits, IME typing.
+The Name Manager's labels are translated now: its buttons, column headers and empty-list note go
+through the catalog, and the missing keys were added to cs, de, es, fr, ko, nl, sr, tr and zh (ja
+already had them).
+
+Evidence: merged to main as a1161f8f (tab strip), 46635c09 (title bar), 4544fabe (ribbon groups)
+and 838176dd (Name Manager strings), each behind a passing full CI gate (runs 47267094740,
+47267455811, 47269757045, 47268996854). Offscreen renders: 47267098074 (tab strip), 47266562856
+(title bar), 47269760963 (ribbon groups, Arabic and English side by side), 47271204802 (all of it on
+main). The first ribbon attempt put every group after the first off to the left, overlapping, which
+is why the groups are now drawn in reverse order instead of in a right-to-left layout.
+
+Not tested: the Arabic interface on a real Windows desktop, clicking the mirrored ribbon arrows,
+dragging a sheet tab in a mirrored strip, the mirrored caption buttons, Arabic-Indic digits, IME
+typing.
 
 ## Update: the ARM64 build runs (Windows on ARM)
 
