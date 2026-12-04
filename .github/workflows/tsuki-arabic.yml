@@ -9,6 +9,9 @@ on:
     inputs:
       tag:
         default: v0.1.0-alpha.5
+      run_id:
+        description: "Package run to take the zip from instead of a release (empty: use the release)"
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -20,7 +23,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download "${{ inputs.tag }}" -R tsukistudio-dev/tsuki-sheets -p '*windows-x64-portable.zip' -D dl
+          if ("${{ inputs.run_id }}" -ne "") {
+            gh run download "${{ inputs.run_id }}" -R tsukistudio-dev/tsuki-sheets -n tsuki-package-x64 -D dl
+          } else {
+            gh release download "${{ inputs.tag }}" -R tsukistudio-dev/tsuki-sheets -p '*windows-x64-portable.zip' -D dl
+          }
+          Get-ChildItem dl | Select-Object Name
           Expand-Archive dl/*.zip -DestinationPath app
           Get-ChildItem app -Recurse -Filter '*.exe' | Select-Object FullName
       - name: Launch, switch to Arabic, capture
