@@ -252,4 +252,6 @@ Two attempts, both checked on a real Windows desktop with the Arabic interface.
 
 Cause, established from the three captures: a right-to-left layout inside `with_layout` takes its width from the available width, and this dialog sizes itself from its content, so the row asks for an unbounded width and the frame grows past the window. `mirror::far_end` is safe only because in a mirrored interface it is left-to-right.
 
-What is left: a bounded-width placement. Reserve the row's height, learn the dialog's inner width from the table below it, then place the three buttons at that width. Not done yet.
+- Attempt 4 (d230019a, on main): the row is allocated at the dialog's own width first (`ui.allocate_ui_with_layout` with `width - 20`, the same width the dialog sets as its minimum), so the right-to-left layout is bounded and the buttons start at the right edge. The offscreen render of the dialog in Arabic (run 47293714735, `tsuki-dialog-shot.yml`) shows the frame, the title, the header row, "no names defined" and Close all intact, with New at the right edge, then Edit, then Delete. The English render and a Windows desktop capture of a package built from it are the remaining checks.
+
+The lesson for any row inside one of these dialogs: `mirror::row` is only safe once the row has a bounded width; an auto-sizing window gives it none until something else in the dialog has set the width.
