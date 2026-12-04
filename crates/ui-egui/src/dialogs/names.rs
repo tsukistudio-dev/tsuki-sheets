@@ -1,16 +1,16 @@
 use super::show::ok_cancel;
 use super::{Dialog, Json, Key, SheetApp, json};
 
-pub(super) fn name_manager(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, open: &mut bool) {
+pub(super) fn name_manager(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, open: &mut bool, width: f32) {
     let lang = app.ui.language;
     let list = app.session.run("formulas.nameManager", json!({})).unwrap_or(Json::Null);
     let names = list.as_array().cloned().unwrap_or_default();
     let selected = names.get(d.list_index).cloned();
     let field = |n: &Json, k: &str| n.get(k).and_then(Json::as_str).unwrap_or("").to_string();
     // Excel puts New, Edit and Delete at the start of the dialog, which is the right in a mirrored
-    // interface. `ui.horizontal` fills left to right, so the buttons are drawn in reverse there
-    // rather than laid out right to left: `ui.with_layout` claims the whole available rectangle and
-    // pushed the dialog's frame and Close button off screen.
+    // interface, so the row runs from that edge (`mirror::row`). The row is given the dialog's width
+    // first: this dialog is an auto-sizing window, and a right-to-left layout that has to ask for its
+    // width asks for all of it, which grew the frame past the screen (USER_FEEDBACK.md, 2026-12-04).
     let define = selected.as_ref().map(|n| {
         json!({
             "name": field(n, "name"), "scope": field(n, "scope"), "comment": field(n, "comment"),
@@ -19,7 +19,7 @@ pub(super) fn name_manager(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
     });
     let remove = selected.as_ref().map(|n| json!({"name": field(n, "name"), "scope": field(n, "scope")}));
     type ButtonAction<'a> = Box<dyn FnOnce(&mut SheetApp, &mut egui::Ui) + 'a>;
-    let mut buttons: Vec<ButtonAction<'_>> = vec![
+    let buttons: Vec<ButtonAction<'_>> = vec![
         Box::new(move |app: &mut SheetApp, ui: &mut egui::Ui| {
             if ui.button(lang.tr("New…")).clicked() {
                 app.open_dialog("defineName", json!({}));
@@ -40,10 +40,9 @@ pub(super) fn name_manager(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
             }
         }),
     ];
-    if crate::mirror::is_rtl(ui) {
-        buttons.reverse();
-    }
-    ui.horizontal(|ui| {
+    let row = crate::mirror::row(ui, egui::Align::Center);
+    let row_size = egui::vec2((width - 20.0).max(0.0), ui.spacing().interact_size.y);
+    ui.allocate_ui_with_layout(row_size, row, |ui| {
         for button in buttons {
             button(app, ui);
         }
