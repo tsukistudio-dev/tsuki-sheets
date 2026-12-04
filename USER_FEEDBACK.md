@@ -28,7 +28,7 @@ Run: https://github.com/tsukistudio-dev/tsuki-sheets/actions/runs/47041345650 (c
 
 Not yet examined: gc_table_thisrow (needs Excel to test), gc_normal_font_*, gc_shared_image, gc_legacy_to_array*, gc_table_header_newline (round trip comparison of styles/XML not yet done).
 
-Update 2026-12-03 (later): #890 fixed on Tsuki main by selectively integrating upstream PR #3458 (verified: gc_sort_collation output equals the German Excel order). #889 coercion fixtures need the app's regional setting (crates/core/src/region.rs) set to de-DE; the default en-US results (e.g. "107,689"*1 = 107689) are correct for en-US, so that part is still "not tested under de-DE". TEXT() German format codes were fixed later that day (see "Update: TEXT() with German format codes" below); CELL() German info types remain an open defect.
+Update 2026-12-03 (later): #890 fixed on Tsuki main by selectively integrating upstream PR #3458 (verified: gc_sort_collation output equals the German Excel order). #889 coercion fixtures need the app's regional setting (crates/core/src/region.rs) set to de-DE; the default en-US results (e.g. "107,689"*1 = 107689) are correct for en-US, so that part is still "not tested under de-DE". TEXT() German format codes were fixed later that day (see "Update: TEXT() with German format codes" below), and CELL()'s German info types after that (see "Update: CELL() with German info types"); both pass the de-DE fixture run.
 
 ## Additional fixture results (headless, CI run 47043293023 artifacts)
 
@@ -102,6 +102,19 @@ Excel 365 cached (B1:B8 = `$A$1`, 3, 3, 1234.5, TRUE, Info, `$A$1`, Info), with
 Limits: the German info types only, which is what the fixture covers. `CELL()` under other
 localisations (French, Spanish, …) has no fixture and is untested. The GUI path on a German-locale
 Windows desktop is still untested.
+
+## Fixture run on current main (2026-12-04, run 47274015680)
+
+The whole fixture set re-run on main after the Arabic mirroring and the locale fixes, artifacts read
+directly:
+
+- Without a region (en-US default): 18 of 19 files check clean, 0 mismatched values. The one that
+  does not, `gc_text_codes_de`, reports 7 mismatched, which is the German-coded `TEXT()` fixture read
+  by an en-US session - the same result the earlier baseline gave, and the expected one here.
+- With `TSUKI_REGION=de-DE`: all five German files check clean, 0 mismatched each - `gc_text_codes_de`,
+  `gc_cell_info_de`, `gc_coerce_de`, `gc_probe_dates_de` and `gc_sort_collation`. So the three
+  defects the baseline reproduced in this group (TEXT codes, CELL info types, SORT collation) all
+  pass now, against Excel's own cached values.
 
 ## Update: font rendering and default grid size (upstream #2099), measured on a Windows desktop
 
