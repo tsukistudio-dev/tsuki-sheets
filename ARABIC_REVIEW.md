@@ -186,3 +186,4 @@ The licence attribution line stays in English.
 | Context | السياق |
 | Left to right | من اليسار إلى اليمين |
 | Right to left | من اليمين إلى اليسار |
+| Locking cells or hiding formulas has no effect until you protect the worksheet (Review › Protect Sheet). | لا يسري قفل الخلايا أو إخفاء الصيغ إلا بعد حماية ورقة العمل (مراجعة › حماية الورقة). |

@@ -285,12 +285,11 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
             mrow(ui, |ui| {
                 ui.checkbox(&mut st.protection.hidden, lang.tr("Hidden"));
             });
-            ui.label(
-                egui::RichText::new(
-                    lang.tr("Locking cells or hiding formulas has no effect until you protect the worksheet (Review › Protect Sheet)."),
-                )
-                .small(),
-            );
+            let note = lang.tr("Locking cells or hiding formulas has no effect until you protect the worksheet (Review › Protect Sheet).");
+            let align = if crate::mirror::is_rtl(ui) { egui::Align::Max } else { egui::Align::Min };
+            ui.allocate_ui_with_layout(egui::vec2(ui.available_width(), 0.0), egui::Layout::top_down(align), |ui| {
+                ui.label(egui::RichText::new(note).small());
+            });
         }
         _ => {}
     }
