@@ -118,6 +118,12 @@ fn tab_split_handle(app: &mut SheetApp, ui: &mut Ui, split: Rect, bar: (f32, f32
     }
 }
 
+/// The width one sheet tab takes: its name plus padding, never narrower than 72 points.
+fn tab_width(ui: &Ui, name: &str, active: bool, t: &Tokens) -> f32 {
+    let font = if active { theme::ui_bold(13.0) } else { theme::ui_font(13.0) };
+    (ui.painter().layout_no_wrap(name.to_string(), font, t.text).size().x + 32.0).max(72.0)
+}
+
 /// Draws the worksheet tab strip: navigation, scroll/reveal, rename/drag/move with optional copy, context menu, new-sheet button, split handle and grid scrollbar.
 pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
@@ -219,6 +225,10 @@ pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
                 if rtl {
                     sheets.reverse();
                 }
+                // Mirrored, the tabs hug the right end of their viewport, next to the sheet
+                // navigation buttons, the way a left-to-right workbook puts them at the left.
+                let used: f32 = sheets.iter().map(|s| tab_width(ui, &s.1, s.3, &t)).sum();
+                let slack = if rtl { (tabs_width - used).max(0.0) } else { 0.0 };
                 ui.allocate_ui_with_layout(vec2(tabs_width, 30.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
                     // Translate vertical wheel movement into horizontal
                     // worksheet-tab scrolling.
@@ -242,6 +252,7 @@ pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
                             }
                             ui.horizontal(|ui| {
                                 ui.spacing_mut().item_spacing.x = 0.0;
+                                ui.add_space(slack);
                                 for (i, name, color, active) in sheets {
                                     let renaming = app.grid.renaming_tab == Some(i);
                                     let font = if active { theme::ui_bold(13.0) } else { theme::ui_font(13.0) };

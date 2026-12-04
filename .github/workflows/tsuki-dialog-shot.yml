@@ -9,7 +9,7 @@ on:
         description: "Branch or SHA of tsuki-sheets to render"
         default: main
       dialog:
-        description: "Dialog name, as passed to the app's dialog registry"
+        description: "Dialog name, as passed to the app's dialog registry (none: the window on its own)"
         default: nameManager
       language:
         description: "Interface language code"
@@ -36,13 +36,18 @@ jobs:
         run: |
           mkdir -p shots
           dialog="${{ inputs.dialog }}"
-          name="${{ inputs.dialog }}"
-          if [ -n "${{ inputs.tab }}" ]; then
-            dialog="$dialog={\"tab\":\"${{ inputs.tab }}\"}"
-            name="$name-${{ inputs.tab }}"
+          if [ "$dialog" = "none" ]; then dialog=""; fi
+          name="${dialog:-window}"
+          extra=()
+          if [ -n "$dialog" ]; then
+            if [ -n "${{ inputs.tab }}" ]; then
+              dialog="$dialog={\"tab\":\"${{ inputs.tab }}\"}"
+              name="$name-${{ inputs.tab }}"
+            fi
+            extra=(--dialog "$dialog")
           fi
           echo "dialog argument: $dialog"
-          cargo run --release -p gridcraft-ui-egui --example snapshot -- --sample sales --size 1000x700 --scale 1 --dialog "$dialog" --language "${{ inputs.language }}" "shots/$name-${{ inputs.language }}.png" 2>&1 | tail -5
+          cargo run --release -p gridcraft-ui-egui --example snapshot -- --sample sales --size 1000x700 --scale 1 "${extra[@]}" --language "${{ inputs.language }}" "shots/$name-${{ inputs.language }}.png" 2>&1 | tail -5
           ls -l shots
       - uses: actions/upload-artifact@v4
         if: always()
