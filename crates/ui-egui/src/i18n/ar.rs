@@ -1214,6 +1214,11 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Percentile" => "المئين",
         "Formula" => "صيغة",
         "More Rules…" => "قواعد أخرى…",
+        "Theme Colors" => "ألوان النسق",
+        "Standard Colors" => "الألوان القياسية",
+        "Recent Colors" => "ألوان حديثة",
+        "More Colors…" => "مزيد من الألوان…",
+        "Preview" => "معاينة",
         _ => return None,
     })
 }
