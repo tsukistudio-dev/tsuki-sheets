@@ -8,9 +8,8 @@ pub(super) fn name_manager(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
     let selected = names.get(d.list_index).cloned();
     let field = |n: &Json, k: &str| n.get(k).and_then(Json::as_str).unwrap_or("").to_string();
     // Excel puts New, Edit and Delete at the start of the dialog, which is the right in a mirrored
-    // interface. `ui.horizontal` fills left to right, so the buttons are drawn in reverse there
-    // rather than laid out right to left: `ui.with_layout` claims the whole available rectangle and
-    // pushed the dialog's frame and Close button off screen.
+    // interface, so the row runs from that edge (`mirror::row`); drawing them in a plain
+    // `ui.horizontal` left them at the left of the dialog with only their order reversed.
     let define = selected.as_ref().map(|n| {
         json!({
             "name": field(n, "name"), "scope": field(n, "scope"), "comment": field(n, "comment"),
@@ -40,10 +39,7 @@ pub(super) fn name_manager(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
             }
         }),
     ];
-    if crate::mirror::is_rtl(ui) {
-        buttons.reverse();
-    }
-    ui.horizontal(|ui| {
+    ui.with_layout(crate::mirror::row(ui, egui::Align::Center), |ui| {
         for button in buttons {
             button(app, ui);
         }
