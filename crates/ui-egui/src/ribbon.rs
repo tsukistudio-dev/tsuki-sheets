@@ -132,6 +132,10 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
                 // One scroll state per tab: a tab opened after scrolling another starts at its
                 // left edge, and a tab keeps its own offset while others are used.
                 let tab = app.ui.ribbon_tab.clone();
+                if crate::mirror::is_rtl(ui) {
+                    mirrored_groups(app, ui, &t, tab.as_str());
+                    return;
+                }
                 let mut area = egui::ScrollArea::horizontal()
                     .id_salt(("ribbon_scroll", tab.as_str()))
                     .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden);
@@ -146,26 +150,94 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
                 let scroll = area.show(ui, |ui| {
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing = vec2(2.0, 2.0);
-                        match app.ui.ribbon_tab.as_str() {
-                            "Home" => home(app, ui),
-                            "Insert" => insert(app, ui),
-                            "Draw" => draw(app, ui),
-                            "Page Layout" => page_layout(app, ui),
-                            "Formulas" => formulas(app, ui),
-                            "Data" => data(app, ui),
-                            "Review" => review(app, ui),
-                            "View" => view(app, ui),
-                            "Automate" => automate(app, ui),
-                            "Table Design" => table_design(app, ui),
-                            "Chart Design" => chart_design(app, ui),
-                            crate::paper_view::TAB => crate::paper_view::ribbon_tab(app, ui),
-                            _ => home(app, ui),
-                        }
+                        tab_body(app, ui, tab.as_str());
                     });
                 });
                 scroll_arrows(ui, &t, tab.as_str(), scroll);
             });
         });
+}
+
+/// The ribbon's groups in a mirrored interface: the tab's groups run from the right edge leftwards,
+/// so the row is drawn right-aligned and moved right to bring the groups it hides into view.
+/// `ScrollArea` only scrolls content that overflows to the right, which is why the mirrored row
+/// keeps its own offset.
+fn mirrored_groups(app: &mut SheetApp, ui: &mut Ui, t: &Tokens, tab: &str) {
+    let offset_id = egui::Id::unique(("ribbon_rtl_offset", tab));
+    let content_id = egui::Id::unique(("ribbon_rtl_content", tab));
+    let inner = ui.available_rect_before_wrap();
+    let content_w = ui.ctx().data(|d| d.get_temp::<f32>(content_id)).unwrap_or(inner.width()).max(inner.width());
+    let max = (content_w - inner.width()).max(0.0);
+    let mut offset = ui.ctx().data(|d| d.get_temp::<f32>(offset_id)).unwrap_or(0.0);
+    // A horizontal wheel or trackpad over the card scrolls the groups, as in a left-to-right ribbon.
+    if ui.rect_contains_pointer(inner) {
+        let dx = ui.input(|i| {
+            let d = i.smooth_scroll_delta;
+            if d.x.abs() > d.y.abs() { d.x } else { d.y }
+        });
+        offset += dx;
+    }
+    // An arrow click records the offset it wants for the next frame.
+    if let Some((frame, x)) = ui.ctx().data_mut(|d| d.remove_temp::<(u64, f32)>(RibbonOverflow::scroll_target_id(tab)))
+        && ui.ctx().cumulative_frame_nr().saturating_sub(frame) <= 1
+    {
+        offset = x;
+    }
+    let offset = offset.clamp(0.0, max);
+    // The row ends at the card's right edge, so the first group (drawn last, and so rightmost) is the
+    // one in view.
+    let row = Rect::from_min_size(pos2(inner.right() - content_w + offset, inner.top()), vec2(content_w, inner.height()));
+    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(row).layout(egui::Layout::left_to_right(egui::Align::Center)));
+    child.spacing_mut().item_spacing = vec2(2.0, 2.0);
+    tab_body(app, &mut child, tab);
+    let measured = child.min_rect();
+    let content = measured.width().max(inner.width());
+    if (content - content_w).abs() > 0.5 {
+        ui.ctx().request_repaint();
+    }
+    ui.ctx().data_mut(|d| {
+        d.insert_temp(offset_id, offset);
+        d.insert_temp(content_id, content);
+        d.insert_temp(
+            RibbonOverflow::id(),
+            RibbonOverflow { content, visible: inner.width(), offset, content_height: measured.height(), visible_height: inner.height() },
+        );
+    });
+    mirrored_arrows(ui, t, tab, inner, offset, (content - inner.width()).max(0.0));
+}
+
+/// The ribbon's scroll arrows for a mirrored row: the arrow at the left edge shows the groups the row
+/// hides there, and the one at the right edge brings the first groups back.
+fn mirrored_arrows(ui: &mut Ui, t: &Tokens, tab: &str, inner: Rect, offset: f32, max: f32) {
+    if max <= 0.5 {
+        return;
+    }
+    let step = (inner.width() * 0.6).max(60.0);
+    let mut target = None;
+    for (left, show, delta) in [(true, offset < max - 0.5, step), (false, offset > 0.5, -step)] {
+        if !show {
+            continue;
+        }
+        let r = if left {
+            Rect::from_min_size(inner.left_top(), vec2(18.0, inner.height()))
+        } else {
+            Rect::from_min_size(pos2(inner.right() - 18.0, inner.top()), vec2(18.0, inner.height()))
+        };
+        let resp = ui.interact(r, ui.scope_id().with(("ribbon_scroll_arrow", left)), Sense::click());
+        ui.painter().rect_filled(r, 4.0, if resp.hovered() { t.hover } else { t.ribbon });
+        ui.painter().rect_stroke(r, 4.0, Stroke::new(1.0, t.ribbon_border), StrokeKind::Inside);
+        icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(14.0, 14.0)), if left { Icon::Left } else { Icon::Right }, t.text);
+        let name = if left { "Scroll ribbon left" } else { "Scroll ribbon right" };
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
+        if resp.on_hover_text(crate::i18n::current(ui.ctx()).tr(name)).clicked() {
+            target = Some(offset + delta);
+        }
+    }
+    if let Some(x) = target {
+        let frame = ui.ctx().cumulative_frame_nr();
+        ui.ctx().data_mut(|d| d.insert_temp(RibbonOverflow::scroll_target_id(tab), (frame, x.clamp(0.0, max))));
+        ui.ctx().request_repaint();
+    }
 }
 
 /// How much of the active tab's groups the ribbon card shows, recorded each frame for the scroll
@@ -246,6 +318,43 @@ fn scroll_arrows(ui: &mut Ui, t: &Tokens, tab: &str, scroll: egui::scroll_area::
         let frame = ui.ctx().cumulative_frame_nr();
         ui.ctx().data_mut(|d| d.insert_temp(RibbonOverflow::scroll_target_id(tab), (frame, x.clamp(0.0, max))));
         ui.ctx().request_repaint();
+    }
+}
+
+/// The groups of one ribbon tab, in the order the tab lists them.
+fn tab_body(app: &mut SheetApp, ui: &mut Ui, tab: &str) {
+    match tab {
+        "Home" => home(app, ui),
+        "Insert" => insert(app, ui),
+        "Draw" => draw(app, ui),
+        "Page Layout" => page_layout(app, ui),
+        "Formulas" => formulas(app, ui),
+        "Data" => data(app, ui),
+        "Review" => review(app, ui),
+        "View" => view(app, ui),
+        "Automate" => automate(app, ui),
+        "Table Design" => table_design(app, ui),
+        "Chart Design" => chart_design(app, ui),
+        crate::paper_view::TAB => crate::paper_view::ribbon_tab(app, ui),
+        _ => home(app, ui),
+    }
+}
+
+/// One group of ribbon controls: a run of controls between two separators. A tab builds its groups
+/// as closures so a mirrored ribbon can draw them in the other order.
+pub(crate) type Group<'a> = Box<dyn FnOnce(&mut SheetApp, &mut Ui) + 'a>;
+
+/// Draws a tab's groups with a separator between them, in reverse when the interface is mirrored so
+/// the first group sits at the right edge.
+pub(crate) fn draw_groups(app: &mut SheetApp, ui: &mut Ui, mut groups: Vec<Group<'_>>) {
+    if crate::mirror::is_rtl(ui) {
+        groups.reverse();
+    }
+    for (i, group) in groups.into_iter().enumerate() {
+        if i > 0 {
+            controls::sep(ui);
+        }
+        group(app, ui);
     }
 }
 
