@@ -7,25 +7,45 @@ pub(super) fn name_manager(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
     let names = list.as_array().cloned().unwrap_or_default();
     let selected = names.get(d.list_index).cloned();
     let field = |n: &Json, k: &str| n.get(k).and_then(Json::as_str).unwrap_or("").to_string();
+    // Excel puts New, Edit and Delete at the start of the dialog, which is the right in a mirrored
+    // interface. `ui.horizontal` fills left to right, so the buttons are drawn in reverse there
+    // rather than laid out right to left: `ui.with_layout` claims the whole available rectangle and
+    // pushed the dialog's frame and Close button off screen.
+    let define = selected.as_ref().map(|n| {
+        json!({
+            "name": field(n, "name"), "scope": field(n, "scope"), "comment": field(n, "comment"),
+            "refersTo": field(n, "refersTo"), "oldName": field(n, "name"), "oldScope": field(n, "scope"),
+        })
+    });
+    let remove = selected.as_ref().map(|n| json!({"name": field(n, "name"), "scope": field(n, "scope")}));
+    type ButtonAction<'a> = Box<dyn FnOnce(&mut SheetApp, &mut egui::Ui) + 'a>;
+    let mut buttons: Vec<ButtonAction<'_>> = vec![
+        Box::new(move |app: &mut SheetApp, ui: &mut egui::Ui| {
+            if ui.button(lang.tr("New…")).clicked() {
+                app.open_dialog("defineName", json!({}));
+            }
+        }),
+        Box::new(move |app: &mut SheetApp, ui: &mut egui::Ui| {
+            if ui.add_enabled(define.is_some(), egui::Button::new(lang.tr("Edit…"))).clicked()
+                && let Some(params) = &define
+            {
+                app.open_dialog("defineName", params.clone());
+            }
+        }),
+        Box::new(move |app: &mut SheetApp, ui: &mut egui::Ui| {
+            if ui.add_enabled(remove.is_some(), egui::Button::new(lang.tr("Delete"))).clicked()
+                && let Some(params) = &remove
+            {
+                app.run_or_alert("formulas.deleteName", params.clone());
+            }
+        }),
+    ];
+    if crate::mirror::is_rtl(ui) {
+        buttons.reverse();
+    }
     ui.horizontal(|ui| {
-        if ui.button(lang.tr("New…")).clicked() {
-            app.open_dialog("defineName", json!({}));
-        }
-        if ui.add_enabled(selected.is_some(), egui::Button::new(lang.tr("Edit…"))).clicked()
-            && let Some(n) = &selected
-        {
-            app.open_dialog(
-                "defineName",
-                json!({
-                    "name": field(n, "name"), "scope": field(n, "scope"), "comment": field(n, "comment"),
-                    "refersTo": field(n, "refersTo"), "oldName": field(n, "name"), "oldScope": field(n, "scope"),
-                }),
-            );
-        }
-        if ui.add_enabled(selected.is_some(), egui::Button::new(lang.tr("Delete"))).clicked()
-            && let Some(n) = &selected
-        {
-            app.run_or_alert("formulas.deleteName", json!({"name": field(n, "name"), "scope": field(n, "scope")}));
+        for button in buttons {
+            button(app, ui);
         }
     });
     ui.add_space(4.0);
