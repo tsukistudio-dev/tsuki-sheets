@@ -126,40 +126,65 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
             ui.checkbox(&mut st.align.shrink, lang.tr("Shrink to fit"));
         }
         "Font" => {
-            egui::ComboBox::from_label(lang.tr("Font")).selected_text(st.font.name.clone()).show_ui(ui, |ui| {
-                for f in crate::fonts::families() {
-                    ui.selectable_value(&mut st.font.name, f.clone(), f.clone());
-                }
-            });
-            ui.add(egui::Slider::new(&mut st.font.size, 6.0..=72.0).text(lang.tr("Size")));
+            // A mirrored interface runs every row from the right, as Excel's Arabic dialog does.
+            let row = crate::mirror::row(ui, egui::Align::Center);
             ui.horizontal(|ui| {
-                ui.checkbox(&mut st.font.bold, lang.tr("Bold"));
-                ui.checkbox(&mut st.font.italic, lang.tr("Italic"));
-                ui.checkbox(&mut st.font.strike, lang.tr("Strikethrough"));
+                ui.with_layout(row, |ui| {
+                    egui::ComboBox::from_label(lang.tr("Font")).selected_text(st.font.name.clone()).show_ui(ui, |ui| {
+                        for f in crate::fonts::families() {
+                            ui.selectable_value(&mut st.font.name, f.clone(), f.clone());
+                        }
+                    });
+                });
+            });
+            ui.horizontal(|ui| {
+                ui.with_layout(row, |ui| {
+                    ui.add(egui::Slider::new(&mut st.font.size, 6.0..=72.0).text(lang.tr("Size")));
+                });
+            });
+            ui.horizontal(|ui| {
+                ui.with_layout(row, |ui| {
+                    ui.checkbox(&mut st.font.bold, lang.tr("Bold"));
+                    ui.checkbox(&mut st.font.italic, lang.tr("Italic"));
+                    ui.checkbox(&mut st.font.strike, lang.tr("Strikethrough"));
+                });
             });
             use gridcraft_engine::model::{Underline, VertAlign};
             ui.horizontal(|ui| {
-                for (u, n) in [
-                    (Underline::None, "None"),
-                    (Underline::Single, "Single"),
-                    (Underline::Double, "Double"),
-                    (Underline::SingleAccounting, "Single Accounting"),
-                    (Underline::DoubleAccounting, "Double Accounting"),
-                ] {
-                    ui.radio_value(&mut st.font.underline, u, lang.tr(n));
-                }
+                ui.with_layout(row, |ui| {
+                    for (u, n) in [
+                        (Underline::None, "None"),
+                        (Underline::Single, "Single"),
+                        (Underline::Double, "Double"),
+                        (Underline::SingleAccounting, "Single Accounting"),
+                        (Underline::DoubleAccounting, "Double Accounting"),
+                    ] {
+                        ui.radio_value(&mut st.font.underline, u, lang.tr(n));
+                    }
+                });
             });
             ui.horizontal(|ui| {
-                ui.radio_value(&mut st.font.vert, VertAlign::Baseline, lang.tr("Normal"));
-                ui.radio_value(&mut st.font.vert, VertAlign::Superscript, lang.tr("Superscript"));
-                ui.radio_value(&mut st.font.vert, VertAlign::Subscript, lang.tr("Subscript"));
+                ui.with_layout(row, |ui| {
+                    ui.radio_value(&mut st.font.vert, VertAlign::Baseline, lang.tr("Normal"));
+                    ui.radio_value(&mut st.font.vert, VertAlign::Superscript, lang.tr("Superscript"));
+                    ui.radio_value(&mut st.font.vert, VertAlign::Subscript, lang.tr("Subscript"));
+                });
             });
-            ui.label(lang.tr("Color:"));
+            ui.horizontal(|ui| {
+                ui.with_layout(row, |ui| ui.label(lang.tr("Color:")));
+            });
             let colors = app.session.active().map(|doc| doc.wb.theme.colors).unwrap_or_default();
-            if let Some(c) = crate::widgets::color_palette(ui, &colors, lang.tr("Automatic")) {
-                st.font.color =
-                    if c == "none" { gridcraft_engine::model::Color::Auto } else { gridcraft_engine::model::Color::from_hex(&c).unwrap_or_default() };
-            }
+            ui.horizontal(|ui| {
+                ui.with_layout(row, |ui| {
+                    if let Some(c) = crate::widgets::color_palette(ui, &colors, lang.tr("Automatic")) {
+                        st.font.color = if c == "none" {
+                            gridcraft_engine::model::Color::Auto
+                        } else {
+                            gridcraft_engine::model::Color::from_hex(&c).unwrap_or_default()
+                        };
+                    }
+                });
+            });
         }
         "Border" => {
             use gridcraft_engine::model::{BorderLine, BorderStyle};
