@@ -129,3 +129,18 @@ These five were still English inside the Arabic dialog until this change: they w
 | Recent Colors | ألوان حديثة |
 | More Colors… | مزيد من الألوان… |
 | Preview (Border tab) | معاينة |
+
+## Dialog labels and checkboxes (added 2026-12-04)
+
+These were English inside the Arabic dialogs until this change: drawn straight into the widgets, so the catalog was never asked. Most had an Arabic row already; the ones listed here are the rows that are new.
+
+| English | Arabic |
+|---|---|
+| Load/Save | تحميل/حفظ |
+| Model Range: | نطاق النموذج: |
+| Reports: | التقارير: |
+| Require Bounds on Variables | طلب حدود للمتغيرات |
+| An open-source, Rust-native spreadsheet by Tsuki Studio. | جدول بيانات مفتوح المصدر مكتوب بلغة Rust من Tsuki Studio. |
+| Tsuki Sheets is fully drivable by agents. Every menu item, button and gesture is a command: | يمكن تشغيل Tsuki Sheets بالكامل بواسطة الوكلاء. كل عنصر قائمة وزر وإيماءة أمرٌ: |
+
+The licence attribution line in the About box stays in English on purpose: it names the upstream project and its licence, and translating a legal notice is the kind of change that should be a decision, not a side effect.
