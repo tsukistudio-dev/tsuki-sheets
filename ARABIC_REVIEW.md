@@ -182,3 +182,8 @@ The licence attribution line stays in English.
 | t-Test: Two-Sample Assuming Equal Variances | اختبار t: عينتان بافتراض تباينين متساويين |
 | t-Test: Two-Sample Assuming Unequal Variances | اختبار t: عينتان بافتراض تباينين غير متساويين |
 | z-Test: Two Sample for Means | اختبار z: عينتان للمتوسطات |
+| Reading direction | اتجاه القراءة |
+| Context | السياق |
+| Left to right | من اليسار إلى اليمين |
+| Right to left | من اليمين إلى اليسار |
+| Locking cells or hiding formulas has no effect until you protect the worksheet (Review › Protect Sheet). | لا يسري قفل الخلايا أو إخفاء الصيغ إلا بعد حماية ورقة العمل (مراجعة › حماية الورقة). |

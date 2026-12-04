@@ -1237,6 +1237,13 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
             "يمكن تشغيل Tsuki Sheets بالكامل بواسطة الوكلاء. كل عنصر قائمة وزر وإيماءة أمرٌ:"
         }
         "Preview" => "معاينة",
+        "Reading direction" => "اتجاه القراءة",
+        "Locking cells or hiding formulas has no effect until you protect the worksheet (Review › Protect Sheet)." => {
+            "لا يسري قفل الخلايا أو إخفاء الصيغ إلا بعد حماية ورقة العمل (مراجعة › حماية الورقة)."
+        }
+        "Context" => "السياق",
+        "Left to right" => "من اليسار إلى اليمين",
+        "Right to left" => "من اليمين إلى اليسار",
         _ => return None,
     })
 }
