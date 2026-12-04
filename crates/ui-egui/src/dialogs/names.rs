@@ -7,7 +7,10 @@ pub(super) fn name_manager(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
     let names = list.as_array().cloned().unwrap_or_default();
     let selected = names.get(d.list_index).cloned();
     let field = |n: &Json, k: &str| n.get(k).and_then(Json::as_str).unwrap_or("").to_string();
-    ui.horizontal(|ui| {
+    // New, Edit and Delete sit at the start of the row: the right in a mirrored interface, as
+    // Excel's Name Manager puts them.
+    let row = crate::mirror::row(ui, egui::Align::Center);
+    ui.with_layout(row, |ui| {
         if ui.button(lang.tr("New…")).clicked() {
             app.open_dialog("defineName", json!({}));
         }
