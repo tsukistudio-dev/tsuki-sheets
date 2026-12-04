@@ -79,6 +79,7 @@ impl Language {
         Self::Nl,
         Self::Ro,
         Self::Tr,
+        Self::Ar,
     ];
 
     /// Every language in the order the switcher lists them: English first (the source language),
