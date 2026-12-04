@@ -133,7 +133,9 @@ pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
     egui::Panel::bottom("sheet_tabs").exact_size(32.0).frame(egui::Frame::NONE.fill(t.tab_bar)).show(ui, |ui| {
         let rect = ui.max_rect();
         ui.painter().line_segment([rect.left_top(), rect.right_top()], Stroke::new(1.0, t.ribbon_border));
-        ui.horizontal_centered(|ui| {
+        // A mirrored interface puts the sheet navigation at the right end and New sheet at the left.
+        let rtl = crate::mirror::is_rtl(ui);
+        ui.with_layout(crate::mirror::row(ui, egui::Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 0.0;
             ui.add_space(8.0);
             if view.show_sheet_tabs {
@@ -211,6 +213,12 @@ pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
                 changed | data.remove_temp::<bool>(request_id).unwrap_or(false)
             });
             if view.show_sheet_tabs {
+                // Mirrored, the first sheet sits at the right end of the strip and the last one at the
+                // left, so the tabs are drawn in the other order.
+                let mut sheets = sheets;
+                if rtl {
+                    sheets.reverse();
+                }
                 ui.allocate_ui_with_layout(vec2(tabs_width, 30.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
                     // Translate vertical wheel movement into horizontal
                     // worksheet-tab scrolling.
@@ -299,7 +307,9 @@ pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
                                         && let Some(p) = ui.input(|inp| inp.pointer.interact_pos())
                                     {
                                         let dx = p.x - r.center().x;
-                                        let steps = (dx / w).round() as i64;
+                                        // Dragging a tab to the right moves it later in a left-to-right
+                                        // strip and earlier in a mirrored one.
+                                        let steps = if rtl { -(dx / w).round() as i64 } else { (dx / w).round() as i64 };
                                         if let Some(params) = tab_drop(i, steps, copy) {
                                             app.run_or_alert("sheet.move", params);
                                         }
