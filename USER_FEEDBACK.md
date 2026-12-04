@@ -124,6 +124,13 @@ buttons left, AutoSave right, ribbon tabs and groups right to left, the name box
 formula bar, the sheet tab at the right of its strip with the navigation buttons beyond it, and the
 zoom at the left of the status bar with Ready at the right. Not reviewed by a native speaker yet.
 
+Dialogs on the same desktop (run 47279085214, opened through the control channel with `ui.dialog`):
+Format Cells is mirrored throughout - title at the right, tabs right to left, labels right aligned,
+OK and Cancel at the bottom left - and keeps its format codes in their invariant English, as it must.
+Name Manager was mirrored except its New/Edit/Delete row, which sat at the top left; that row now
+follows the interface direction too. Only the Number tab of Format Cells was opened, so the other
+tabs are still seen in offscreen renders only.
+
 ## Fixture run on current main (2026-12-04, run 47274015680)
 
 The whole fixture set re-run on main after the Arabic mirroring and the locale fixes, artifacts read
