@@ -1,0 +1,119 @@
+# Arabic interface strings for review
+
+English label on the left, the Arabic the interface currently shows on the right. The Arabic is an AI-assisted draft written from the plain meaning of the English, with no product localisation consulted, so wording and terminology are open to correction.
+
+Please mark anything that reads oddly, or suggest the wording you would expect.
+
+## Ribbon tabs
+
+| English | Arabic |
+|---|---|
+| File | ملف |
+| Home | الصفحة الرئيسية |
+| Insert | إدراج |
+| Draw | رسم |
+| Page Layout | تخطيط الصفحة |
+| Formulas | الصيغ |
+| Data | البيانات |
+| Review | مراجعة |
+| View | عرض |
+| Automate | أتمتة |
+| Table Design | تصميم الجدول |
+| Chart Design | تصميم المخطط |
+
+## Title bar and status bar
+
+| English | Arabic |
+|---|---|
+| AutoSave | حفظ تلقائي |
+| Share | مشاركة |
+| Comments | التعليقات |
+| Dark Mode | الوضع الداكن |
+| Ready | جاهز |
+| Edit | تحرير |
+| Enter | إدخال |
+| Point | تأشير |
+| Minimize | تصغير |
+| Maximize | تكبير |
+| Close | إغلاق |
+| Restore Down | استعادة الحجم |
+
+## Ribbon buttons (most visible)
+
+| English | Arabic |
+|---|---|
+| Paste | لصق |
+| Copy | نسخ |
+| Cut | قص |
+| Bold | غامق |
+| Italic | مائل |
+| Underline | تسطير |
+| Wrap Text | التفاف النص |
+| Merge & Center | دمج وتوسيط |
+| Conditional Formatting | التنسيق الشرطي |
+| Format as Table | تنسيق كجدول |
+| Cell Styles | أنماط الخلايا |
+| Delete | حذف |
+| Format | تنسيق |
+| AutoSum | جمع تلقائي |
+| Sort & Filter | فرز وتصفية |
+| Find & Select | بحث وتحديد |
+
+## Dialog buttons
+
+| English | Arabic |
+|---|---|
+| OK | موافق |
+| Cancel | إلغاء |
+| New… | جديد… |
+| Edit… | تحرير… |
+| Add | جمع |
+| Remove | إزالة |
+
+## Format Cells dialog
+
+| English | Arabic |
+|---|---|
+| Format Cells | تنسيق الخلايا |
+| Number | رقم |
+| Alignment | المحاذاة |
+| Font | الخط |
+| Border | الحد |
+| Fill | تعبئة |
+| Protection | الحماية |
+| Category: | الفئة: |
+| Sample | عينة |
+| Type (custom format code): | النوع (رمز التنسيق المخصص): |
+| General | عام |
+| Currency | عملة |
+| Accounting | محاسبة |
+| Short Date | تاريخ قصير |
+| Long Date | تاريخ طويل |
+| Time | وقت |
+| Percentage | نسبة مئوية |
+| Fraction | كسر |
+| Scientific | علمي |
+| Text | نص |
+
+## Name Manager dialog
+
+| English | Arabic |
+|---|---|
+| Name Manager | مدير الأسماء |
+| Name | الاسم |
+| Value | القيمة |
+| Refers To | يشير إلى |
+| Scope | النطاق |
+| No names defined | لا توجد أسماء معرّفة |
+
+## Paste Special dialog
+
+| English | Arabic |
+|---|---|
+| Paste Special | لصق خاص |
+| Paste Values | لصق القيم |
+| Paste Formulas | لصق الصيغ |
+| Paste Formatting | لصق التنسيق |
+| Transpose | تبديل الصفوف والأعمدة |
+| Paste Link | لصق رابط |
+| Paste Special… | لصق خاص… |
