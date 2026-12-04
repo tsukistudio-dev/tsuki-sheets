@@ -1227,7 +1227,9 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Source code" => "الشيفرة المصدرية",
         "Upstream: GridCraft" => "المصدر الأصلي: GridCraft",
         "An open-source, Rust-native spreadsheet by Tsuki Studio." => "جدول بيانات مفتوح المصدر مكتوب بلغة Rust من Tsuki Studio.",
-        "Tsuki Sheets is fully drivable by agents. Every menu item, button and gesture is a command:" => "يمكن تشغيل Tsuki Sheets بالكامل بواسطة الوكلاء. كل عنصر قائمة وزر وإيماءة أمرٌ:",
+        "Tsuki Sheets is fully drivable by agents. Every menu item, button and gesture is a command:" => {
+            "يمكن تشغيل Tsuki Sheets بالكامل بواسطة الوكلاء. كل عنصر قائمة وزر وإيماءة أمرٌ:"
+        }
         "Preview" => "معاينة",
         _ => return None,
     })
