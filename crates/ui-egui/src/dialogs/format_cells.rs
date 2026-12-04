@@ -167,16 +167,19 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
             let colors = app.session.active().map(|doc| doc.wb.theme.colors).unwrap_or_default();
             // The palette is a fixed-width block: pad its start so it sits against the same edge as the
             // rows above instead of taking the dialog's width.
-            ui.horizontal(|ui| {
+            ui.horizontal_top(|ui| {
                 let slack = if crate::mirror::is_rtl(ui) { (ui.available_width() - crate::widgets::PALETTE_WIDTH).max(0.0) } else { 0.0 };
                 ui.add_space(slack);
-                if let Some(c) = crate::widgets::color_palette(ui, &colors, lang.tr("Automatic")) {
-                    st.font.color = if c == "none" {
-                        gridcraft_engine::model::Color::Auto
-                    } else {
-                        gridcraft_engine::model::Color::from_hex(&c).unwrap_or_default()
-                    };
-                }
+                let size = egui::vec2(crate::widgets::PALETTE_WIDTH, 0.0);
+                ui.allocate_ui_with_layout(size, egui::Layout::top_down(egui::Align::Min), |ui| {
+                    if let Some(c) = crate::widgets::color_palette(ui, &colors, lang.tr("Automatic")) {
+                        st.font.color = if c == "none" {
+                            gridcraft_engine::model::Color::Auto
+                        } else {
+                            gridcraft_engine::model::Color::from_hex(&c).unwrap_or_default()
+                        };
+                    }
+                });
             });
         }
         "Border" => {
