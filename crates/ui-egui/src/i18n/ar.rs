@@ -1237,6 +1237,9 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
             "يمكن تشغيل Tsuki Sheets بالكامل بواسطة الوكلاء. كل عنصر قائمة وزر وإيماءة أمرٌ:"
         }
         "Preview" => "معاينة",
+        "No dictionary is available on this system (Tsuki Sheets uses the system word list)." => {
+            "لا يتوفر قاموس على هذا النظام (يستخدم Tsuki Sheets قائمة الكلمات الخاصة بالنظام)."
+        }
         "Reading direction" => "اتجاه القراءة",
         "Locking cells or hiding formulas has no effect until you protect the worksheet (Review › Protect Sheet)." => {
             "لا يسري قفل الخلايا أو إخفاء الصيغ إلا بعد حماية ورقة العمل (مراجعة › حماية الورقة)."
