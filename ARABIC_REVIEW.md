@@ -144,3 +144,17 @@ These were English inside the Arabic dialogs until this change: drawn straight i
 | Tsuki Sheets is fully drivable by agents. Every menu item, button and gesture is a command: | يمكن تشغيل Tsuki Sheets بالكامل بواسطة الوكلاء. كل عنصر قائمة وزر وإيماءة أمرٌ: |
 
 The licence attribution line in the About box stays in English on purpose: it names the upstream project and its licence, and translating a legal notice is the kind of change that should be a decision, not a side effect.
+
+## About box (added 2026-12-04)
+
+| English | Arabic |
+|---|---|
+| About | حول |
+| Contributors | المساهمون |
+| Models | النماذج |
+| Version | الإصدار |
+| Built from | بُني من |
+| Source code | الشيفرة المصدرية |
+| Upstream: GridCraft | المصدر الأصلي: GridCraft |
+
+The licence attribution line stays in English.
