@@ -18,7 +18,9 @@ pub(super) fn find(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
             crate::ribbon::shortcut(app, key, m);
         }
     }
-    ui.horizontal(|ui| {
+    let tabs_dir = crate::mirror::row(ui, egui::Align::Center);
+    let tabs_size = egui::vec2(ui.available_width(), ui.spacing().interact_size.y);
+    ui.allocate_ui_with_layout(tabs_size, tabs_dir, |ui| {
         for tab in ["Find", "Replace"] {
             if ui.selectable_label(d.tab == tab, tab).clicked() {
                 d.tab = tab.into();
