@@ -406,6 +406,11 @@ fn lang_key() -> egui::Id {
 }
 
 /// The language the current frame is drawing in. `En` when unset.
+/// Translates text for the language of the frame being drawn, for a widget that has only the Ui.
+pub(crate) fn tr<'a>(ui: &egui::Ui, text: &'a str) -> &'a str {
+    current(ui.ctx()).tr(text)
+}
+
 pub fn current(ctx: &egui::Context) -> Language {
     current_opt(ctx).unwrap_or_default()
 }
