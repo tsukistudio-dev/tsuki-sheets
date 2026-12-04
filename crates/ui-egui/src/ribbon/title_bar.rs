@@ -230,7 +230,7 @@ pub fn window_frame(app: &mut SheetApp, ctx: &egui::Context) {
     let screen = ctx.content_rect();
     // A right-to-left interface moves the caption buttons to the left edge and turns their order
     // round, so Close ends up furthest left.
-    let rtl = ctx.style().right_to_left;
+    let rtl = ctx.style_of(ctx.theme()).right_to_left;
     let controls_x = if rtl { screen.min.x } else { screen.max.x - 3.0 * CONTROL_W };
     let controls = egui::Rect::from_min_size(egui::pos2(controls_x, screen.min.y), egui::vec2(3.0 * CONTROL_W, CONTROL_TITLE_H));
     egui::Area::new(egui::Id::unique("gc_window_controls")).order(egui::Order::Foreground).fixed_pos(controls.min).show(ctx, |ui| {
