@@ -75,7 +75,7 @@ fn dimensions(picture: &CellPicture) -> Option<(image::ImageFormat, (u32, u32))>
         return None;
     }
     let format = image::guess_format(&picture.data).ok()?;
-    if !matches!(format, image::ImageFormat::Png | image::ImageFormat::Jpeg) {
+    if !matches!(format, image::ImageFormat::Png | image::ImageFormat::Jpeg | image::ImageFormat::Gif) {
         return None;
     }
     let dimensions = image::ImageReader::with_format(Cursor::new(&picture.data), format).into_dimensions().ok()?;
@@ -184,6 +184,16 @@ mod tests {
         assert!(cache.bytes <= MAX_CACHE_BYTES);
         assert!(decode(&CellPicture { data: vec![], mime: "image/png".into(), alt: String::new() }).is_none());
         assert_eq!(decode(&red).ok_or("decode failed")?.pixels.first(), Some(&Color32::RED));
+        // A GIF is decoded like the other picture formats, not shown as the fallback icon.
+        let mut gif = Cursor::new(Vec::new());
+        {
+            let mut encoder = image::codecs::gif::GifEncoder::new(&mut gif);
+            encoder.encode_frame(image::Frame::new(image::RgbaImage::from_pixel(3, 2, image::Rgba([0, 128, 0, 255]))))?;
+        }
+        let green = CellPicture { data: gif.into_inner(), mime: "image/gif".into(), alt: String::new() };
+        let decoded = decode(&green).ok_or("a GIF was refused")?;
+        assert_eq!((decoded.size[0], decoded.size[1]), (3, 2));
+        assert_eq!(decoded.pixels.first(), Some(&Color32::from_rgb(0, 128, 0)));
         Ok(())
     }
 }
