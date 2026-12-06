@@ -18,6 +18,12 @@ on:
       fixture:
         description: "Workbook to open, inside the fixtures repository"
         default: "gridcraft/gc_normal_font_arial10.xlsx"
+      macro:
+        description: "Create a macro with this name and three steps, and open it in the step editor (empty: no macro)"
+        default: ""
+      debug:
+        description: "Start that macro in the debugger and take one step before capturing (needs macro)"
+        default: "false"
 permissions:
   contents: read
 jobs:
@@ -36,6 +42,11 @@ jobs:
       - run: git clone --depth 1 https://github.com/KNUFFIXX/artcraft-fixtures fx
       - name: Drive the app and capture the window
         shell: pwsh
+        env:
+          LANG_CODE: ${{ inputs.language }}
+          DIALOG: ${{ inputs.dialog }}
+          MACRO: ${{ inputs.macro }}
+          DEBUG: ${{ inputs.debug }}
         run: |
           New-Item -ItemType Directory -Force out | Out-Null
           $exe = (Resolve-Path target/release/gridcraft.exe).Path
@@ -46,18 +57,30 @@ jobs:
           $proc = Start-Process $exe -ArgumentList "`"$file`"", "--control", "7979" -PassThru
           Start-Sleep -Seconds 25
           "running: $(-not $proc.HasExited) title: $($proc.MainWindowTitle)"
-          $lang = '${{ inputs.language }}'
-          $dialog = '${{ inputs.dialog }}'
-          if ($lang) {
-            & $cli send 7979 app.language.set "{`"language`":`"$lang`"}"
+          function Send([string]$method, [string]$body) {
+            & $cli send 7979 $method $body
+            if ($LASTEXITCODE -ne 0) { "send failed: $method $body" }
             Start-Sleep -Seconds 2
           }
-          if ($dialog) {
-            & $cli send 7979 ui.dialog "{`"name`":`"$dialog`"}"
-            Start-Sleep -Seconds 3
+          if ($env:LANG_CODE) { Send "app.language.set" "{`"language`":`"$($env:LANG_CODE)`"}" }
+          if ($env:MACRO) {
+            $steps = '{"name":"' + $env:MACRO + '","description":"A demo macro","steps":['
+            $steps += '{"command":"cell.set","params":{"cell":"B2","input":"=SUM(A1:A9)"}},'
+            $steps += '{"command":"cell.set","params":{"cell":"B3","input":"done"}},'
+            $steps += '{"command":"cell.set","params":{"cell":"B4","input":"42"}}]}'
+            $macroJson = '{"command":"macro.save","params":{"macro":' + $steps + ',"replace":true}}'
+            Send "engine.execute" $macroJson
+            Send "ui.dialog" "{`"name`":`"macroEditor`",`"macro`":`"$($env:MACRO)`"}"
+          } elseif ($env:DIALOG) {
+            Send "ui.dialog" "{`"name`":`"$($env:DIALOG)`"}"
           }
-          & $cli send 7979 ui.screenshot "{`"path`":`"$out\\desktop.png`"}"
-          Start-Sleep -Seconds 12
+          if ($env:DEBUG -eq "true" -and $env:MACRO) {
+            Send "engine.execute" "{`"command`":`"macro.debug`",`"params`":{`"name`":`"$($env:MACRO)`",`"action`":`"start`"}}"
+            Send "engine.execute" "{`"command`":`"macro.debug`",`"params`":{`"name`":`"$($env:MACRO)`",`"action`":`"step`"}}"
+          }
+          Start-Sleep -Seconds 3
+          Send "ui.screenshot" "{`"path`":`"$out\\desktop.png`"}"
+          Start-Sleep -Seconds 10
           "screenshot: $(Test-Path "$out\\desktop.png")"
           if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
       - uses: actions/upload-artifact@v4
