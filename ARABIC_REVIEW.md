@@ -546,15 +546,16 @@ labels they were already passing through the helper:
 | Details | التفاصيل |
 | Inputs | المدخلات |
 | Add Step | إضافة خطوة |
-| Check | فحص |
+| Check | تحقق |
 | Run | تشغيل |
-| Step | خطوة |
-| Continue | متابعة |
+| Step | خطوة واحدة |
+| Continue | استمرار |
 | Run to Here | التشغيل إلى هنا |
 | Runs with: | يعمل مع: |
 | Select a step to see its settings. | حدد خطوة لعرض إعداداتها. |
 | No steps yet. Add Step picks a command, or record one with Automate › Record Macro. | لا توجد خطوات بعد. تختار «إضافة خطوة» أمراً، أو تسجل خطوة عبر «أتمتة › تسجيل ماكرو». |
 | Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint. | يعرض «فحص» على الشبكة ما يقرأه الماكرو ويكتبه. انقر هامش الخطوة لتعيين نقطة توقف. |
 
-Note on «فحص» for Check and «خطوة» for Step: both are the plain nouns. In the toolbar they sit next to
-each other, so if either reads oddly in context the pair is the thing to reword, not one of them alone.
+Wording settled after review: Check is «تحقق» (the bare noun «فحص» read as "inspection"), Step is
+«خطوة واحدة» because it executes one step and a bare «خطوة» beside «إضافة خطوة» read as another add,
+and Continue is «استمرار». Run stays «تشغيل».
