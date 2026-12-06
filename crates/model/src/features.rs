@@ -899,6 +899,11 @@ pub struct Image {
     pub data: std::sync::Arc<Vec<u8>>,
     pub mime: String,
     pub alt: String,
+    /// What the picture's frame cuts off each edge of the image, as fractions of its width
+    /// and height: `[left, top, right, bottom]` (`a:srcRect` in the drawing). All zero when
+    /// the picture is not cropped.
+    #[serde(default)]
+    pub crop: [f32; 4],
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

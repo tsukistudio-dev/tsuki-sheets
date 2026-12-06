@@ -154,6 +154,23 @@ pub(crate) fn forget_closed(ctx: &egui::Context, open: &[u64]) {
     cache(ctx).lock().unwrap_or_else(std::sync::PoisonError::into_inner).forget_closed(open);
 }
 
+/// The part of a picture's texture its frame shows. `a:srcRect` removes a fraction of each edge
+/// and the rest stretches over the frame, so an uncropped picture shows all of it. A crop that
+/// would leave nothing (each pair adding past the whole image) is scaled back to a sliver rather
+/// than drawing the picture whole, and a negative crop, which reaches past the frame, is treated
+/// as none.
+pub(crate) fn crop_uv(crop: [f32; 4]) -> egui::Rect {
+    let mut c = crop.map(|v| v.clamp(0.0, 1.0));
+    for (a, b) in [(0, 2), (1, 3)] {
+        let sum = c[a] + c[b];
+        if sum > 1.0 {
+            c[a] /= sum;
+            c[b] /= sum;
+        }
+    }
+    egui::Rect::from_min_max(egui::pos2(c[0], c[1]), egui::pos2(1.0 - c[2], 1.0 - c[3]))
+}
+
 /// The texture of picture `image` of workbook `doc`, drawn in `rect` (points); `None` when it
 /// can't be decoded or is too large to be.
 pub(crate) fn texture(ctx: &egui::Context, doc: u64, image: &Image, rect: egui::Rect) -> Option<TextureHandle> {
@@ -166,6 +183,18 @@ pub(crate) fn texture(ctx: &egui::Context, doc: u64, image: &Image, rect: egui::
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn crop_shows_the_kept_part_of_the_texture() {
+        let whole = egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
+        assert_eq!(crop_uv([0.0; 4]), whole, "an uncropped picture shows all of itself");
+        let cut = crop_uv([0.25, 0.5, 0.0, 0.0]);
+        assert_eq!(cut.min, egui::pos2(0.25, 0.5));
+        assert_eq!(cut.max, egui::pos2(1.0, 1.0));
+        let sliver = crop_uv([0.6, 0.0, 0.6, 0.0]);
+        assert_eq!(sliver.min.x, 0.5, "left and right crops adding past the image are scaled back");
+        assert_eq!(sliver.max.x, 0.5);
+    }
 
     fn png(w: u32, h: u32, color: [u8; 4]) -> Vec<u8> {
         let image = image::RgbaImage::from_pixel(w, h, image::Rgba(color));
