@@ -294,15 +294,11 @@ mod tests {
     fn bmp_and_tiff_pictures_are_drawn_not_a_placeholder() {
         let rgba = image::RgbaImage::from_pixel(5, 3, image::Rgba([10, 20, 30, 255]));
         let mut bmp = Cursor::new(Vec::new());
-        image::codecs::bmp::BmpEncoder::new(&mut bmp)
-            .write_image(rgba.as_raw(), 5, 3, image::ExtendedColorType::Rgba8)
-            .unwrap();
+        image::codecs::bmp::BmpEncoder::new(&mut bmp).write_image(rgba.as_raw(), 5, 3, image::ExtendedColorType::Rgba8).unwrap();
         let drawn = decode(&bmp.into_inner(), 64);
         assert!(drawn.is_some_and(|(image, complete)| image.size == [5, 3] && complete), "a BMP picture decoded to nothing");
         let mut tiff = Cursor::new(Vec::new());
-        image::codecs::tiff::TiffEncoder::new(&mut tiff)
-            .write_image(rgba.as_raw(), 5, 3, image::ExtendedColorType::Rgba8)
-            .unwrap();
+        image::codecs::tiff::TiffEncoder::new(&mut tiff).write_image(rgba.as_raw(), 5, 3, image::ExtendedColorType::Rgba8).unwrap();
         let drawn = decode(&tiff.into_inner(), 64);
         assert!(drawn.is_some_and(|(image, complete)| image.size == [5, 3] && complete), "a TIFF picture decoded to nothing");
     }
