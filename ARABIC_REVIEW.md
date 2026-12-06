@@ -420,3 +420,39 @@ Latin script as an algorithm name.
 | Simplex LP: for linear models; integer and binary constraints by branch and bound. | Simplex LP: للنماذج الخطية؛ القيود الصحيحة والثنائية بطريقة الفرع والحد. |
 | Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds. | Evolutionary: بحث جيني للنماذج غير الملساء؛ كل خلية متغير تحتاج إلى حدود. |
 | GRG Nonlinear: a local optimum of a smooth model, from the current values. | GRG غير خطي: حل أمثل محلي لنموذج أملس، انطلاقاً من القيم الحالية. |
+
+## Ribbon, task panes and context menus routed through the catalog (added 2026-12-06)
+
+The same sweep as the dialogs, over the surfaces a user meets first. Labels that had no Arabic row
+before this pass are marked new; the rest were already in the catalog and were simply drawn as
+English literals.
+
+| English | Arabic |
+|---|---|
+| Can't Undo | لا يمكن التراجع |
+| Table Name: | اسم الجدول: |
+| No macros in this workbook | لا توجد وحدات ماكرو في هذا المصنف |
+| Macros preserved (not executed) | وحدات الماكرو محفوظة (لا تُنفَّذ) |
+| ↑  Sort Ascending | ↑  فرز تصاعدي |
+| ↓  Sort Descending | ↓  فرز تنازلي |
+| Selection (pane title) | التحديد |
+| Format Chart Area | تنسيق منطقة المخطط |
+| Bring Forward | إحضار إلى الأمام |
+| Send Backward | إرسال إلى الخلف |
+| Show Data Table | إظهار جدول البيانات |
+| No comments on this sheet yet. Select a cell and choose New Comment. | لا توجد تعليقات في هذه الورقة بعد. حدد خلية واختر تعليق جديد. |
+| Resolved | تم الحل |
+| Resolve | حل |
+| Reopen | إعادة الفتح |
+| Send | إرسال |
+| Reply… | رد… |
+| Add Watch (active cell) | إضافة مراقبة (الخلية النشطة) |
+| There are no shapes, pictures or charts on this sheet. | لا توجد أشكال أو صور أو مخططات في هذه الورقة. |
+| Select a chart to format it. | حدد مخططاً لتنسيقه. |
+| The chart no longer exists. | لم يعد المخطط موجوداً. |
+| Available for column, bar, line, area and compatible combo charts. | متاح لمخططات الأعمدة والأشرطة والخطوط والمساحات والمخططات المدمجة المتوافقة. |
+| Fill… | تعبئة… |
+| LaTeX: | LaTeX: (kept: it is the format's name) |
+
+Not yet swept: the macro and script editor (macro_editor.rs, macro_ui.rs) and the control-channel
+form (control_ui.rs). Their labels are still English literals.

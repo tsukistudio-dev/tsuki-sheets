@@ -291,3 +291,10 @@ ARABIC_REVIEW.md list.
 Left in English on purpose: the About box's licence sentence ("Based on GridCraft by the ArtCraft
 team (MIT OR Apache-2.0)…"). It is an attribution notice, and a translation of it would not be the
 notice.
+
+The same sweep then covered the surfaces outside the dialogs (2026-12-06): the title bar, the
+conditional formatting menus, the table context tab, the Automate tab, the sheet tab bar, the cell
+filter menu, the task panes and the equation dialog. Twenty-two labels there had Arabic rows and
+were drawn as English literals; twenty-two more had no row and are added as draft wording. Still
+English: the macro and script editor, the control-channel form, and the hover labels on ribbon icon
+buttons.

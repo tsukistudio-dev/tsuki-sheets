@@ -1463,6 +1463,32 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         }
         "Simplex LP" => "Simplex LP",
         "Evolutionary" => "تطوري",
+        "Can't Undo" => "لا يمكن التراجع",
+        "Table Name:" => "اسم الجدول:",
+        "No macros in this workbook" => "لا توجد وحدات ماكرو في هذا المصنف",
+        "↑  Sort Ascending" => "↑  فرز تصاعدي",
+        "↓  Sort Descending" => "↓  فرز تنازلي",
+        "Macros preserved (not executed)" => "وحدات الماكرو محفوظة (لا تُنفَّذ)",
+        "No comments on this sheet yet. Select a cell and choose New Comment." => "لا توجد تعليقات في هذه الورقة بعد. حدد خلية واختر تعليق جديد.",
+        "Resolved" => "تم الحل",
+        "Send" => "إرسال",
+        "Reply…" => "رد…",
+        "Add Watch (active cell)" => "إضافة مراقبة (الخلية النشطة)",
+        "There are no shapes, pictures or charts on this sheet." => "لا توجد أشكال أو صور أو مخططات في هذه الورقة.",
+        "Select a chart to format it." => "حدد مخططاً لتنسيقه.",
+        "The chart no longer exists." => "لم يعد المخطط موجوداً.",
+        "Available for column, bar, line, area and compatible combo charts." => {
+            "متاح لمخططات الأعمدة والأشرطة والخطوط والمساحات والمخططات المدمجة المتوافقة."
+        }
+        "Fill…" => "تعبئة…",
+        "LaTeX:" => "LaTeX:",
+        "Selection" => "التحديد",
+        "Format Chart Area" => "تنسيق منطقة المخطط",
+        "Bring Forward" => "إحضار إلى الأمام",
+        "Send Backward" => "إرسال إلى الخلف",
+        "Show Data Table" => "إظهار جدول البيانات",
+        "Reopen" => "إعادة الفتح",
+        "Resolve" => "حل",
         _ => return None,
     })
 }
