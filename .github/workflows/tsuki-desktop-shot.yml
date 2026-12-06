@@ -1,0 +1,67 @@
+name: Tsuki desktop shot
+
+# Opens the built app on a real Windows desktop, drives it over its own control channel, and
+# captures the running window. The offscreen renders in tsuki-dialog-shot.yml are cheaper, but a
+# desktop capture is the only proof that a dialog draws the same way in the shipped app.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch or SHA of tsuki-sheets to run"
+        default: main
+      dialog:
+        description: "Dialog name for ui.dialog (empty: none, just the window)"
+        default: ""
+      language:
+        description: "Interface language code"
+        default: ar
+      fixture:
+        description: "Workbook to open, inside the fixtures repository"
+        default: "gridcraft/gc_normal_font_arial10.xlsx"
+permissions:
+  contents: read
+jobs:
+  shot:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - name: Build the app and the CLI
+        run: cargo build --release -p gridcraft -p gridcraft-cli
+      - run: git clone --depth 1 https://github.com/KNUFFIXX/artcraft-fixtures fx
+      - name: Drive the app and capture the window
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          $exe = (Resolve-Path target/release/gridcraft.exe).Path
+          $cli = (Resolve-Path target/release/gridcraft-cli.exe).Path
+          $file = (Resolve-Path "fx/${{ inputs.fixture }}").Path
+          $env:GRIDCRAFT_CONTROL_TOKEN = "tsuki-desktop-shot-token"
+          $out = (Resolve-Path out).Path
+          $proc = Start-Process $exe -ArgumentList "`"$file`"", "--control", "7979" -PassThru
+          Start-Sleep -Seconds 25
+          "running: $(-not $proc.HasExited) title: $($proc.MainWindowTitle)"
+          $lang = '${{ inputs.language }}'
+          $dialog = '${{ inputs.dialog }}'
+          if ($lang) {
+            & $cli send 7979 app.language.set "{`"language`":`"$lang`"}"
+            Start-Sleep -Seconds 2
+          }
+          if ($dialog) {
+            & $cli send 7979 ui.dialog "{`"name`":`"$dialog`"}"
+            Start-Sleep -Seconds 3
+          }
+          & $cli send 7979 ui.screenshot "{`"path`":`"$out\\desktop.png`"}"
+          Start-Sleep -Seconds 12
+          "screenshot: $(Test-Path "$out\\desktop.png")"
+          if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tsuki-desktop-shot
+          path: out
