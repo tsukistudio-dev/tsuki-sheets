@@ -1789,6 +1789,11 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Value Field Settings" => "إعدادات حقل القيمة",
         "Windows" => "النوافذ",
         "WordArt" => "WordArt",
+        "Repeat for each row" => "تكرار لكل صف",
+        "Stop with message" => "إيقاف برسالة",
+        "Control: run steps once per row of a range" => "تحكم: تشغيل الخطوات مرة لكل صف في نطاق",
+        "Control: run steps when a cell meets a condition" => "تحكم: تشغيل الخطوات عند تحقق شرط في خلية",
+        "Control: end the run with a message" => "تحكم: إنهاء التشغيل برسالة",
         _ => return None,
     })
 }
