@@ -478,3 +478,55 @@ The comments pane's Resolve button is «حل», which is also the root of the So
 comment the verb is right, but in this app «حل» now appears both as "resolve this comment" and inside
 "the Solver tool". If it reads as ambiguous, the candidates are «إنهاء» or «تم» - the parent's call,
 not a diacritic fix.
+
+## The macro and script surfaces (added 2026-12-06)
+
+Field labels, buttons and hover text in the macro editor, the macro dialog and the control-channel
+form now go through the catalog. Twenty-six labels were English literals; all of them had a row
+added here as draft wording:
+
+| English | Arabic |
+| --- | --- |
+| Keep the changes the macro has made so far? They are one undo step either way. | هل تريد الاحتفاظ بالتغييرات التي أجراها الماكرو حتى الآن؟ هي خطوة تراجع واحدة في كل الأحوال. |
+| Undo Changes | تراجع عن التغييرات |
+| Keep Changes | الاحتفاظ بالتغييرات |
+| Description: | الوصف: |
+| Change… | تغيير… |
+| Message: | الرسالة: |
+| Shape: | الشكل: |
+| Data rows: | صفوف البيانات: |
+| Columns: | الأعمدة: |
+| Each column must hold: | يجب أن يحتوي كل عمود على: |
+| Example (what Check, Run and Debug use here): | مثال (ما تستخدمه Check وRun وDebug هنا): |
+| Use current selection as example | استخدام التحديد الحالي كمثال |
+| Output anchor (what the Output token stands for): | مرساة الإخراج (ما يعنيه الرمز Output): |
+| When results would land on cells that hold data: | عندما تقع النتائج على خلايا تحتوي بيانات: |
+| Trust Scripts | الوثوق بالبرامج النصية |
+| Let this workbook's scripts run for the rest of this session | السماح لبرامج هذا المصنف النصية بالعمل لبقية هذه الجلسة |
+| Macro name: | اسم الماكرو: |
+| Shortcut key: | مفتاح الاختصار: |
+| Run it on: | تشغيله على: |
+| Output to (optional): | الإخراج إلى (اختياري): |
+| Command: | الأمر: |
+| Parameters (JSON): | المعاملات (JSON): |
+| Text: | النص: |
+| Orientation: | الاتجاه: |
+| Undo what the macro did before stopping | التراجع عما فعله الماكرو قبل التوقف |
+| " Cancel " | " إلغاء " (the padding is kept: a UI test matches the label with its spaces) |
+
+### Left in English on purpose: the step sentence builder
+
+The Repeat and If steps are not labelled, they are assembled word by word around widgets:
+
+    For each  (row | column)  of:  [range]      At most  [n]  times
+    If cell  [cell]  (equals | contains | is empty | …)  [value]
+
+Each fragment is its own widget, so translating them one at a time would put Arabic words in an
+English word order and read backwards in a right-to-left layout. Making this Arabic means one
+formatted string per step with placeholders (`{of}`, `{range}`, `{max}`) drawn as a single
+sentence, and the comparison operators translated as complete phrases inside the combo. That is a
+layout change, not a catalog row, so it is not in this pass.
+
+Still English after this pass: the icon-button labels on the macro editor's toolbar (Check, Run,
+Debug and the rest), which reach the button through a helper rather than a literal, and the macro
+editor's code pane itself.
