@@ -702,7 +702,9 @@ pub(super) fn solver_results(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dial
     if solved {
         ui.add_space(4.0);
         ui.label(crate::i18n::tr(ui, "Reports:"));
-        for (key, label) in [("answerReport", lang.tr("Answer")), ("sensitivityReport", lang.tr("Sensitivity")), ("limitsReport", lang.tr("Limits"))] {
+        for (key, label) in
+            [("answerReport", lang.tr("Answer")), ("sensitivityReport", lang.tr("Sensitivity")), ("limitsReport", lang.tr("Limits"))]
+        {
             let mut on = offered(key) && d.values.get(key).and_then(Json::as_bool).unwrap_or(false);
             let check = ui.add_enabled(offered(key), egui::Checkbox::new(&mut on, label)).on_disabled_hover_text(why_not);
             if check.changed() {

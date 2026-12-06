@@ -1458,7 +1458,9 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Sensitivity" => "الحساسية",
         "Limits" => "الحدود",
         "Needs an optimal or converged solution: Solver stopped before reaching one." => "يلزم حل أمثل أو متقارب: توقف Solver قبل الوصول إليه.",
-        "Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints." => "يلزم Simplex LP أو GRG Nonlinear، وهدف بحد أقصى أو أدنى، وبلا قيود عدد صحيح.",
+        "Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints." => {
+            "يلزم Simplex LP أو GRG Nonlinear، وهدف بحد أقصى أو أدنى، وبلا قيود عدد صحيح."
+        }
         _ => return None,
     })
 }
