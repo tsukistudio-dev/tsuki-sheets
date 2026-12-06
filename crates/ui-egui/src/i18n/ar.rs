@@ -862,6 +862,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "New…" => "جديد…",
         "Edit…" => "تحرير…",
         "Name" => "الاسم",
+        "Cell" => "الخلية",
         "Value" => "القيمة",
         "Refers To" => "يشير إلى",
         "Scope" => "النطاق",
