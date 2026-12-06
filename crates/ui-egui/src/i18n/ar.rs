@@ -1433,7 +1433,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Number Format" => "تنسيق الأرقام",
         "Open Hyperlink" => "فتح الارتباط",
         "Orange" => "برتقالي",
-        "Output" => "إخراج",
+        "Output" => "الإخراج",
         "Outside Borders" => "حدود خارجية",
         "Oval" => "بيضاوي",
         "Page Break Preview" => "معاينة فواصل الصفحات",
