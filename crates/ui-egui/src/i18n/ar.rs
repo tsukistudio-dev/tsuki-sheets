@@ -1244,6 +1244,23 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Orientation:" => "الاتجاه:",
         " Cancel " => " إلغاء ",
         "Undo what the macro did before stopping" => "التراجع عما فعله الماكرو قبل التوقف",
+        "Add Step" => "إضافة خطوة",
+        "Check" => "تحقق",
+        "Run" => "تشغيل",
+        "Step" => "خطوة واحدة",
+        "Continue" => "استمرار",
+        "Run to Here" => "التشغيل إلى هنا",
+        "Details" => "التفاصيل",
+        "Inputs" => "المدخلات",
+        "Macro" => "ماكرو",
+        "Select a step to see its settings." => "حدد خطوة لعرض إعداداتها.",
+        "No steps yet. Add Step picks a command, or record one with Automate › Record Macro." => {
+            "لا توجد خطوات بعد. تختار «إضافة خطوة» أمراً، أو تسجل خطوة عبر «أتمتة › تسجيل ماكرو»."
+        }
+        "Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint." => {
+            "يعرض «فحص» على الشبكة ما يقرأه الماكرو ويكتبه. انقر هامش الخطوة لتعيين نقطة توقف."
+        }
+        "Runs with:" => "يعمل مع:",
         "Formula" => "صيغة",
         "More Rules…" => "قواعد أخرى…",
         "Theme Colors" => "ألوان النسق",

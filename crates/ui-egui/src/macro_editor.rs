@@ -919,7 +919,8 @@ pub fn window(app: &mut SheetApp, ctx: &egui::Context, d: &mut Dialog, open: &mu
     let fit = (screen.size() - vec2(16.0, 16.0)).max(vec2(240.0, 200.0));
     let mut win_open = true;
     ed.refs.drawn = false;
-    egui::Window::new(format!("Macro: {}{dirty_mark}", ed.draft.name))
+    let title = format!("{}: {}{dirty_mark}", crate::i18n::current(ctx).tr("Macro"), ed.draft.name);
+    egui::Window::new(title)
         .id(Id::unique("gridcraft.macro_editor"))
         .collapsible(false)
         .resizable(true)
@@ -1189,7 +1190,7 @@ fn body(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) {
     let debugging = app.session.macro_debug.is_some();
     // Name, description, Save; they wrap in a narrow window.
     ui.horizontal_wrapped(|ui| {
-        let label = ui.label("Name:");
+        let label = ui.label(crate::i18n::tr(ui, "Name:"));
         let name =
             ui.add_enabled(!debugging, egui::TextEdit::singleline(&mut ed.draft.name).desired_width(180.0).id_salt("me_name")).labelled_by(label.id);
         let label = ui.label(crate::i18n::tr(ui, "Description:"));
@@ -1202,7 +1203,7 @@ fn body(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) {
         if name.changed() || desc.changed() {
             ed.dirty = true;
         }
-        if ui.add_enabled(ed.dirty && !debugging, egui::Button::new("Save")).clicked() {
+        if ui.add_enabled(ed.dirty && !debugging, egui::Button::new(crate::i18n::tr(ui, "Save"))).clicked() {
             save(app, ed);
         }
     });
@@ -1308,7 +1309,7 @@ fn status_line(app: &SheetApp, ui: &mut Ui, ed: &Editor, t: &Tokens) {
         let resolved = cur.get("params").or(cur.get("over")).or(cur.get("cell")).map(|p| p.to_string());
         if let Some(p) = resolved {
             ui.horizontal(|ui| {
-                ui.label(egui::RichText::new("Runs with:").color(t.text_dim));
+                ui.label(egui::RichText::new(crate::i18n::tr(ui, "Runs with:")).color(t.text_dim));
                 ui.add(egui::Label::new(egui::RichText::new(p).monospace().color(t.text)).truncate());
             });
         } else if let Some(e) = cur["paramsError"].as_str() {
@@ -1324,8 +1325,11 @@ fn status_line(app: &SheetApp, ui: &mut Ui, ed: &Editor, t: &Tokens) {
         ui.add(egui::Label::new(egui::RichText::new(text).color(if bad { t.danger } else { t.text })).wrap());
     } else {
         ui.label(
-            egui::RichText::new("Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.")
-                .color(t.text_dim),
+            egui::RichText::new(crate::i18n::tr(
+                ui,
+                "Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint.",
+            ))
+            .color(t.text_dim),
         );
     }
     if app.grid.macro_overlay.is_some() {
@@ -1361,7 +1365,10 @@ fn step_list(app: &mut SheetApp, ui: &mut Ui, ed: &mut Editor, debugging: bool) 
     rows(&ed.draft.steps, "", 0, &mut list);
     if list.is_empty() {
         ui.add_space(8.0);
-        ui.label(egui::RichText::new("No steps yet. Add Step picks a command, or record one with Automate › Record Macro.").color(t.text_dim));
+        ui.label(
+            egui::RichText::new(crate::i18n::tr(ui, "No steps yet. Add Step picks a command, or record one with Automate › Record Macro."))
+                .color(t.text_dim),
+        );
         return;
     }
     let current = ed.debug.as_ref().and_then(|s| s["current"]["step"].as_str().map(str::to_string));
@@ -1644,7 +1651,7 @@ fn picker(ui: &mut Ui, ed: &mut Editor) {
 fn inspector(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor, debugging: bool) {
     ui.horizontal_wrapped(|ui| {
         for (tab, label) in [(Tab::Step, "Details"), (Tab::Inputs, "Inputs"), (Tab::Output, "Output")] {
-            if ui.selectable_label(ed.tab == tab, label).clicked() {
+            if ui.selectable_label(ed.tab == tab, crate::i18n::tr(ui, label)).clicked() {
                 ed.tab = tab;
             }
         }
@@ -1789,7 +1796,7 @@ fn ref_field(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor, (
 fn step_tab(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) {
     let t = Tokens::get(ui.ctx());
     let Some(path) = ed.selected.clone() else {
-        ui.label(egui::RichText::new("Select a step to see its settings.").color(t.text_dim));
+        ui.label(egui::RichText::new(crate::i18n::tr(ui, "Select a step to see its settings.")).color(t.text_dim));
         return;
     };
     let Some(st) = step_at(&ed.draft.steps, &path) else {

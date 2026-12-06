@@ -530,3 +530,32 @@ layout change, not a catalog row, so it is not in this pass.
 Still English after this pass: the icon-button labels on the macro editor's toolbar (Check, Run,
 Debug and the rest), which reach the button through a helper rather than a literal, and the macro
 editor's code pane itself.
+
+### Macro editor, second pass (added 2026-12-06)
+
+The first pass missed the places that were not `ui.label("…")` with a row already in the catalog: the
+window title, the Name and Save controls, the inspector tabs, the hint line, the empty state and the
+status line. They now go through the catalog too, and the toolbar's icon buttons get rows for the
+labels they were already passing through the helper:
+
+| English | Arabic |
+| --- | --- |
+| Macro | ماكرو |
+| Name: | الاسم: (existing row) |
+| Save | حفظ (existing row) |
+| Details | التفاصيل |
+| Inputs | المدخلات |
+| Add Step | إضافة خطوة |
+| Check | تحقق |
+| Run | تشغيل |
+| Step | خطوة واحدة |
+| Continue | استمرار |
+| Run to Here | التشغيل إلى هنا |
+| Runs with: | يعمل مع: |
+| Select a step to see its settings. | حدد خطوة لعرض إعداداتها. |
+| No steps yet. Add Step picks a command, or record one with Automate › Record Macro. | لا توجد خطوات بعد. تختار «إضافة خطوة» أمراً، أو تسجل خطوة عبر «أتمتة › تسجيل ماكرو». |
+| Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint. | يعرض «فحص» على الشبكة ما يقرأه الماكرو ويكتبه. انقر هامش الخطوة لتعيين نقطة توقف. |
+
+Wording settled after review: Check is «تحقق» (the bare noun «فحص» read as "inspection"), Step is
+«خطوة واحدة» because it executes one step and a bare «خطوة» beside «إضافة خطوة» read as another add,
+and Continue is «استمرار». Run stays «تشغيل».
