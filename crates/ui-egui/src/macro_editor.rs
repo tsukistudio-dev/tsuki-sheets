@@ -70,9 +70,8 @@ pub struct Editor {
     /// The last `macro.check` result (the grid overlays come from it).
     pub check: Option<Json>,
     /// The debugger's state while paused.
-    /// Where the editor last read the debugger's state from (`doc`, active cell), so a step taken
-    /// anywhere is noticed without asking the engine every frame.
-    pub debug_at: Option<(u64, String)>,
+    /// The debugger revision `debug` was read at: the editor asks again only when the run moves.
+    pub debug_rev: Option<u64>,
     pub debug: Option<Json>,
     /// What the last run, check or debug session ended with.
     pub outcome: Option<String>,
@@ -607,7 +606,7 @@ pub fn open(app: &mut SheetApp, params: &Json) -> Option<Dialog> {
         picker: None,
         check: None,
         debug: None,
-        debug_at: None,
+        debug_rev: None,
         outcome: None,
         errors: BTreeMap::new(),
         ask_stop: false,
@@ -944,22 +943,24 @@ pub fn apply_debug(ed: &mut Editor, v: &Json) {
 
 /// Takes the debugger's state from the session, so a step taken anywhere shows here.
 ///
-/// It asks the engine only when something changed - the run appeared, the cell the run stands on
-/// moved, or the run ended - because `macro.debug` is a journaled command and a paused debugger
-/// must not be re-queried every frame.
+/// It asks the engine only when the run moved - the debugger keeps a revision that every action
+/// bumps - because `macro.debug` is a journaled command and a paused debugger must not be
+/// re-queried every frame. Watching the active cell instead is not enough: a step taken from
+/// outside the editor (the status bar, an agent) changes the run without moving the selection,
+/// which left the status line showing the step the run had already left.
 fn refresh_debug(app: &mut SheetApp, ed: &mut Editor) {
-    if app.session.macro_debug.is_none() {
+    let rev = app.session.macro_debug.as_ref().map(|d| d.rev);
+    if rev.is_none() {
         ed.debug = None;
-        ed.debug_at = None;
+        ed.debug_rev = None;
         return;
     }
-    let here = app.session.active().map(|d| (d.uid, d.selection.active.a1()));
-    if ed.debug.is_some() && ed.debug_at == here {
+    if ed.debug.is_some() && ed.debug_rev == rev {
         return;
     }
     if let Ok(v) = app.session.run("macro.debug", json!({"action": "state"})) {
         apply_debug(ed, &v);
-        ed.debug_at = here;
+        ed.debug_rev = rev;
     }
 }
 
@@ -1384,7 +1385,14 @@ fn status_line(app: &SheetApp, ui: &mut Ui, ed: &Editor, t: &Tokens) {
         let cur = &st["current"];
         let step = cur["step"].as_str().unwrap_or("");
         let what = match cur["kind"].as_str() {
-            Some("command") => command_label(cur["command"].as_str().unwrap_or("")),
+            // The step's action in the interface's language, as the step header says it.
+            Some("command") => {
+                let label = command_label(cur["command"].as_str().unwrap_or(""));
+                crate::i18n::tr(ui, &label).to_string()
+            }
+            Some("repeat") => crate::i18n::tr(ui, "Repeat").to_string(),
+            Some("if") => crate::i18n::tr(ui, "If").to_string(),
+            Some("stop") => crate::i18n::tr(ui, "Stop").to_string(),
             Some(k) => k.to_string(),
             None => String::new(),
         };
@@ -1396,11 +1404,34 @@ fn status_line(app: &SheetApp, ui: &mut Ui, ed: &Editor, t: &Tokens) {
             head.push_str(crate::i18n::tr(ui, " · at a breakpoint"));
         }
         ui.label(egui::RichText::new(head).strong().color(t.text));
-        let resolved = cur.get("params").or(cur.get("over")).or(cur.get("cell")).map(|p| p.to_string());
-        if let Some(p) = resolved {
-            ui.horizontal(|ui| {
+        // The values the step runs with, named as the inspector names them, rather than the params
+        // as JSON: `{"cell":"B2","input":"=SUM(A1:A9)"}` is the shape a macro file uses, not a line
+        // a reader of the status bar can use. Each value is isolated so the line keeps its order.
+        let mut with: Vec<String> = Vec::new();
+        let cmd = cur["command"].as_str().unwrap_or("");
+        if let Some(obj) = cur["params"].as_object() {
+            for (k, v) in obj {
+                let own = format!("Param|{cmd}|{k}");
+                let general = format!("Param|{k}");
+                let label = crate::i18n::tr(ui, &own);
+                let label = if label == k.as_str() { crate::i18n::tr(ui, &general) } else { label };
+                let value = match v {
+                    Json::String(s) => s.clone(),
+                    other => other.to_string(),
+                };
+                with.push(format!("{label} {}", iso(&value)));
+            }
+        } else if let Some(v) = cur.get("over").or(cur.get("cell")) {
+            let value = match v {
+                Json::String(s) => s.clone(),
+                other => other.to_string(),
+            };
+            with.push(iso(&value));
+        }
+        if !with.is_empty() {
+            ui.horizontal_wrapped(|ui| {
                 ui.label(egui::RichText::new(crate::i18n::tr(ui, "Runs with:")).color(t.text_dim));
-                ui.add(egui::Label::new(egui::RichText::new(p).monospace().color(t.text)).truncate());
+                ui.add(egui::Label::new(egui::RichText::new(with.join(" · ")).color(t.text)).wrap());
             });
         } else if let Some(e) = cur["paramsError"].as_str() {
             ui.label(egui::RichText::new(e).color(t.danger));

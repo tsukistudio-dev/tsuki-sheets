@@ -83,6 +83,9 @@ pub struct Debugger {
     shifted: Option<&'static str>,
     /// Where the run left its workbook after the last action.
     view: Option<View>,
+    /// Bumped by every action that moves the run (not by `state`), so a window can tell that the
+    /// debugger's state it holds is out of date without asking the engine every frame.
+    pub rev: u64,
 }
 
 /// The active sheet and the selections of the debugged workbook where the run left them.
@@ -239,13 +242,21 @@ pub fn debug(s: &mut Session, p: &Json) -> Result<Json> {
             d.only_listed = only;
         }
     }
-    match (action.as_str(), target) {
+    let r = match (action.as_str(), target) {
         ("step", _) => advance(s, Mode::Step),
         ("continue", _) => advance(s, Mode::Continue),
         ("runTo", Some(target)) => advance(s, Mode::RunTo(target)),
         ("stop", _) => stop(s, keep.unwrap_or(false)),
         _ => state(s),
+    };
+    // `state` is a read: it must not move the revision, or a window watching it would ask again
+    // for every answer and never settle.
+    if action != "state"
+        && let Some(d) = s.macro_debug.as_mut()
+    {
+        d.rev = d.rev.wrapping_add(1);
     }
+    r
 }
 
 fn bad(msg: impl Into<String>) -> EngineError {
@@ -327,6 +338,7 @@ fn start(s: &mut Session, p: &Json, only_listed: bool) -> Result<Json> {
         paths,
         touched: BTreeSet::from([b.prepared.doc]),
         base,
+        rev: 0,
         shifted: shifted.then(|| b.rule.name()),
         view: None,
     });

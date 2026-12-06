@@ -1324,6 +1324,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Param|cell.set|input" => "المحتوى",
         "?" => "؟",
         "The parameters this step takes" => "المعاملات التي تأخذها هذه الخطوة",
+        "Repeat" => "حلقة",
+        "If" => "شرط",
         "Formula" => "صيغة",
         "More Rules…" => "قواعد أخرى…",
         "Theme Colors" => "ألوان النسق",
