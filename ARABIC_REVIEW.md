@@ -456,3 +456,25 @@ English literals.
 
 Not yet swept: the macro and script editor (macro_editor.rs, macro_ui.rs) and the control-channel
 form (control_ui.rs). Their labels are still English literals.
+
+### Watch pane column headers (added 2026-12-06)
+
+The watch window's table headers were English literals in `panes.rs` while the pane title and its
+button were already translated, so the pane read half Arabic. They now go through the catalog:
+
+| English | Arabic |
+| --- | --- |
+| Cell | الخلية |
+| Value | القيمة |
+| Formula | صيغة |
+
+`Value` and `Formula` reuse rows that already existed; `صيغة` is indefinite because that row is used
+elsewhere too. If a column header should read «الصيغة», that is a new key rather than a change to the
+existing row.
+
+### Wording to look at: «حل» for Resolve
+
+The comments pane's Resolve button is «حل», which is also the root of the Solver's «أداة الحل». On a
+comment the verb is right, but in this app «حل» now appears both as "resolve this comment" and inside
+"the Solver tool". If it reads as ambiguous, the candidates are «إنهاء» or «تم» - the parent's call,
+not a diacritic fix.
