@@ -1756,7 +1756,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Set Python Code" => "تعيين تعليمات Python البرمجية",
         "Set Values" => "تعيين القيم",
         "Shape Fill" => "تعبئة الشكل",
-        "Shape Outline" => "مخطط الشكل",
+        "Shape Outline" => "حدود الشكل",
         "Show Comments" => "إظهار التعليقات",
         "Show Details" => "إظهار التفاصيل",
         "Show Horizontal Scroll Bar" => "إظهار شريط التمرير الأفقي",
