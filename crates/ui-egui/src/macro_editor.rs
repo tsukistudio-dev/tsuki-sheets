@@ -101,6 +101,8 @@ pub struct Editor {
     pub new_param: (String, String),
     /// The reference boxes' picking state.
     pub refs: RefPick,
+    /// The parameter signature under the step's fields is showing (`?`).
+    pub show_schema: bool,
 }
 
 /// A workbook or window close (`file.close` or `window.close`, with its params) waiting on the
@@ -311,8 +313,15 @@ pub fn summary_in(lang: crate::i18n::Language, st: &Step) -> String {
     let v = |text: &str| if ar { iso(text) } else { text.to_string() };
     match &st.kind {
         StepKind::Command { id, params } => {
-            let p = |k: &str| params.get(k).map(short);
-            match (id.as_str(), p("cell"), p("input"), p("range")) {
+            // The card carries the whole value: `short` cuts at 40 characters, which on a formula
+            // hides the part that matters. The card wraps instead.
+            let raw = |k: &str| {
+                params.get(k).map(|v| match v {
+                    Json::String(s) => s.clone(),
+                    other => other.to_string(),
+                })
+            };
+            match (id.as_str(), raw("cell"), raw("input"), raw("range")) {
                 ("cell.set", Some(c), Some(i), _) => {
                     if ar {
                         format!("عيّن {} إلى {}", v(&c), v(&i))
@@ -612,6 +621,7 @@ pub fn open(app: &mut SheetApp, params: &Json) -> Option<Dialog> {
         example,
         new_param: Default::default(),
         refs: RefPick::default(),
+        show_schema: false,
     });
     Some(Dialog::custom("macroEditor", &title, json!({})))
 }
@@ -964,6 +974,16 @@ pub fn window(app: &mut SheetApp, ctx: &egui::Context, d: &mut Dialog, open: &mu
     // A prompt's button re-ran a debugger action (making room for the output, approving).
     if let Some(v) = app.macros.debug_result.take() {
         apply_debug(&mut ed, &v);
+    }
+    // A tab asked for from outside (`ui.dialog.set {"field": "tab", "value": "inputs"}`): an
+    // agent or a test can show a tab it cannot click.
+    if !d.tab.is_empty() {
+        ed.tab = match d.tab.as_str() {
+            "inputs" => Tab::Inputs,
+            "output" => Tab::Output,
+            _ => Tab::Step,
+        };
+        d.tab.clear();
     }
     if ed.start_check {
         ed.start_check = false;
@@ -1452,7 +1472,23 @@ fn step_list(app: &mut SheetApp, ui: &mut Ui, ed: &mut Editor, debugging: bool) 
         ui.spacing_mut().item_spacing.y = 1.0;
         for row in &list {
             let w = ui.available_width();
-            let (rect, resp) = ui.allocate_exact_size(vec2(w, 24.0), Sense::click_and_drag());
+            let lang = crate::i18n::current(ui.ctx());
+            let rtl = lang.is_rtl();
+            let indent = row.depth as f32 * 16.0;
+            // The sentence is measured before the row is sized: a long formula wraps onto a second
+            // line and the card grows with it, because a formula cut short (or ending in an
+            // ellipsis) is a step the user can neither read nor check.
+            let step = if row.branch.is_some() { None } else { step_at(&ed.draft.steps, &row.key) };
+            let text = step.as_ref().map(|st| summary_in(lang, st)).unwrap_or_default();
+            let galley = step.as_ref().map(|_| {
+                let wrap = if rtl { (w - 92.0 - indent - 26.0).max(60.0) } else { (w - 76.0 - indent - 46.0).max(60.0) };
+                let mut job = egui::text::LayoutJob::simple(text.clone(), theme::ui_font(12.5), t.text, wrap);
+                job.halign_min_is_start = false;
+                job.halign = if rtl { egui::Align::RIGHT } else { egui::Align::LEFT };
+                ui.painter().layout_job(job)
+            });
+            let height = galley.as_ref().map_or(24.0, |g| (g.size().y + 8.0).max(24.0));
+            let (rect, resp) = ui.allocate_exact_size(vec2(w, height), Sense::click_and_drag());
             placed.push((row.parent.clone(), rect));
             let selected = ed.selected.as_deref() == Some(row.key.as_str());
             let is_current = current.as_deref() == Some(row.key.as_str());
@@ -1468,15 +1504,23 @@ fn step_list(app: &mut SheetApp, ui: &mut Ui, ed: &mut Editor, debugging: bool) 
                 ed.selected = Some(row.key.clone());
                 ed.tab = Tab::Step;
             }
-            let indent = row.depth as f32 * 16.0;
             if let Some(label) = row.branch {
-                p.text(pos2(rect.left() + 58.0 + indent, rect.center().y), egui::Align2::LEFT_CENTER, label, theme::ui_bold(12.0), t.text_dim);
+                let (x, align) = if rtl {
+                    (pos2(rect.right() - 58.0 - indent, rect.center().y), egui::Align2::RIGHT_CENTER)
+                } else {
+                    (pos2(rect.left() + 58.0 + indent, rect.center().y), egui::Align2::LEFT_CENTER)
+                };
+                p.text(x, align, label, theme::ui_bold(12.0), t.text_dim);
                 resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("{label} branch {}", row.parent)));
                 continue;
             }
-            let Some(st) = step_at(&ed.draft.steps, &row.key) else { continue };
+            let (Some(st), Some(galley)) = (step, galley) else { continue };
             // Gutter: the breakpoint dot (click to toggle), the current-step arrow.
-            let gutter = Rect::from_min_size(rect.min, vec2(18.0, rect.height()));
+            let gutter = if rtl {
+                Rect::from_min_max(pos2(rect.right() - 18.0, rect.top()), rect.max)
+            } else {
+                Rect::from_min_size(rect.min, vec2(18.0, rect.height()))
+            };
             let g = ui.interact(gutter, Id::unique(("me_bp", &row.key)), Sense::click());
             if st.breakpoint {
                 p.circle_filled(gutter.center(), 5.0, t.breakpoint);
@@ -1484,8 +1528,11 @@ fn step_list(app: &mut SheetApp, ui: &mut Ui, ed: &mut Editor, debugging: bool) 
                 p.circle_stroke(gutter.center(), 4.5, Stroke::new(1.0, t.breakpoint));
             }
             if is_current {
-                let c = pos2(gutter.right() + 1.0, gutter.center().y);
-                p.add(egui::Shape::convex_polygon(vec![c + vec2(-6.0, -5.0), c + vec2(1.0, 0.0), c + vec2(-6.0, 5.0)], t.accent, Stroke::NONE));
+                // The arrow points in from the reading edge, at the row it marks.
+                let c = pos2(if rtl { gutter.left() - 1.0 } else { gutter.right() + 1.0 }, gutter.center().y);
+                let (a, b, d) =
+                    if rtl { (vec2(6.0, -5.0), vec2(-1.0, 0.0), vec2(6.0, 5.0)) } else { (vec2(-6.0, -5.0), vec2(1.0, 0.0), vec2(-6.0, 5.0)) };
+                p.add(egui::Shape::convex_polygon(vec![c + a, c + b, c + d], t.accent, Stroke::NONE));
             }
             g.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, st.breakpoint, format!("Breakpoint {}", row.key)));
             if g.on_hover_text("Breakpoint: the debugger stops before this step").clicked()
@@ -1494,34 +1541,37 @@ fn step_list(app: &mut SheetApp, ui: &mut Ui, ed: &mut Editor, debugging: bool) 
                 s.breakpoint = !s.breakpoint;
                 ed.dirty = true;
             }
-            p.text(pos2(rect.left() + 48.0, rect.center().y), egui::Align2::RIGHT_CENTER, &row.key, theme::ui_font(11.5), t.text_dim);
+            // A row reads from the interface's edge: the breakpoint gutter, the step's number,
+            // the icon, the sentence, and the enabled tick at the far end. In an Arabic interface
+            // it is mirrored, and the number and the tick come first, because the number is what a
+            // reader scans the list for.
+            let num_x = if rtl { rect.right() - 24.0 } else { rect.left() + 48.0 };
+            p.text(pos2(num_x, rect.center().y), egui::Align2::RIGHT_CENTER, &row.key, theme::ui_font(11.5), t.text_dim);
             let (icon, cat) = category(&st);
-            icons::paint(p, Rect::from_center_size(pos2(rect.left() + 62.0 + indent, rect.center().y), vec2(16.0, 16.0)), icon, t.cat(cat));
-            let lang = crate::i18n::current(ui.ctx());
-            let text = summary_in(lang, &st);
+            let icon_x = if rtl { rect.right() - 80.0 - indent } else { rect.left() + 62.0 + indent };
+            icons::paint(p, Rect::from_center_size(pos2(icon_x, rect.center().y), vec2(16.0, 16.0)), icon, t.cat(cat));
             let text_color = if st.enabled { t.text } else { t.text_disabled };
-            let text_left = rect.left() + 76.0 + indent;
-            let text_clip = Rect::from_min_max(pos2(text_left, rect.top()), pos2(rect.right() - 46.0, rect.bottom()));
-            // The sentence starts at the reading edge: the right one in an Arabic interface.
-            let (anchor, align) = if lang.is_rtl() {
-                (pos2(text_clip.right(), rect.center().y), egui::Align2::RIGHT_CENTER)
+            let text_clip = if rtl {
+                Rect::from_min_max(pos2(rect.left() + 26.0, rect.top()), pos2(rect.right() - 92.0 - indent, rect.bottom()))
             } else {
-                (pos2(text_left, rect.center().y), egui::Align2::LEFT_CENTER)
+                Rect::from_min_max(pos2(rect.left() + 76.0 + indent, rect.top()), pos2(rect.right() - 46.0, rect.bottom()))
             };
-            p.with_clip_rect(text_clip).text(anchor, align, &text, theme::ui_font(12.5), text_color);
+            let g = galley.size();
+            let at = pos2(if rtl { text_clip.right() - g.x } else { text_clip.left() }, rect.center().y - g.y * 0.5);
+            p.with_clip_rect(text_clip).galley(at, galley, text_color);
             resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Step {}: {text}", row.key)));
             // Error marker.
             let error = ed.errors.get(&row.key).cloned().or_else(|| static_error(&ed.draft, &st));
             if let Some(err) = error {
-                let c = pos2(rect.right() - 36.0, rect.center().y);
+                let c = pos2(if rtl { rect.left() + 12.0 } else { rect.right() - 36.0 }, rect.center().y);
                 p.circle_filled(c, 7.0, t.danger);
                 p.text(c, egui::Align2::CENTER_CENTER, "!", theme::ui_bold(11.0), t.window);
                 ui.interact(Rect::from_center_size(c, vec2(16.0, 16.0)), Id::unique(("me_err", &row.key)), Sense::hover()).on_hover_text(err);
             }
             // Enabled.
             let mut on = st.enabled;
-            let cb =
-                ui.put(Rect::from_center_size(pos2(rect.right() - 12.0, rect.center().y), vec2(18.0, 18.0)), egui::Checkbox::without_text(&mut on));
+            let tick_x = if rtl { rect.right() - 58.0 } else { rect.right() - 12.0 };
+            let cb = ui.put(Rect::from_center_size(pos2(tick_x, rect.center().y), vec2(18.0, 18.0)), egui::Checkbox::without_text(&mut on));
             if cb.on_hover_text("Run this step (a disabled step is skipped)").changed()
                 && let Some(s) = step_mut(&mut ed.draft.steps, &row.key)
             {
@@ -2051,7 +2101,14 @@ fn command_fields(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Edit
     let mut set: Option<(String, Json)> = None;
     egui::Grid::new(("me_params", path)).num_columns(3).spacing(vec2(8.0, 4.0)).show(ui, |ui| {
         for (k, v) in &fields {
-            ui.label(k.as_str());
+            // A parameter's name: the step's own word for it first (the same key means different
+            // things in different steps), then the general one, then the key itself. The key stays
+            // the tooltip, because it is what the macro file and the engine call it.
+            let own = format!("Param|{id}|{k}");
+            let general = format!("Param|{k}");
+            let label = crate::i18n::tr(ui, &own);
+            let label = if label == k.as_str() { crate::i18n::tr(ui, &general) } else { label };
+            ui.label(label).on_hover_text(k.as_str());
             match v {
                 Json::String(s) if resolve::is_ref_key(k) => {
                     ui.vertical(|ui| ref_field(app, ui, d, ed, (path, k), s, in_repeat));
@@ -2133,8 +2190,16 @@ fn command_fields(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Edit
     if let Some(spec) = gridcraft_engine::find_command(id)
         && !spec.params.is_empty()
     {
-        ui.add_space(4.0);
-        ui.add(egui::Label::new(egui::RichText::new(spec.params).small().color(t.text_dim)).wrap());
+        // The parameter signature is what a macro file and an agent use, not what a reader of the
+        // step needs, so it waits behind a question mark, closed by default.
+        ui.add_space(2.0);
+        let hint = crate::i18n::tr(ui, "The parameters this step takes");
+        if ui.small_button(crate::i18n::tr(ui, "?")).on_hover_text(hint).clicked() {
+            ed.show_schema = !ed.show_schema;
+        }
+        if ed.show_schema {
+            ui.add(egui::Label::new(egui::RichText::new(spec.params).small().color(t.text_dim)).wrap());
+        }
     }
 }
 
@@ -2621,6 +2686,17 @@ mod tests {
         assert_eq!(text, "عيّن \u{2068}B2\u{2069} إلى \u{2068}=SUM(A1:A9)\u{2069}");
         assert_eq!(text.matches('\u{2068}').count(), text.matches('\u{2069}').count());
         assert_eq!(summary_in(crate::i18n::Language::En, &st), "Set B2 to =SUM(A1:A9)");
+    }
+
+    #[test]
+    fn a_long_formula_is_shown_whole() {
+        // The card wraps; it must not cut the formula at 40 characters with an ellipsis, because
+        // the part an ellipsis hides is the part that decides what the step does.
+        let formula = "=SUMIF(Data!A2:A99,\">0\",Data!B2:B99)+COUNTIF(Data!C2:C99,\"<0\")*VLOOKUP(A2,Rates!A2:C99,3,FALSE)";
+        let st = Step::command("cell.set", json!({"cell": "B5", "input": formula}));
+        let text = summary_in(crate::i18n::Language::Ar, &st);
+        assert!(text.contains(formula), "{text}");
+        assert!(!text.contains('…'), "{text}");
     }
 
     #[test]

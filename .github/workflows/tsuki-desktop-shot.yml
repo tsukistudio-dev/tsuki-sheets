@@ -24,6 +24,9 @@ on:
       debug:
         description: "Start that macro in the debugger and take one step before capturing (needs macro)"
         default: "false"
+      tab:
+        description: "Show this tab of the step editor before capturing: details, inputs or output (needs macro)"
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -47,6 +50,7 @@ jobs:
           DIALOG: ${{ inputs.dialog }}
           MACRO: ${{ inputs.macro }}
           DEBUG: ${{ inputs.debug }}
+          TAB: ${{ inputs.tab }}
         run: |
           New-Item -ItemType Directory -Force out | Out-Null
           $exe = (Resolve-Path target/release/gridcraft.exe).Path
@@ -67,15 +71,31 @@ jobs:
             $steps = '{"name":"' + $env:MACRO + '","description":"A demo macro","steps":['
             $steps += '{"command":"cell.set","params":{"cell":"B2","input":"=SUM(A1:A9)"}},'
             $steps += '{"command":"cell.set","params":{"cell":"B3","input":"done"}},'
-            $steps += '{"command":"cell.set","params":{"cell":"B4","input":"42"}}]}'
+            $steps += '{"command":"cell.set","params":{"cell":"B4","input":"42"}}'
+            if ($env:TAB) {
+              # One card carries a deliberately long formula, so the capture shows how a card
+              # handles a value that cannot fit on one line, and the macro gets one input so the
+              # Inputs tab shows its fields rather than the empty state.
+              $long = '=SUMIF(Data!A2:A99,\">0\",Data!B2:B99)+COUNTIF(Data!C2:C99,\"<0\")*VLOOKUP(A2,Rates!A2:C99,3,FALSE)'
+              $steps += ',{"command":"cell.set","params":{"cell":"B5","input":"' + $long + '"}}'
+              $steps += '],"inputs":[{"name":"Input1","defaultRef":"A1:A9"}]}'
+            } else {
+              $steps += ']}'
+            }
             $macroJson = '{"command":"macro.save","params":{"macro":' + $steps + ',"replace":true}}'
             Send "engine.execute" $macroJson
             Send "ui.dialog" "{`"name`":`"macroEditor`",`"macro`":`"$($env:MACRO)`"}"
           } elseif ($env:DIALOG) {
             Send "ui.dialog" "{`"name`":`"$($env:DIALOG)`"}"
           }
+          if ($env:TAB -and $env:MACRO) {
+            Send "ui.dialog.set" "{`"field`":`"tab`",`"value`":`"$($env:TAB)`"}"
+          }
           if ($env:DEBUG -eq "true" -and $env:MACRO) {
-            Send "engine.execute" "{`"command`":`"macro.debug`",`"params`":{`"name`":`"$($env:MACRO)`",`"action`":`"start`"}}"
+            # approve: the macro came with the workbook the app opened, so the engine asks before
+            # running it. The breakpoints pause before the first two steps, so the capture shows
+            # the debugger's status line and what the run has changed so far.
+            Send "engine.execute" "{`"command`":`"macro.debug`",`"params`":{`"name`":`"$($env:MACRO)`",`"action`":`"start`",`"approve`":true,`"breakpoints`":[`"1`",`"2`"],`"breakpointsOnly`":true}}"
             Send "engine.execute" "{`"command`":`"macro.debug`",`"params`":{`"name`":`"$($env:MACRO)`",`"action`":`"step`"}}"
           }
           Start-Sleep -Seconds 3

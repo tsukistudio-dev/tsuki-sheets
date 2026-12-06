@@ -631,3 +631,35 @@ file call the step.
 
 «ممكّنة» is feminine because it agrees with «خطوة»; if the pair «ممكّنة / نقطة توقف» reads oddly
 together, the checkbox labels are the thing to reword.
+
+## The step row and the parameter names (added 2026-12-06, second pass)
+
+The step list reads from the right edge now: the breakpoint gutter, then the step's number, then
+the enabled tick, then the icon, then the sentence running leftwards. The number and the tick come
+first because the number is what a reader scans the list for.
+
+A parameter's name is looked up for its step first (`Param|cell.set|input`), then generally
+(`Param|input`), then left as the key. The same key means different things in different steps:
+`input` is the content to write in `cell.set`, and the range a button runs on in `control.add`, so
+it has one word per step rather than one word for the key.
+
+| Key | Arabic |
+| --- | --- |
+| Param|cell.set|input | المحتوى |
+| Param|input (other steps) | المدخل |
+| Param|cell / range / sheet / name / value / text / path | الخلية / النطاق / الورقة / الاسم / القيمة / النص / المسار |
+| Param|row / column / rows / columns / count | الصف / العمود / الصفوف / الأعمدة / العدد |
+| Param|format / file / url / formula / type / kind / mode | التنسيق / الملف / الرابط / الصيغة / النوع / النوع / الوضع |
+| Param|options / color / colors / output / source / target / all / id | الخيارات / اللون / الألوان / الإخراج / المصدر / الهدف / الكل / المعرّف |
+
+The parameter signature (`{cell?: "B2", input: "text, number or =formula", ...}`) is no longer
+drawn under the fields: it is developer documentation, so it waits behind a «؟» that shows it on
+demand. It is not translated, because it is the shape a macro file and an agent use.
+
+## A long value on a step card (added 2026-12-06)
+
+A card used to cut any value at 40 characters and end it with «…», and the sentence was painted on
+one line inside a fixed 24px row. On a real formula that hides the part that matters, so the card
+now carries the whole value and wraps onto as many lines as it needs, growing downwards. The
+sentence is laid out from the reading edge in both languages, so a wrapped Arabic sentence has its
+lines flush right rather than ragged left.
