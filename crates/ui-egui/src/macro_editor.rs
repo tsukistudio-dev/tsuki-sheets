@@ -2171,20 +2171,12 @@ fn command_fields(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Edit
     let rtl = crate::mirror::is_rtl(ui);
     macro_rules! param_row {
         ($ui:ident, $label:expr, $tip:expr, $field:block, $del:block) => {{
-            // The label gets a cell of its own rather than whatever is left of the row: as the
-            // last cell in Arabic it was squeezed and its text was cut off.
-            let label_cell = |ui: &mut egui::Ui| {
-                let align = if rtl { egui::Align::Max } else { egui::Align::Min };
-                ui.allocate_ui_with_layout(vec2(96.0, ui.spacing().interact_size.y), egui::Layout::top_down(align), |ui| {
-                    ui.label($label).on_hover_text($tip);
-                });
-            };
             if rtl {
                 $del;
                 $field;
-                label_cell($ui);
+                $ui.label($label).on_hover_text($tip);
             } else {
-                label_cell($ui);
+                $ui.label($label).on_hover_text($tip);
                 $field;
                 $del;
             }
@@ -2272,9 +2264,7 @@ fn command_fields(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Edit
             }
         }
     }
-    // Wrapped, not one line: in a narrow pane the three pieces do not fit side by side, and in
-    // Arabic the last of them was cut off at the pane's edge.
-    ui.horizontal_wrapped(|ui| {
+    ui.horizontal(|ui| {
         ui.add(egui::TextEdit::singleline(&mut ed.new_param.0).hint_text(crate::i18n::tr(ui, "parameter")).desired_width(80.0).id_salt("me_np_k"));
         ui.add(egui::TextEdit::singleline(&mut ed.new_param.1).hint_text(crate::i18n::tr(ui, "value")).desired_width(110.0).id_salt("me_np_v"));
         let key = ed.new_param.0.trim().to_string();
