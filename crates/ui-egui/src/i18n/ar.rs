@@ -1261,6 +1261,11 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
             "يعرض «فحص» على الشبكة ما يقرأه الماكرو ويكتبه. انقر هامش الخطوة لتعيين نقطة توقف."
         }
         "Runs with:" => "يعمل مع:",
+        "Step Into" => "خطوة إلى داخل",
+        "Create" => "إنشاء",
+        "Options…" => "خيارات…",
+        "Open the macro in the step editor and stop before its first step" => "فتح الماكرو في محرر الخطوات والتوقف قبل خطوته الأولى",
+        "Write a new macro with this name" => "كتابة ماكرو جديد بهذا الاسم",
         "Formula" => "صيغة",
         "More Rules…" => "قواعد أخرى…",
         "Theme Colors" => "ألوان النسق",

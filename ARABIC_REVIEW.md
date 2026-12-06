@@ -567,3 +567,20 @@ the pair matches: «الإخراج». The shared `Output` row was checked before
 draws it through the catalog is that tab. The cell-style gallery's "Output" style and the token menu's
 `Output` suggestion draw their text directly, not through the catalog, so they keep the bare name - a
 token must stay `Output` anyway, because it is what the macro reads.
+
+### The macro list and record dialogs (added 2026-12-06)
+
+The Arabic renders of «وحدات الماكرو» and «تسجيل ماكرو» showed their bodies still English while the
+titles and field labels were Arabic. The action buttons are `Button::new` calls, and the empty state
+and the relative-references checkbox are their own literals, so the first pass had missed them.
+
+| English | Arabic |
+| --- | --- |
+| Step Into | خطوة إلى داخل |
+| Create | إنشاء |
+| Options… | خيارات… |
+| Open the macro in the step editor and stop before its first step | فتح الماكرو في محرر الخطوات والتوقف قبل خطوته الأولى |
+| Write a new macro with this name | كتابة ماكرو جديد بهذا الاسم |
+
+Run, Edit, Delete, Cancel, OK, Description and Use Relative References already had rows and are now
+drawn through them.
