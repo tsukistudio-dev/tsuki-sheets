@@ -1298,12 +1298,12 @@ fn status_line(app: &SheetApp, ui: &mut Ui, ed: &Editor, t: &Tokens) {
             Some(k) => k.to_string(),
             None => String::new(),
         };
-        let mut head = format!("Paused before step {step} · {what}");
+        let mut head = crate::i18n::current(ui.ctx()).tr_fill("Paused before step {step} · {what}", &[("step", step), ("what", &what)]);
         if let (Some(at), Some(of)) = (cur["iteration"]["at"].as_u64(), cur["iteration"]["of"].as_u64()) {
-            head.push_str(&format!(" · pass {at} of {of}"));
+            head.push_str(&crate::i18n::current(ui.ctx()).tr_fill(" · pass {at} of {of}", &[("at", &at.to_string()), ("of", &of.to_string())]));
         }
         if st["atBreakpoint"] == true {
-            head.push_str(" · at a breakpoint");
+            head.push_str(crate::i18n::tr(ui, " · at a breakpoint"));
         }
         ui.label(egui::RichText::new(head).strong().color(t.text));
         let resolved = cur.get("params").or(cur.get("over")).or(cur.get("cell")).map(|p| p.to_string());
@@ -1317,8 +1317,11 @@ fn status_line(app: &SheetApp, ui: &mut Ui, ed: &Editor, t: &Tokens) {
         }
         let changed: Vec<&str> = st["changed"].as_array().into_iter().flatten().filter_map(Json::as_str).take(6).collect();
         ui.label(
-            egui::RichText::new(format!("Changed so far: {}", if changed.is_empty() { "nothing".into() } else { changed.join(", ") }))
-                .color(t.text_dim),
+            egui::RichText::new(crate::i18n::current(ui.ctx()).tr_fill(
+                "Changed so far: {cells}",
+                &[("cells", &if changed.is_empty() { crate::i18n::tr(ui, "nothing").to_string() } else { changed.join(", ") })],
+            ))
+            .color(t.text_dim),
         );
     } else if let Some(text) = &ed.outcome {
         let bad = !ed.errors.is_empty() || ed.check.as_ref().is_some_and(|c| c["ok"] == false);
@@ -2109,7 +2112,7 @@ fn inputs_tab(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) 
             });
             ui.end_row();
             ui.label("");
-            ui.checkbox(&mut i.header, "First row holds column names");
+            ui.checkbox(&mut i.header, crate::i18n::tr(ui, "First row holds column names"));
             ui.end_row();
         }
         ui.label("");
