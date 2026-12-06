@@ -1324,8 +1324,13 @@ fn body(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) {
     let avail = ui.available_size();
     // The step list takes about half; in a narrow window the inspector keeps room for its tabs.
     let left_w = (avail.x * 0.52).max(300.0).min((avail.x - 190.0).max(160.0));
+    // The step list paints its rows by hand and mirrors itself, so its pane keeps the neutral
+    // layout and is not flipped twice; the picker and the inspector are built from widgets and
+    // follow the interface's direction like the rows above them.
+    let far = if crate::mirror::is_rtl(ui) { egui::Align::Max } else { egui::Align::Min };
+    let list_align = if ed.picker.is_some() { far } else { egui::Align::Min };
     ui.horizontal_top(|ui| {
-        ui.allocate_ui_with_layout(vec2(left_w, avail.y), egui::Layout::top_down(egui::Align::Min), |ui| {
+        ui.allocate_ui_with_layout(vec2(left_w, avail.y), egui::Layout::top_down(list_align), |ui| {
             ui.set_min_size(vec2(left_w, avail.y));
             if ed.picker.is_some() {
                 picker(ui, ed);
@@ -1334,7 +1339,7 @@ fn body(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) {
             }
         });
         ui.separator();
-        ui.allocate_ui_with_layout(vec2(ui.available_width(), avail.y), egui::Layout::top_down(egui::Align::Min), |ui| {
+        ui.allocate_ui_with_layout(vec2(ui.available_width(), avail.y), egui::Layout::top_down(far), |ui| {
             egui::ScrollArea::both().id_salt("me_inspector").auto_shrink([false, false]).show(ui, |ui| {
                 inspector(app, ui, d, ed, debugging);
             });
