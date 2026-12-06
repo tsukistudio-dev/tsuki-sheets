@@ -367,6 +367,7 @@ fn sample() -> Workbook {
         data: png.into(),
         mime: "image/png".into(),
         alt: "Logo \"x\"".into(),
+        crop: [0.25, 0.1, 0.0, 0.0],
     });
     s.shapes.push(Shape {
         math: Default::default(),
@@ -602,10 +603,16 @@ fn assert_table_roundtrip(a: &Sheet, b: &Sheet) {
 }
 
 fn assert_drawing_and_chart_roundtrip(a: &Sheet, b: &Sheet) {
-    // Drawings.
+    assert_pictures_roundtrip(a, b);
+    assert_shapes_roundtrip(a, b);
+    assert_charts_roundtrip(a, b);
+}
+
+fn assert_pictures_roundtrip(a: &Sheet, b: &Sheet) {
     assert_eq!(b.images.len(), 1);
     assert_eq!(b.images[0].data, a.images[0].data);
     assert_eq!(b.images[0].alt, a.images[0].alt);
+    assert_eq!(b.images[0].crop, a.images[0].crop, "the crop survives");
     let close = |x: f32, y: f32| (x - y).abs() < 0.01;
     let (ia, ib) = (a.images[0].anchor, b.images[0].anchor);
     assert!(
@@ -614,12 +621,19 @@ fn assert_drawing_and_chart_roundtrip(a: &Sheet, b: &Sheet) {
     );
     // The anchor mode (Excel's editAs) survives the round-trip.
     assert_eq!(ib.mode, AnchorMode::MoveOnly, "image anchor mode");
+}
+
+fn assert_shapes_roundtrip(a: &Sheet, b: &Sheet) {
     assert_eq!(b.shapes[0].anchor.mode, AnchorMode::Absolute, "shape anchor mode");
     assert_eq!(b.shapes[1].anchor.mode, AnchorMode::MoveAndSize, "default anchor mode");
     assert_eq!(b.shapes.len(), 3);
     for (x, y) in a.shapes.iter().zip(&b.shapes) {
         assert_eq!((x.kind, &x.text, x.fill, x.line, &x.format), (y.kind, &y.text, y.fill, y.line, &y.format));
     }
+}
+
+fn assert_charts_roundtrip(a: &Sheet, b: &Sheet) {
+    let close = |x: f32, y: f32| (x - y).abs() < 0.01;
     assert_eq!(b.charts.len(), a.charts.len());
     for (x, y) in a.charts.iter().zip(&b.charts) {
         assert_eq!(y.kind, x.kind, "chart kind");

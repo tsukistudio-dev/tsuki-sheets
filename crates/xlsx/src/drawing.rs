@@ -9,6 +9,7 @@
 use std::fmt::Write as _;
 
 use craft_xlsx::{Anchor as CraftAnchor, Drawing as CraftDrawing, Item as CraftItem, Marker as CraftMarker, Placement as CraftPlacement};
+use craft_xml::{El as XEl, Node as XNode};
 use gridcraft_core::{CellRef, MAX_COLS, MAX_ROWS};
 use gridcraft_model::{Anchor, AnchorMode, Color, Image, Shape, ShapeFormat, ShapeKind, ShapeTextAlign, ShapeTextAnchor, Sheet, Theme};
 
@@ -27,6 +28,15 @@ fn emu_px(v: Option<i64>) -> f32 {
 
 fn emu_to_px(v: i64) -> f32 {
     (v as f64 / EMU_PER_PX).clamp(-1e7, 1e7) as f32
+}
+
+/// A picture's `a:srcRect`: the fractions of the image its frame cuts off each edge, written
+/// in thousandths of a percent. A crop that would remove the whole picture is kept as written;
+/// what is left to draw is decided where it is painted.
+fn picture_crop(obj: &El) -> [f32; 4] {
+    let Some(r) = obj.child("blipFill").and_then(|f| f.child("srcRect")) else { return [0.0; 4] };
+    let f = |k: &str| (r.attr_f64(k).unwrap_or(0.0) / 100_000.0).clamp(-1.0, 1.0) as f32;
+    [f("l"), f("t"), f("r"), f("b")]
 }
 
 pub(crate) fn marker(e: &El) -> (CellRef, f32, f32) {
@@ -202,7 +212,8 @@ pub fn read_drawing(cx: &mut Ctx<'_>, part: &str, sheet: &mut Sheet) -> Result<(
                     };
                     let alt = obj.path(&["nvPicPr", "cNvPr"]).and_then(|c| c.attr("descr")).unwrap_or("").to_string();
                     let id = cx.next_object_id();
-                    sheet.images.push(Image { id, anchor, data: data.into(), mime: mime_for(&target).to_string(), alt });
+                    let crop = picture_crop(obj);
+                    sheet.images.push(Image { id, anchor, data: data.into(), mime: mime_for(&target).to_string(), alt, crop });
                 }
                 "graphicFrame" => {
                     let Some(gd) = obj.path(&["graphic", "graphicData"]) else { continue };
@@ -653,6 +664,7 @@ pub fn write_drawing(sheet: &Sheet, theme: &Theme, objs: &[Obj<'_>]) -> String {
             Obj::Image(img, rid) => {
                 let placement = to_placement(sheet, &img.anchor);
                 let mut anchor = CraftAnchor::picture(placement, id as u32, &format!("Picture {}", id - 1), &img.alt, rid);
+                write_crop(&mut anchor, img.crop);
                 if let Some(ext) = anchor.object.child_mut("xdr:spPr").and_then(|sp| sp.child_mut("a:xfrm")).and_then(|x| x.child_mut("a:ext")) {
                     let e = |v: f32| ((v.max(0.0) as f64) * EMU_PER_PX).round() as i64;
                     ext.set_attr("cx", e(img.anchor.width));
@@ -708,6 +720,22 @@ pub fn write_drawing(sheet: &Sheet, theme: &Theme, objs: &[Obj<'_>]) -> String {
     }
     let dr = CraftDrawing { items, attrs: Vec::new() };
     String::from_utf8_lossy(&dr.to_xml()).into_owned()
+}
+
+/// `a:srcRect` for a cropped picture, between the blip and the stretch that fills the frame with
+/// what is left of it. An uncropped picture writes nothing, as Excel leaves the element out.
+fn write_crop(anchor: &mut CraftAnchor, crop: [f32; 4]) {
+    if crop.iter().all(|v| *v == 0.0) {
+        return;
+    }
+    let Some(fill) = anchor.object.child_mut("xdr:blipFill") else { return };
+    let mut rect = XEl::new("a:srcRect");
+    for (k, v) in [("l", crop[0]), ("t", crop[1]), ("r", crop[2]), ("b", crop[3])] {
+        rect.set_attr(k, ((v as f64) * 100_000.0).round() as i64);
+    }
+    let is_stretch = |n: &XNode| matches!(n, XNode::El(e) if e.name == "a:stretch");
+    let at = fill.children.iter().position(is_stretch).unwrap_or(fill.children.len());
+    fill.children.insert(at, rect.into());
 }
 
 fn write_plain_shape(s: &mut String, sh: &Shape, id: usize, theme: &Theme) {
