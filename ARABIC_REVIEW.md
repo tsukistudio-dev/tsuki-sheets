@@ -384,3 +384,24 @@ The licence attribution line stays in English.
 | {range} already holds data. Replace it with the model? | تحتوي {range} بالفعل على بيانات. هل تريد استبدالها بالنموذج؟ |
 | Save a copy as .{fmt} | حفظ نسخة بالامتداد .{fmt} |
 | {n}. {kind}  applies to {ranges} | {n}. {kind}  ينطبق على {ranges} |
+
+## Solver wording, changed after review (2026-12-06)
+
+The dialog title read «معاملات الحلّال», which Arabic readers parse as "halal parameters" because
+حلال and حلّال are the same letters without the shadda. It is now «معاملات الحل», a word that
+cannot be misread. The Add button read «جمع» ("sum"), which is the wrong verb for adding a
+constraint to a list; it is now «إضافة».
+
+| English | Arabic |
+|---|---|
+| Solver Parameters | معاملات الحل (was معاملات الحلّال) |
+| Solver Results | نتائج الحل (was نتائج الحلّال) |
+| Keep Solver Solution | الاحتفاظ بالحل (was الاحتفاظ بحل الحلّال) |
+| Solver | أداة الحل (was أداة الحلول) |
+| Add | إضافة (was جمع) |
+| Load | تحميل |
+| Answer | الإجابة |
+| Sensitivity | الحساسية |
+| Limits | الحدود |
+| Needs an optimal or converged solution: Solver stopped before reaching one. | يلزم حل أمثل أو متقارب: توقف Solver قبل الوصول إليه. |
+| Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints. | يلزم Simplex LP أو GRG Nonlinear، وهدف بحد أقصى أو أدنى، وبلا قيود عدد صحيح. |
