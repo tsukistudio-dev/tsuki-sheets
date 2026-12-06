@@ -1462,17 +1462,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
             "يلزم Simplex LP أو GRG Nonlinear، وهدف بحد أقصى أو أدنى، وبلا قيود عدد صحيح."
         }
         "Simplex LP" => "Simplex LP",
-        "Evolutionary" => "Evolutionary",
-        "GRG Nonlinear" => "GRG Nonlinear",
-        "Simplex LP: for linear models; integer and binary constraints by branch and bound." => {
-            "Simplex LP: للنماذج الخطية؛ القيود الصحيحة والثنائية بطريقة الفرع والحد."
-        }
-        "Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds." => {
-            "Evolutionary: بحث جيني للنماذج غير الملساء؛ كل خلية متغير تحتاج إلى حدود."
-        }
-        "GRG Nonlinear: a local optimum of a smooth model, from the current values." => {
-            "GRG Nonlinear: حل أمثل محلي لنموذج ملائم، انطلاقاً من القيم الحالية."
-        }
+        "Evolutionary" => "تطوري",
         _ => return None,
     })
 }

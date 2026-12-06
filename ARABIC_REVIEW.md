@@ -408,15 +408,15 @@ constraint to a list; it is now «إضافة».
 
 ## Solver solving methods (added 2026-12-06)
 
-The three method names are algorithm names, so they are kept in Latin script as they are in the
-English interface; the sentence under the dropdown, which is what a user actually reads, is
-translated. If Arabic names are wanted for the dropdown itself, they belong here.
+The catalog already held Arabic for GRG Nonlinear and for two of the three descriptions; those are
+kept, the dialog now asks the catalog for them, and Evolutionary got a name. Simplex LP stays in
+Latin script as an algorithm name.
 
 | English | Arabic |
 |---|---|
 | Simplex LP | Simplex LP |
-| Evolutionary | Evolutionary |
-| GRG Nonlinear | GRG Nonlinear |
+| Evolutionary | تطوري |
+| GRG Nonlinear | GRG غير خطي |
 | Simplex LP: for linear models; integer and binary constraints by branch and bound. | Simplex LP: للنماذج الخطية؛ القيود الصحيحة والثنائية بطريقة الفرع والحد. |
 | Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds. | Evolutionary: بحث جيني للنماذج غير الملساء؛ كل خلية متغير تحتاج إلى حدود. |
-| GRG Nonlinear: a local optimum of a smooth model, from the current values. | GRG Nonlinear: حل أمثل محلي لنموذج ملائم، انطلاقاً من القيم الحالية. |
+| GRG Nonlinear: a local optimum of a smooth model, from the current values. | GRG غير خطي: حل أمثل محلي لنموذج أملس، انطلاقاً من القيم الحالية. |
