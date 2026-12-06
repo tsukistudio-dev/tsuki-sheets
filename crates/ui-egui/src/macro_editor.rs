@@ -2165,6 +2165,24 @@ fn command_fields(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Edit
     let fields: Vec<(String, Json)> = params.as_object().map(|o| o.iter().map(|(k, v)| (k.clone(), v.clone())).collect()).unwrap_or_default();
     let mut remove: Option<String> = None;
     let mut set: Option<(String, Json)> = None;
+    // egui's Grid lays its columns out left to right whatever the container says, so in an
+    // interface that reads right to left the cells are added the other way round: the row still
+    // reads label, then field, then remove from the right, and the columns still line up.
+    let rtl = crate::mirror::is_rtl(ui);
+    macro_rules! param_row {
+        ($ui:ident, $label:expr, $tip:expr, $field:block, $del:block) => {{
+            if rtl {
+                $del;
+                $field;
+                $ui.label($label).on_hover_text($tip);
+            } else {
+                $ui.label($label).on_hover_text($tip);
+                $field;
+                $del;
+            }
+            $ui.end_row();
+        }};
+    }
     egui::Grid::new(("me_params", path)).num_columns(3).spacing(vec2(8.0, 4.0)).show(ui, |ui| {
         for (k, v) in &fields {
             // A parameter's name: the step's own word for it first (the same key means different
@@ -2174,52 +2192,61 @@ fn command_fields(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Edit
             let general = format!("Param|{k}");
             let label = crate::i18n::tr(ui, &own);
             let label = if label == k.as_str() { crate::i18n::tr(ui, &general) } else { label };
-            ui.label(label).on_hover_text(k.as_str());
-            match v {
-                Json::String(s) if resolve::is_ref_key(k) => {
-                    ui.vertical(|ui| ref_field(app, ui, d, ed, (path, k), s, in_repeat));
-                }
-                Json::String(s) => {
-                    let mut text = s.clone();
-                    if ui.add(egui::TextEdit::singleline(&mut text).desired_width(220.0).id_salt(("me_p", path, k))).changed() {
-                        set = Some((k.clone(), json!(text)));
-                    }
-                }
-                Json::Bool(b) => {
-                    let mut on = *b;
-                    if ui.checkbox(&mut on, "").changed() {
-                        set = Some((k.clone(), json!(on)));
-                    }
-                }
-                Json::Number(n) => {
-                    let mut x = n.as_f64().unwrap_or(0.0);
-                    if ui.add(egui::DragValue::new(&mut x).speed(0.1)).changed() {
-                        set = Some((k.clone(), json!(x)));
-                    }
-                }
-                other => {
-                    let jk = format!("json:{path}:{k}");
-                    let mut text = d.values.get(&jk).and_then(Json::as_str).map(str::to_string).unwrap_or_else(|| other.to_string());
-                    let ok = serde_json::from_str::<Json>(&text).is_ok();
-                    let r = ui.add(
-                        egui::TextEdit::singleline(&mut text)
-                            .desired_width(220.0)
-                            .font(egui::TextStyle::Monospace)
-                            .text_color(if ok { t.text } else { t.danger })
-                            .id_salt(("me_pj", path, k)),
-                    );
-                    if r.changed() {
-                        if let Ok(v) = serde_json::from_str::<Json>(&text) {
-                            set = Some((k.clone(), v));
+            param_row!(
+                ui,
+                label,
+                k.as_str(),
+                {
+                    match v {
+                        Json::String(s) if resolve::is_ref_key(k) => {
+                            ui.vertical(|ui| ref_field(app, ui, d, ed, (path, k), s, in_repeat));
                         }
-                        d.values.insert(jk, json!(text));
+                        Json::String(s) => {
+                            let mut text = s.clone();
+                            if ui.add(egui::TextEdit::singleline(&mut text).desired_width(220.0).id_salt(("me_p", path, k))).changed() {
+                                set = Some((k.clone(), json!(text)));
+                            }
+                        }
+                        Json::Bool(b) => {
+                            let mut on = *b;
+                            if ui.checkbox(&mut on, "").changed() {
+                                set = Some((k.clone(), json!(on)));
+                            }
+                        }
+                        Json::Number(n) => {
+                            let mut x = n.as_f64().unwrap_or(0.0);
+                            if ui.add(egui::DragValue::new(&mut x).speed(0.1)).changed() {
+                                set = Some((k.clone(), json!(x)));
+                            }
+                        }
+                        other => {
+                            let jk = format!("json:{path}:{k}");
+                            let mut text = d.values.get(&jk).and_then(Json::as_str).map(str::to_string).unwrap_or_else(|| other.to_string());
+                            let ok = serde_json::from_str::<Json>(&text).is_ok();
+                            let r = ui.add(
+                                egui::TextEdit::singleline(&mut text)
+                                    .desired_width(220.0)
+                                    .font(egui::TextStyle::Monospace)
+                                    .text_color(if ok { t.text } else { t.danger })
+                                    .id_salt(("me_pj", path, k)),
+                            );
+                            if r.changed() {
+                                if let Ok(v) = serde_json::from_str::<Json>(&text) {
+                                    set = Some((k.clone(), v));
+                                }
+                                d.values.insert(jk, json!(text));
+                            }
+                        }
+                    }
+                },
+                {
+                    if crate::widgets::icon_button(ui, Icon::Close, t.text_dim, crate::i18n::tr(ui, "Remove this parameter"), vec2(18.0, 18.0))
+                        .clicked()
+                    {
+                        remove = Some(k.clone());
                     }
                 }
-            }
-            if crate::widgets::icon_button(ui, Icon::Close, t.text_dim, crate::i18n::tr(ui, "Remove this parameter"), vec2(18.0, 18.0)).clicked() {
-                remove = Some(k.clone());
-            }
-            ui.end_row();
+            );
         }
     });
     if let Some(StepKind::Command { params, .. }) = step_mut(&mut ed.draft.steps, path).map(|s| &mut s.kind) {
@@ -2301,48 +2328,63 @@ fn inputs_tab(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) 
     };
     let before = i.clone();
     ui.separator();
+    // Same as the parameter rows: the cells go in the other order in Arabic so the label stays
+    // the first thing read from the right.
+    let rtl = crate::mirror::is_rtl(ui);
+    macro_rules! field_row {
+        ($ui:ident, $label:expr, $field:block) => {{
+            if rtl {
+                $field;
+                $ui.label($label);
+            } else {
+                $ui.label($label);
+                $field;
+            }
+            $ui.end_row();
+        }};
+    }
     egui::Grid::new("me_input").num_columns(2).spacing(vec2(8.0, 4.0)).show(ui, |ui| {
-        ui.label(crate::i18n::tr(ui, "Name:"));
-        ui.add(egui::TextEdit::singleline(&mut i.name).desired_width(140.0).id_salt("me_in_name"));
-        ui.end_row();
-        ui.label(crate::i18n::tr(ui, "Shape:"));
-        ui.horizontal(|ui| {
-            ui.radio_value(&mut i.kind, InputKind::Range, crate::i18n::tr(ui, "range"));
-            ui.radio_value(&mut i.kind, InputKind::Cell, crate::i18n::tr(ui, "single cell"));
+        field_row!(ui, crate::i18n::tr(ui, "Name:"), {
+            ui.add(egui::TextEdit::singleline(&mut i.name).desired_width(140.0).id_salt("me_in_name"));
         });
-        ui.end_row();
+        field_row!(ui, crate::i18n::tr(ui, "Shape:"), {
+            ui.horizontal(|ui| {
+                ui.radio_value(&mut i.kind, InputKind::Range, crate::i18n::tr(ui, "range"));
+                ui.radio_value(&mut i.kind, InputKind::Cell, crate::i18n::tr(ui, "single cell"));
+            });
+        });
         if i.kind == InputKind::Range {
-            ui.label(crate::i18n::tr(ui, "Data rows:"));
-            ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut i.rows[0]).range(0..=1_048_576).prefix(crate::i18n::tr(ui, "at least ")));
-                let lang = crate::i18n::current(ui.ctx());
-                ui.add(
-                    egui::DragValue::new(&mut i.rows[1])
-                        .range(0..=1_048_576)
-                        .prefix(crate::i18n::tr(ui, "at most "))
-                        .custom_formatter(|v, _| if v == 0.0 { lang.tr("any").to_string() } else { format!("{v}") }),
-                );
+            field_row!(ui, crate::i18n::tr(ui, "Data rows:"), {
+                ui.horizontal(|ui| {
+                    ui.add(egui::DragValue::new(&mut i.rows[0]).range(0..=1_048_576).prefix(crate::i18n::tr(ui, "at least ")));
+                    let lang = crate::i18n::current(ui.ctx());
+                    ui.add(
+                        egui::DragValue::new(&mut i.rows[1])
+                            .range(0..=1_048_576)
+                            .prefix(crate::i18n::tr(ui, "at most "))
+                            .custom_formatter(|v, _| if v == 0.0 { lang.tr("any").to_string() } else { format!("{v}") }),
+                    );
+                });
             });
-            ui.end_row();
-            ui.label(crate::i18n::tr(ui, "Columns:"));
-            ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut i.cols[0]).range(0..=16_384).prefix(crate::i18n::tr(ui, "at least ")));
-                let lang = crate::i18n::current(ui.ctx());
-                ui.add(
-                    egui::DragValue::new(&mut i.cols[1])
-                        .range(0..=16_384)
-                        .prefix(crate::i18n::tr(ui, "at most "))
-                        .custom_formatter(|v, _| if v == 0.0 { lang.tr("any").to_string() } else { format!("{v}") }),
-                );
+            field_row!(ui, crate::i18n::tr(ui, "Columns:"), {
+                ui.horizontal(|ui| {
+                    ui.add(egui::DragValue::new(&mut i.cols[0]).range(0..=16_384).prefix(crate::i18n::tr(ui, "at least ")));
+                    let lang = crate::i18n::current(ui.ctx());
+                    ui.add(
+                        egui::DragValue::new(&mut i.cols[1])
+                            .range(0..=16_384)
+                            .prefix(crate::i18n::tr(ui, "at most "))
+                            .custom_formatter(|v, _| if v == 0.0 { lang.tr("any").to_string() } else { format!("{v}") }),
+                    );
+                });
             });
-            ui.end_row();
-            ui.label("");
-            ui.checkbox(&mut i.header, crate::i18n::tr(ui, "First row holds column names"));
-            ui.end_row();
+            field_row!(ui, "", {
+                ui.checkbox(&mut i.header, crate::i18n::tr(ui, "First row holds column names"));
+            });
         }
-        ui.label("");
-        ui.checkbox(&mut i.non_empty, crate::i18n::tr(ui, "Every cell must hold something"));
-        ui.end_row();
+        field_row!(ui, "", {
+            ui.checkbox(&mut i.non_empty, crate::i18n::tr(ui, "Every cell must hold something"));
+        });
     });
     // Column types, one per column of the example (or of the list so far).
     let ncols = if k == 0 { parse_refs(&ed.example).first().map_or(0, |(_, r)| r.width() as usize) } else { 0 }.max(i.col_types.len()).min(16);
@@ -2356,13 +2398,14 @@ fn inputs_tab(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) 
                     .filter(|h| !h.is_empty())
                     .cloned()
                     .unwrap_or_else(|| crate::i18n::current(ui.ctx()).tr_fill("Column {n}", &[("n", &(c + 1).to_string())]));
-                ui.label(label);
                 let mut ty = i.col_types.get(c).copied().unwrap_or(ColType::Any);
                 let before_ty = ty;
-                egui::ComboBox::from_id_salt(("me_ty", c)).selected_text(crate::i18n::tr(ui, type_name(ty))).show_ui(ui, |ui| {
-                    for x in [ColType::Any, ColType::Number, ColType::Text, ColType::Date, ColType::Bool] {
-                        ui.selectable_value(&mut ty, x, crate::i18n::tr(ui, type_name(x)));
-                    }
+                field_row!(ui, label, {
+                    egui::ComboBox::from_id_salt(("me_ty", c)).selected_text(crate::i18n::tr(ui, type_name(ty))).show_ui(ui, |ui| {
+                        for x in [ColType::Any, ColType::Number, ColType::Text, ColType::Date, ColType::Bool] {
+                            ui.selectable_value(&mut ty, x, crate::i18n::tr(ui, type_name(x)));
+                        }
+                    });
                 });
                 if ty != before_ty {
                     while i.col_types.len() <= c {
@@ -2372,7 +2415,6 @@ fn inputs_tab(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) 
                         *slot = ty;
                     }
                 }
-                ui.end_row();
             }
         });
     }
