@@ -2,7 +2,7 @@
 Excel open check: saves workbooks with GridCraft, opens each result in real Excel (COM) and records per
 file whether Excel loads it as it is or has to repair it (docs/file-format-parity.md, "Excel open check").
 
-  check.ps1 -Cli C:\gridcraft\gridcraft-cli.exe [-Inputs C:\workbooks] [-Out C:\out] [-Csv result.csv]
+  check.ps1 -Cli C:\gridcraft\tsukisheets-cli.exe [-Inputs C:\workbooks] [-Out C:\out] [-Csv result.csv]
             [-TimeoutSec 120]
 
 Files saved:

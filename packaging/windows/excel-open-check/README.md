@@ -4,7 +4,7 @@ Saves workbooks with `gridcraft-cli` and opens each result in real Excel (COM), 
 exact failure. Windows with Excel only. See `check.ps1` for the options.
 
 ```powershell
-.\check.ps1 -Cli C:\gridcraft\gridcraft-cli.exe -Inputs C:\workbooks -Csv result.csv
+.\check.ps1 -Cli C:\gridcraft\tsukisheets-cli.exe -Inputs C:\workbooks -Csv result.csv
 ```
 
 Inputs are any `.xlsx`/`.xlsm` (the synthetic `gridcraft/` fixtures in a public fixtures repo are a good start); each

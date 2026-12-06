@@ -3,7 +3,7 @@ param([Parameter(Mandatory=$true)][string] $FixtureRoot)
 function Assert([bool] $Value, [string] $Message) { if (-not $Value) { throw $Message } }
 $spec = Get-NightlyArchiveSpec '0.23.1-nightly.20261120.17.1.gabcdef012345' 'x64'
 Assert ($spec.Archive -eq 'gridcraft-0.23.1-nightly.20261120.17.1.gabcdef012345-windows-x86_64-nightly.zip') 'wrong nightly artifact name'
-Assert ($spec.Executables.Count -eq 1 -and $spec.Executables[0] -eq 'gridcraft.exe') 'nightly must not ship the unqualified CLI'
+Assert ($spec.Executables.Count -eq 1 -and $spec.Executables[0] -eq 'tsukisheets.exe') 'nightly must not ship the unqualified CLI'
 Assert ($spec.AppId -eq 'ai.storyteller.gridcraft.nightly-v1') 'nightly identity is not distinct'
 foreach ($arch in @('x86', 'arm64')) {
   $refused = $false
@@ -63,7 +63,7 @@ try {
   try {
     $names = @($archive.Entries | ForEach-Object { $_.FullName })
     foreach ($name in @($rootNames) + @('OFL-ExampleFamily.txt')) { Assert ($name -in $names) "missing archived notice $name" }
-    foreach ($forbidden in @('portable.txt', 'gridcraft-cli.exe')) { Assert ($forbidden -notin $names) "unexpected payload $forbidden" }
+    foreach ($forbidden in @('portable.txt', 'tsukisheets-cli.exe')) { Assert ($forbidden -notin $names) "unexpected payload $forbidden" }
     $entry = $archive.GetEntry('OFL-ExampleFamily.txt')
     $reader = [IO.StreamReader]::new($entry.Open())
     try { Assert ($reader.ReadToEnd().Contains('font-notice-example')) 'wrong font license bytes in ZIP' } finally { $reader.Dispose() }

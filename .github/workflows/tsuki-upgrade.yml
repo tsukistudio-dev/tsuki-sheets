@@ -33,7 +33,7 @@ jobs:
           }
           function Files {
             $d = "$env:LOCALAPPDATA\Programs\Tsuki Studio\Tsuki Sheets"
-            if (Test-Path $d) { "dir exists: $d"; (Get-ChildItem $d -Recurse -File | Measure-Object).Count; (Get-Item "$d\gridcraft.exe" -ErrorAction SilentlyContinue).Length } else { "dir missing: $d" }
+            if (Test-Path $d) { "dir exists: $d"; (Get-ChildItem $d -Recurse -File | Measure-Object).Count; (Get-Item "$d\tsukisheets.exe" -ErrorAction SilentlyContinue).Length } else { "dir missing: $d" }
           }
           $old = (Get-ChildItem old/*.msi).FullName
           $new = (Get-ChildItem new/*.msi).FullName
@@ -42,6 +42,21 @@ jobs:
           $p = Start-Process msiexec -ArgumentList "/i `"$new`" /qn /l*v new.log" -Wait -PassThru
           "install new over old exit: $($p.ExitCode)"; Installed; Files
           Select-String -Path new.log -Pattern 'RemoveExistingProducts|FindRelatedProducts|Product: Tsuki|1638|Installation completed' | Select-Object -First 8 | ForEach-Object { $_.Line.Substring(0, [Math]::Min(200, $_.Line.Length)) }
+          # Start the upgraded app and capture the window. An upgrade that lays down files but
+          # leaves a broken registration shows up here and nowhere else.
+          $exe = "$env:LOCALAPPDATA\Programs\Tsuki Studio\Tsuki Sheets\tsukisheets.exe"
+          New-Item -ItemType Directory -Force out | Out-Null
+          $proc = Start-Process $exe -PassThru
+          Start-Sleep -Seconds 20
+          $proc.Refresh()
+          "upgraded app running after 20s: $(-not $proc.HasExited)  title: $($proc.MainWindowTitle)"
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("out/windows-upgrade.png")
+          if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
           $p = Start-Process msiexec -ArgumentList "/x `"$new`" /qn /l*v un.log" -Wait -PassThru
           "uninstall exit: $($p.ExitCode)"; Installed; Files
           Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.Name -like '*Tsuki*' } | Select-Object FullName
@@ -52,4 +67,6 @@ jobs:
         if: always()
         with:
           name: msi-logs
-          path: '*.log'
+          path: |
+            '*.log'
+            out

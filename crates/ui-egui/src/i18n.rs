@@ -756,6 +756,16 @@ mod tests {
         assert_eq!(saved_language(&serde_json::json!({})), None);
     }
 
+    /// First run takes the desktop's own preferred UI language, so an Arabic Windows must land on
+    /// Arabic before any setting exists, and an English one must stay English.
+    #[test]
+    fn an_arabic_windows_opens_the_interface_in_arabic() {
+        assert_eq!(Language::from_tag("ar-EG"), Some(Language::Ar));
+        assert_eq!(Language::from_tag("ar-SA"), Some(Language::Ar));
+        assert_eq!(Language::from_tag("ar"), Some(Language::Ar));
+        assert_eq!(Language::from_tag("en-US"), Some(Language::En));
+    }
+
     #[test]
     fn tags_reduce_to_supported_languages() {
         assert_eq!(Language::from_tag("ja-JP"), Some(Language::Ja));

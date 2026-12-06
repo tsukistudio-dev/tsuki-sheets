@@ -23,7 +23,7 @@ jobs:
         run: |
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           New-Item -ItemType Directory -Force out | Out-Null
-          $exe = (Get-ChildItem app -Recurse -Filter gridcraft.exe | Select-Object -First 1).FullName
+          $exe = (Get-ChildItem app -Recurse -Filter tsukisheets.exe | Select-Object -First 1).FullName
           foreach ($name in 'gc_table_thisrow','gc_sort_collation','gc_text_codes_de','gc_normal_font_arial10') {
             $file = (Resolve-Path "fx/gridcraft/$name.xlsx").Path
             $proc = Start-Process $exe -ArgumentList "`"$file`"" -PassThru

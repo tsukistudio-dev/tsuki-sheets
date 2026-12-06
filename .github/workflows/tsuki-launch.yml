@@ -32,7 +32,7 @@ jobs:
       - name: Launch portable exe and screenshot
         shell: pwsh
         run: |
-          $exe = (Get-ChildItem app -Recurse -Filter gridcraft.exe | Select-Object -First 1).FullName
+          $exe = (Get-ChildItem app -Recurse -Filter tsukisheets.exe | Select-Object -First 1).FullName
           $proc = Start-Process $exe -PassThru
           Start-Sleep -Seconds 20
           $proc.Refresh()

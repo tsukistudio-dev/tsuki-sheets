@@ -1,4 +1,4 @@
-# gridcraft-cli
+# tsukisheets-cli
 
 Headless GridCraft: inspect, convert, evaluate, script and serve MCP without a window. Errors go to stderr with a
 non-zero exit code.
@@ -22,17 +22,17 @@ cargo install --path apps/gridcraft-cli     # or: cargo run -p gridcraft-cli -- 
 
 | Subcommand | Example |
 |---|---|
-| `info <file> [--json]` | `gridcraft-cli info book.xlsx` — sheets, used ranges, cell counts, tables, charts, names. |
-| `convert <in> <out> [--sheet NAME]` | `gridcraft-cli convert book.xlsx data.csv --sheet Sales` — output format from the extension: `.xlsx`, `.csv`, `.tsv`, `.json`, `.html`. |
-| `eval <formula> [--in FILE] [--sheet S] [--cell A1] [--json]` | `gridcraft-cli eval '=PMT(5%/12,360,-300000)'`; `gridcraft-cli eval '=SUM(B2:B9)' --in book.xlsx` — formulas in English with `,` between arguments. A formula that couldn't be entered in a cell (it doesn't parse, or a function gets the wrong number of arguments) is an error saying why; an unknown function is `#NAME?`, as in Excel. |
-| `cat <file> [--range R] [--sheet S] [--formulas] [--csv]` | `gridcraft-cli cat book.xlsx --range A1:F20` — aligned table of displayed values. |
-| `check <file-or-dir>... [--json] [--tolerance 1e-9] [--max-report N]` | `gridcraft-cli check corpus/` — calc oracle and XLSX round-trip fidelity, see below. |
+| `info <file> [--json]` | `tsukisheets-cli info book.xlsx` — sheets, used ranges, cell counts, tables, charts, names. |
+| `convert <in> <out> [--sheet NAME]` | `tsukisheets-cli convert book.xlsx data.csv --sheet Sales` — output format from the extension: `.xlsx`, `.csv`, `.tsv`, `.json`, `.html`. |
+| `eval <formula> [--in FILE] [--sheet S] [--cell A1] [--json]` | `tsukisheets-cli eval '=PMT(5%/12,360,-300000)'`; `tsukisheets-cli eval '=SUM(B2:B9)' --in book.xlsx` — formulas in English with `,` between arguments. A formula that couldn't be entered in a cell (it doesn't parse, or a function gets the wrong number of arguments) is an error saying why; an unknown function is `#NAME?`, as in Excel. |
+| `cat <file> [--range R] [--sheet S] [--formulas] [--csv]` | `tsukisheets-cli cat book.xlsx --range A1:F20` — aligned table of displayed values. |
+| `check <file-or-dir>... [--json] [--tolerance 1e-9] [--max-report N]` | `tsukisheets-cli check corpus/` — calc oracle and XLSX round-trip fidelity, see below. |
 | `run …` | see below |
-| `commands [--json] [--search X]` | `gridcraft-cli commands --search border` — every command with its parameter docs. |
-| `functions [--json] [--search X] [--category C]` | `gridcraft-cli functions --search lookup` |
+| `commands [--json] [--search X]` | `tsukisheets-cli commands --search border` — every command with its parameter docs. |
+| `functions [--json] [--search X] [--category C]` | `tsukisheets-cli functions --search lookup` |
 | `mcp [--connect PORT] [--in FILE \| --sample NAME]` | MCP server on stdio ([mcp.md](mcp.md)). |
-| `send <port> <method> [json]` | `gridcraft-cli send 7979 engine.execute '{"command":"home.bold","params":{"range":"A1:C1"}}'` — one control-channel request to a running app (`gridcraft --control 7979`). |
-| `version` | Prints `gridcraft-cli <version>`. |
+| `send <port> <method> [json]` | `tsukisheets-cli send 7979 engine.execute '{"command":"home.bold","params":{"range":"A1:C1"}}'` — one control-channel request to a running app (`gridcraft --control 7979`). |
+| `version` | Prints `tsukisheets-cli <version>`. |
 
 ## `run`
 
@@ -57,7 +57,7 @@ gridcraft-cli run --in book.xlsx \
   --out book.xlsx --print A1:D5
 ```
 
-Command ids and parameters: `gridcraft-cli commands`.
+Command ids and parameters: `tsukisheets-cli commands`.
 
 ## `check`
 

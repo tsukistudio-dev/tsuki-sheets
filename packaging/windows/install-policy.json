@@ -9,15 +9,15 @@
   "localization": [],
   "extensions": [],
   "payloads": [
-    "gridcraft-cli.exe",
-    "gridcraft.exe"
+    "tsukisheets-cli.exe",
+    "tsukisheets.exe"
   ],
   "registry": [
     [
       "-1",
-      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\gridcraft.exe",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\tsukisheets.exe",
       "",
-      "[#GridcraftExe]"
+      "[#TsukiSheetsExe]"
     ],
     [
       "-1",
@@ -29,13 +29,13 @@
       "-1",
       "Software\\Classes\\TsukiSheets.Workbook\\DefaultIcon",
       "",
-      "\"[#GridcraftExe]\",0"
+      "\"[#TsukiSheetsExe]\",0"
     ],
     [
       "-1",
       "Software\\Classes\\TsukiSheets.Workbook\\shell\\open\\command",
       "",
-      "\"[#GridcraftExe]\" \"%1\""
+      "\"[#TsukiSheetsExe]\" \"%1\""
     ],
     [
       "-1",
@@ -47,13 +47,13 @@
       "-1",
       "Software\\Classes\\TsukiSheets.TextData\\DefaultIcon",
       "",
-      "\"[#GridcraftExe]\",0"
+      "\"[#TsukiSheetsExe]\",0"
     ],
     [
       "-1",
       "Software\\Classes\\TsukiSheets.TextData\\shell\\open\\command",
       "",
-      "\"[#GridcraftExe]\" \"%1\""
+      "\"[#TsukiSheetsExe]\" \"%1\""
     ],
     [
       "-1",

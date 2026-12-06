@@ -663,3 +663,58 @@ one line inside a fixed 24px row. On a real formula that hides the part that mat
 now carries the whole value and wraps onto as many lines as it needs, growing downwards. The
 sentence is laid out from the reading edge in both languages, so a wrapped Arabic sentence has its
 lines flush right rather than ragged left.
+
+## The debugger's status line (added 2026-12-06)
+
+The line above the step list now says what the run is doing in the interface's language:
+
+| English | Arabic |
+| --- | --- |
+| Paused before step {step} · {what} | متوقف قبل الخطوة {step} · {what} |
+| the step's action, from the command's label (`cell.set`) | تعيين خلية |
+| Repeat / If / Stop (a control step) | حلقة / شرط / إيقاف |
+| Runs with: | يعمل مع: |
+| Changed so far: {cells} / nothing | تغيّر حتى الآن: {cells} / لا شيء |
+
+«حلقة» and «شرط» are new words, chosen so a control step is not confused with the toolbar's
+«تكرار», which is Duplicate. They are open to review.
+
+The values after «يعمل مع:» are named as the inspector names them («الخلية», «المحتوى») with each
+value isolated, instead of the params as JSON.
+
+## The Inputs tab (added 2026-12-06)
+
+Seen in pixels for the first time on capture 47688210945: the sentences and the shape radios were
+already Arabic, and this pass finished the rest.
+
+| English | Arabic |
+| --- | --- |
+| Add / Remove | إضافة / إزالة |
+| Name: | الاسم: |
+| Column {n} | العمود {n} |
+| anything / numbers / text / dates / TRUE or FALSE | أي شيء / أرقام / نص / تواريخ / صواب أو خطأ |
+| Always run on this range | يعمل دائمًا على هذا النطاق |
+| Otherwise the macro runs on the selection | وإلا يعمل الماكرو على التحديد |
+
+The example sentence used to carry the English button names inside it
+(«مثال (ما تستخدمه Check وRun وDebug هنا):»); it now names them as the toolbar does:
+«مثال (ما تستخدمه «تحقق» و«تشغيل» وتصحيح الأخطاء هنا):». «تصحيح الأخطاء» is the debugger, and it is
+open to review.
+
+## The step picker and the debug legend (added 2026-12-06)
+
+| English | Arabic |
+| --- | --- |
+| Add a step / Change the command | إضافة خطوة / تغيير الأمر |
+| Search commands, e.g. bold, sort, set… | ابحث في الأوامر، مثل غامق أو فرز أو تعيين… |
+| No command matches. | لا يوجد أمر مطابق. |
+| Cancel | إلغاء |
+| Inputs / Writes / Writes over data / Current step (the debug legend) | المدخلات / كتابة / كتابة فوق بيانات / الخطوة الحالية |
+
+The picker's command names come from the catalog now, so «حلقة» / «شرط» / «إيقاف» and the translated
+command labels show there too. The hover text on a row is still the engine's id and menu path
+(`cell.set  Home › Cells`), which is what a macro file and an agent use; it is a tooltip.
+
+A hint sentence used to name «فحص», a word that is not on any button: the toolbar's button is
+«تحقق». It now says «تحقق», and the rule from here is that a sentence may only quote a button by the
+name the button carries.

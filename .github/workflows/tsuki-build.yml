@@ -23,8 +23,8 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory out | Out-Null
-          Copy-Item target\release\gridcraft.exe out\
-          Copy-Item target\release\gridcraft-cli.exe out\
+          Copy-Item target\release\tsukisheets.exe out\
+          Copy-Item target\release\tsukisheets-cli.exe out\
           Copy-Item LICENSE-MIT,LICENSE-APACHE,NOTICE,ATTRIBUTION.md out\
           $lines = Get-ChildItem out -File | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
           $lines | Set-Content -Path sha256sums.txt -Encoding ascii

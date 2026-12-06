@@ -32,18 +32,18 @@ jobs:
         shell: pwsh
         run: |
           Expand-Archive (Get-ChildItem dl/*arm64-portable.zip).FullName -DestinationPath app
-          $cli = (Get-ChildItem app -Recurse -Filter gridcraft-cli.exe | Select-Object -First 1).FullName
+          $cli = (Get-ChildItem app -Recurse -Filter tsukisheets-cli.exe | Select-Object -First 1).FullName
           "cli: $cli"
           & $cli --version
           "version exit: $LASTEXITCODE"
-          $gui = (Get-ChildItem app -Recurse -Filter gridcraft.exe | Select-Object -First 1).FullName
+          $gui = (Get-ChildItem app -Recurse -Filter tsukisheets.exe | Select-Object -First 1).FullName
           "gui: $gui"
           (Get-Item $gui).VersionInfo | Select-Object FileVersion, ProductVersion | Format-List
       - name: Check a fixture with the ARM64 CLI
         shell: pwsh
         run: |
           git clone --depth 1 https://github.com/KNUFFIXX/artcraft-fixtures fx
-          $cli = (Get-ChildItem app -Recurse -Filter gridcraft-cli.exe | Select-Object -First 1).FullName
+          $cli = (Get-ChildItem app -Recurse -Filter tsukisheets-cli.exe | Select-Object -First 1).FullName
           New-Item -ItemType Directory -Force out | Out-Null
           $ok = 0; $bad = 0
           foreach ($f in Get-ChildItem fx/gridcraft/*.xlsx) {
@@ -70,7 +70,7 @@ jobs:
             public struct RECT { public int Left, Top, Right, Bottom; }
           }
           '@
-          $gui = (Get-ChildItem app -Recurse -Filter gridcraft.exe | Select-Object -First 1).FullName
+          $gui = (Get-ChildItem app -Recurse -Filter tsukisheets.exe | Select-Object -First 1).FullName
           $proc = Start-Process $gui -PassThru
           Start-Sleep -Seconds 25
           $proc.Refresh()

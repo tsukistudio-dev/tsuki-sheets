@@ -27,7 +27,7 @@ The `apps/gridcraft` and `apps/gridcraft-web` crates are workspace members, and
 - **Windows resources:** `apps/gridcraft/build.rs` embeds the icon and version information with
   `winresource` (instructions at the top of the file). `package.ps1` sets
   `GRIDCRAFT_REQUIRE_WINRES=1`, so a release build without the icon fails, and it checks that
-  `gridcraft.exe` is a GUI-subsystem binary. `apps/gridcraft/src/main.rs` sets
+  `tsukisheets.exe` is a GUI-subsystem binary. `apps/gridcraft/src/main.rs` sets
   `windows_subsystem = "windows"` for release builds.
 - **Version information:** `gridcraft --version`, `gridcraft-cli --version` and the About dialog
   use `env!("CARGO_PKG_VERSION")` from `[workspace.package]`. `packaging/env.sh` also exports
@@ -116,8 +116,8 @@ open dist/release/gridcraft-*-macos-*.dmg
 ### Windows
 
 `packaging/windows/package.ps1 -Arch x64|x86|arm64` builds with `-C target-feature=+crt-static`
-(no VC++ redistributable needed), checks both PE headers (machine matches `-Arch`; `gridcraft.exe`
-is GUI, `gridcraft-cli.exe` console), signs both executables, builds the MSI with WiX v5, signs
+(no VC++ redistributable needed), checks both PE headers (machine matches `-Arch`; `tsukisheets.exe`
+is GUI, `tsukisheets-cli.exe` console), signs both executables, builds the MSI with WiX v5, signs
 the MSI, and zips a portable build.
 
 - `gridcraft.wxs`: a dual-scope package (per-user by default into
