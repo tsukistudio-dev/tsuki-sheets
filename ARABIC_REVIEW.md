@@ -655,3 +655,11 @@ it has one word per step rather than one word for the key.
 The parameter signature (`{cell?: "B2", input: "text, number or =formula", ...}`) is no longer
 drawn under the fields: it is developer documentation, so it waits behind a «؟» that shows it on
 demand. It is not translated, because it is the shape a macro file and an agent use.
+
+## A long value on a step card (added 2026-12-06)
+
+A card used to cut any value at 40 characters and end it with «…», and the sentence was painted on
+one line inside a fixed 24px row. On a real formula that hides the part that matters, so the card
+now carries the whole value and wraps onto as many lines as it needs, growing downwards. The
+sentence is laid out from the reading edge in both languages, so a wrapped Arabic sentence has its
+lines flush right rather than ragged left.

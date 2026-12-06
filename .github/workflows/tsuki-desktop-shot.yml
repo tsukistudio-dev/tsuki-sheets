@@ -71,11 +71,16 @@ jobs:
             $steps = '{"name":"' + $env:MACRO + '","description":"A demo macro","steps":['
             $steps += '{"command":"cell.set","params":{"cell":"B2","input":"=SUM(A1:A9)"}},'
             $steps += '{"command":"cell.set","params":{"cell":"B3","input":"done"}},'
-            $steps += '{"command":"cell.set","params":{"cell":"B4","input":"42"}}]}'
-            # With a tab asked for, the macro gets one input, so the Inputs tab shows its fields
-            # rather than the empty state.
+            $steps += '{"command":"cell.set","params":{"cell":"B4","input":"42"}}'
             if ($env:TAB) {
-              $steps = $steps.Substring(0, $steps.Length - 2) + '],"inputs":[{"name":"Input1","defaultRef":"A1:A9"}]}'
+              # One card carries a deliberately long formula, so the capture shows how a card
+              # handles a value that cannot fit on one line, and the macro gets one input so the
+              # Inputs tab shows its fields rather than the empty state.
+              $long = '=SUMIF(Data!A2:A99,\">0\",Data!B2:B99)+COUNTIF(Data!C2:C99,\"<0\")*VLOOKUP(A2,Rates!A2:C99,3,FALSE)'
+              $steps += ',{"command":"cell.set","params":{"cell":"B5","input":"' + $long + '"}}'
+              $steps += '],"inputs":[{"name":"Input1","defaultRef":"A1:A9"}]}'
+            } else {
+              $steps += ']}'
             }
             $macroJson = '{"command":"macro.save","params":{"macro":' + $steps + ',"replace":true}}'
             Send "engine.execute" $macroJson

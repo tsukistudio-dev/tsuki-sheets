@@ -313,8 +313,15 @@ pub fn summary_in(lang: crate::i18n::Language, st: &Step) -> String {
     let v = |text: &str| if ar { iso(text) } else { text.to_string() };
     match &st.kind {
         StepKind::Command { id, params } => {
-            let p = |k: &str| params.get(k).map(short);
-            match (id.as_str(), p("cell"), p("input"), p("range")) {
+            // The card carries the whole value: `short` cuts at 40 characters, which on a formula
+            // hides the part that matters. The card wraps instead.
+            let raw = |k: &str| {
+                params.get(k).map(|v| match v {
+                    Json::String(s) => s.clone(),
+                    other => other.to_string(),
+                })
+            };
+            match (id.as_str(), raw("cell"), raw("input"), raw("range")) {
                 ("cell.set", Some(c), Some(i), _) => {
                     if ar {
                         format!("عيّن {} إلى {}", v(&c), v(&i))
@@ -1465,7 +1472,23 @@ fn step_list(app: &mut SheetApp, ui: &mut Ui, ed: &mut Editor, debugging: bool) 
         ui.spacing_mut().item_spacing.y = 1.0;
         for row in &list {
             let w = ui.available_width();
-            let (rect, resp) = ui.allocate_exact_size(vec2(w, 24.0), Sense::click_and_drag());
+            let lang = crate::i18n::current(ui.ctx());
+            let rtl = lang.is_rtl();
+            let indent = row.depth as f32 * 16.0;
+            // The sentence is measured before the row is sized: a long formula wraps onto a second
+            // line and the card grows with it, because a formula cut short (or ending in an
+            // ellipsis) is a step the user can neither read nor check.
+            let step = if row.branch.is_some() { None } else { step_at(&ed.draft.steps, &row.key) };
+            let text = step.as_ref().map(|st| summary_in(lang, st)).unwrap_or_default();
+            let galley = step.as_ref().map(|_| {
+                let wrap = if rtl { (w - 92.0 - indent - 26.0).max(60.0) } else { (w - 76.0 - indent - 46.0).max(60.0) };
+                let mut job = egui::text::LayoutJob::simple(text.clone(), theme::ui_font(12.5), t.text, wrap);
+                job.halign_min_is_start = false;
+                job.halign = if rtl { egui::Align::RIGHT } else { egui::Align::LEFT };
+                ui.painter().layout_job(job)
+            });
+            let height = galley.as_ref().map_or(24.0, |g| (g.size().y + 8.0).max(24.0));
+            let (rect, resp) = ui.allocate_exact_size(vec2(w, height), Sense::click_and_drag());
             placed.push((row.parent.clone(), rect));
             let selected = ed.selected.as_deref() == Some(row.key.as_str());
             let is_current = current.as_deref() == Some(row.key.as_str());
@@ -1481,9 +1504,6 @@ fn step_list(app: &mut SheetApp, ui: &mut Ui, ed: &mut Editor, debugging: bool) 
                 ed.selected = Some(row.key.clone());
                 ed.tab = Tab::Step;
             }
-            let lang = crate::i18n::current(ui.ctx());
-            let rtl = lang.is_rtl();
-            let indent = row.depth as f32 * 16.0;
             if let Some(label) = row.branch {
                 let (x, align) = if rtl {
                     (pos2(rect.right() - 58.0 - indent, rect.center().y), egui::Align2::RIGHT_CENTER)
@@ -1494,7 +1514,7 @@ fn step_list(app: &mut SheetApp, ui: &mut Ui, ed: &mut Editor, debugging: bool) 
                 resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("{label} branch {}", row.parent)));
                 continue;
             }
-            let Some(st) = step_at(&ed.draft.steps, &row.key) else { continue };
+            let (Some(st), Some(galley)) = (step, galley) else { continue };
             // Gutter: the breakpoint dot (click to toggle), the current-step arrow.
             let gutter = if rtl {
                 Rect::from_min_max(pos2(rect.right() - 18.0, rect.top()), rect.max)
@@ -1530,19 +1550,15 @@ fn step_list(app: &mut SheetApp, ui: &mut Ui, ed: &mut Editor, debugging: bool) 
             let (icon, cat) = category(&st);
             let icon_x = if rtl { rect.right() - 80.0 - indent } else { rect.left() + 62.0 + indent };
             icons::paint(p, Rect::from_center_size(pos2(icon_x, rect.center().y), vec2(16.0, 16.0)), icon, t.cat(cat));
-            let text = summary_in(lang, &st);
             let text_color = if st.enabled { t.text } else { t.text_disabled };
             let text_clip = if rtl {
                 Rect::from_min_max(pos2(rect.left() + 26.0, rect.top()), pos2(rect.right() - 92.0 - indent, rect.bottom()))
             } else {
                 Rect::from_min_max(pos2(rect.left() + 76.0 + indent, rect.top()), pos2(rect.right() - 46.0, rect.bottom()))
             };
-            let (anchor, align) = if rtl {
-                (pos2(text_clip.right(), rect.center().y), egui::Align2::RIGHT_CENTER)
-            } else {
-                (pos2(text_clip.left(), rect.center().y), egui::Align2::LEFT_CENTER)
-            };
-            p.with_clip_rect(text_clip).text(anchor, align, &text, theme::ui_font(12.5), text_color);
+            let g = galley.size();
+            let at = pos2(if rtl { text_clip.right() - g.x } else { text_clip.left() }, rect.center().y - g.y * 0.5);
+            p.with_clip_rect(text_clip).galley(at, galley, text_color);
             resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Step {}: {text}", row.key)));
             // Error marker.
             let error = ed.errors.get(&row.key).cloned().or_else(|| static_error(&ed.draft, &st));
@@ -2670,6 +2686,17 @@ mod tests {
         assert_eq!(text, "عيّن \u{2068}B2\u{2069} إلى \u{2068}=SUM(A1:A9)\u{2069}");
         assert_eq!(text.matches('\u{2068}').count(), text.matches('\u{2069}').count());
         assert_eq!(summary_in(crate::i18n::Language::En, &st), "Set B2 to =SUM(A1:A9)");
+    }
+
+    #[test]
+    fn a_long_formula_is_shown_whole() {
+        // The card wraps; it must not cut the formula at 40 characters with an ellipsis, because
+        // the part an ellipsis hides is the part that decides what the step does.
+        let formula = "=SUMIF(Data!A2:A99,\">0\",Data!B2:B99)+COUNTIF(Data!C2:C99,\"<0\")*VLOOKUP(A2,Rates!A2:C99,3,FALSE)";
+        let st = Step::command("cell.set", json!({"cell": "B5", "input": formula}));
+        let text = summary_in(crate::i18n::Language::Ar, &st);
+        assert!(text.contains(formula), "{text}");
+        assert!(!text.contains('…'), "{text}");
     }
 
     #[test]
