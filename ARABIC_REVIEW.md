@@ -373,3 +373,14 @@ The licence attribution line stays in English.
 | White - Red | أبيض - أحمر |
 | Win/Loss | ربح/خسارة |
 | {count} engine commands are available. See docs/mcp.md and docs/control-protocol.md. | يتوفر {count} من أوامر المحرك. راجع docs/mcp.md وdocs/control-protocol.md. |
+
+## Dialog strings routed through the catalog (added 2026-12-06)
+
+| English | Arabic |
+|---|---|
+| Save Anyway | حفظ على أي حال |
+| Save as Tsuki Sheets Workbook… | حفظ كمصنف Tsuki Sheets… |
+| Don't Replace | عدم الاستبدال |
+| {range} already holds data. Replace it with the model? | تحتوي {range} بالفعل على بيانات. هل تريد استبدالها بالنموذج؟ |
+| Save a copy as .{fmt} | حفظ نسخة بالامتداد .{fmt} |
+| {n}. {kind}  applies to {ranges} | {n}. {kind}  ينطبق على {ranges} |

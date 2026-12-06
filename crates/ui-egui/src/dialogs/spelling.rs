@@ -9,7 +9,7 @@ pub(super) fn spelling(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, op
     let issues = r["issues"].as_array().cloned().unwrap_or_default();
     let Some(it) = issues.get(d.list_index) else {
         ui.label(crate::i18n::tr(ui, "The spelling check is complete for the entire sheet."));
-        if ui.button("OK").clicked() {
+        if ui.button(app.ui.language.tr("OK")).clicked() {
             *open = false;
         }
         return;
