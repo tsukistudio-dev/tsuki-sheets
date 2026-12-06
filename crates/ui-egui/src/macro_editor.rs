@@ -1796,10 +1796,14 @@ fn picker(ui: &mut Ui, ed: &mut Editor) {
         ed.picker = None;
         return;
     }
+    // The box spans the pane, so its text starts at the edge the interface reads from: without
+    // this the query sits at the left of a right-to-left box.
+    let far = if crate::mirror::is_rtl(ui) { egui::Align2::RIGHT_TOP } else { egui::Align2::LEFT_TOP };
     let r = ui.add(
         egui::TextEdit::singleline(&mut pk.search)
             .hint_text(crate::i18n::tr(ui, "Search commands, e.g. bold, sort, set…"))
             .desired_width(f32::INFINITY)
+            .align(far)
             .id_salt("me_pick"),
     );
     r.request_focus();
