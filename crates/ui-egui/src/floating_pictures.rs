@@ -289,6 +289,21 @@ mod tests {
         assert!(decode(&png(4, 2, [255, 0, 0, 255]), 64).is_some_and(|(i, complete)| i.size == [4, 2] && complete));
     }
 
+    /// Excel stores pictures as BMP and TIFF too, and the reader keeps those parts as they are.
+    #[test]
+    fn bmp_and_tiff_pictures_are_drawn_not_a_placeholder() {
+        use image::ImageEncoder as _;
+        let rgba = image::RgbaImage::from_pixel(5, 3, image::Rgba([10, 20, 30, 255]));
+        let mut bmp = Cursor::new(Vec::new());
+        image::codecs::bmp::BmpEncoder::new(&mut bmp).write_image(rgba.as_raw(), 5, 3, image::ExtendedColorType::Rgba8).unwrap();
+        let drawn = decode(&bmp.into_inner(), 64);
+        assert!(drawn.is_some_and(|(image, complete)| image.size == [5, 3] && complete), "a BMP picture decoded to nothing");
+        let mut tiff = Cursor::new(Vec::new());
+        image::codecs::tiff::TiffEncoder::new(&mut tiff).write_image(rgba.as_raw(), 5, 3, image::ExtendedColorType::Rgba8).unwrap();
+        let drawn = decode(&tiff.into_inner(), 64);
+        assert!(drawn.is_some_and(|(image, complete)| image.size == [5, 3] && complete), "a TIFF picture decoded to nothing");
+    }
+
     /// The workbook in upstream issue #3847 stores 20 of its 201 pictures as GIF. With the image
     /// crate built for png and jpeg only, every one of them decoded to nothing and was drawn as the
     /// empty placeholder, which is what the reporter saw as missing graphics.
