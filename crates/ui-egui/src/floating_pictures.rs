@@ -292,6 +292,7 @@ mod tests {
     /// Excel stores pictures as BMP and TIFF too, and the reader keeps those parts as they are.
     #[test]
     fn bmp_and_tiff_pictures_are_drawn_not_a_placeholder() {
+        use image::ImageEncoder as _;
         let rgba = image::RgbaImage::from_pixel(5, 3, image::Rgba([10, 20, 30, 255]));
         let mut bmp = Cursor::new(Vec::new());
         image::codecs::bmp::BmpEncoder::new(&mut bmp).write_image(rgba.as_raw(), 5, 3, image::ExtendedColorType::Rgba8).unwrap();
