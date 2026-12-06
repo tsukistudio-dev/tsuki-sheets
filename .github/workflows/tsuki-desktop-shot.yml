@@ -79,7 +79,7 @@ jobs:
             Send "engine.execute" "{`"command`":`"macro.debug`",`"params`":{`"name`":`"$($env:MACRO)`",`"action`":`"step`"}}"
           }
           Start-Sleep -Seconds 3
-          $shot = $out.Replace(`\`, "/") + "/desktop.png"
+          $shot = $out.Replace('\', '/') + "/desktop.png"
           Send "ui.screenshot" "{`"path`":`"$shot`"}"
           Start-Sleep -Seconds 10
           "screenshot: $(Test-Path "$out\\desktop.png")"
