@@ -968,6 +968,16 @@ pub fn window(app: &mut SheetApp, ctx: &egui::Context, d: &mut Dialog, open: &mu
     if let Some(v) = app.macros.debug_result.take() {
         apply_debug(&mut ed, &v);
     }
+    // A tab asked for from outside (`ui.dialog.set {"field": "tab", "value": "inputs"}`): an
+    // agent or a test can show a tab it cannot click.
+    if !d.tab.is_empty() {
+        ed.tab = match d.tab.as_str() {
+            "inputs" => Tab::Inputs,
+            "output" => Tab::Output,
+            _ => Tab::Step,
+        };
+        d.tab.clear();
+    }
     if ed.start_check {
         ed.start_check = false;
         check(app, &mut ed);

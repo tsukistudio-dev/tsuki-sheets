@@ -24,6 +24,9 @@ on:
       debug:
         description: "Start that macro in the debugger and take one step before capturing (needs macro)"
         default: "false"
+      tab:
+        description: "Show this tab of the step editor before capturing: details, inputs or output (needs macro)"
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -47,6 +50,7 @@ jobs:
           DIALOG: ${{ inputs.dialog }}
           MACRO: ${{ inputs.macro }}
           DEBUG: ${{ inputs.debug }}
+          TAB: ${{ inputs.tab }}
         run: |
           New-Item -ItemType Directory -Force out | Out-Null
           $exe = (Resolve-Path target/release/gridcraft.exe).Path
@@ -68,11 +72,19 @@ jobs:
             $steps += '{"command":"cell.set","params":{"cell":"B2","input":"=SUM(A1:A9)"}},'
             $steps += '{"command":"cell.set","params":{"cell":"B3","input":"done"}},'
             $steps += '{"command":"cell.set","params":{"cell":"B4","input":"42"}}]}'
+            # With a tab asked for, the macro gets one input, so the Inputs tab shows its fields
+            # rather than the empty state.
+            if ($env:TAB) {
+              $steps = $steps.Substring(0, $steps.Length - 2) + '],"inputs":[{"name":"Input1","defaultRef":"A1:A9"}]}'
+            }
             $macroJson = '{"command":"macro.save","params":{"macro":' + $steps + ',"replace":true}}'
             Send "engine.execute" $macroJson
             Send "ui.dialog" "{`"name`":`"macroEditor`",`"macro`":`"$($env:MACRO)`"}"
           } elseif ($env:DIALOG) {
             Send "ui.dialog" "{`"name`":`"$($env:DIALOG)`"}"
+          }
+          if ($env:TAB -and $env:MACRO) {
+            Send "ui.dialog.set" "{`"field`":`"tab`",`"value`":`"$($env:TAB)`"}"
           }
           if ($env:DEBUG -eq "true" -and $env:MACRO) {
             # approve: the macro came with the workbook the app opened, so the engine asks before
