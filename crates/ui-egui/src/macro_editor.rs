@@ -292,16 +292,44 @@ pub fn command_label(id: &str) -> String {
     gridcraft_engine::find_command(id).map(|c| c.label.to_string()).unwrap_or_else(|| id.to_string())
 }
 
+/// A value inside a sentence, isolated so an Arabic sentence keeps its order and the value keeps
+/// its own: without the isolates the renderer moves a formula or a reference to the other end of
+/// the line (or splits it), which reads as a layout bug but is the bidi algorithm at work.
+fn iso(v: &str) -> String {
+    format!("\u{2068}{v}\u{2069}")
+}
+
 /// A step in one line: "Set D2 to =B2*C2", "Repeat for each row of Input.data".
 pub fn summary(st: &Step) -> String {
+    summary_in(crate::i18n::Language::En, st)
+}
+
+/// The same line in the interface's language. The Arabic sentences are written for Arabic, not
+/// translated word for word, and every value in them is isolated with [`iso`].
+pub fn summary_in(lang: crate::i18n::Language, st: &Step) -> String {
+    let ar = lang.is_rtl();
+    let v = |text: &str| if ar { iso(text) } else { text.to_string() };
     match &st.kind {
         StepKind::Command { id, params } => {
             let p = |k: &str| params.get(k).map(short);
             match (id.as_str(), p("cell"), p("input"), p("range")) {
-                ("cell.set", Some(c), Some(i), _) => format!("Set {c} to {i}"),
-                ("selection.set", _, _, Some(r)) => format!("Select {r}"),
+                ("cell.set", Some(c), Some(i), _) => {
+                    if ar {
+                        format!("عيّن {} إلى {}", v(&c), v(&i))
+                    } else {
+                        format!("Set {c} to {i}")
+                    }
+                }
+                ("selection.set", _, _, Some(r)) => {
+                    if ar {
+                        format!("حدّد {}", v(&r))
+                    } else {
+                        format!("Select {r}")
+                    }
+                }
                 _ => {
                     let label = command_label(id);
+                    let label = if ar { lang.tr(&label).to_string() } else { label };
                     let args: Vec<String> =
                         params.as_object().map(|o| o.iter().take(3).map(|(k, v)| format!("{k}: {}", short(v))).collect()).unwrap_or_default();
                     if args.is_empty() { label } else { format!("{label} · {}", args.join(", ")) }
@@ -309,7 +337,13 @@ pub fn summary(st: &Step) -> String {
             }
         }
         StepKind::Repeat { over, of, .. } => {
-            format!("Repeat for each {} of {}", if *of == RepeatOf::Rows { "row" } else { "column" }, if over.is_empty() { "…" } else { over })
+            let rows = *of == RepeatOf::Rows;
+            let target = if over.is_empty() { "…".to_string() } else { v(over) };
+            if ar {
+                format!("كرّر لكل {} في {target}", if rows { "صف" } else { "عمود" })
+            } else {
+                format!("Repeat for each {} of {target}", if rows { "row" } else { "column" })
+            }
         }
         StepKind::If { cell, op, value, .. } => {
             let op = match op {
@@ -319,15 +353,26 @@ pub fn summary(st: &Step) -> String {
                 CompareOp::Ge => "≥",
                 CompareOp::Lt => "<",
                 CompareOp::Le => "≤",
-                CompareOp::Empty => return format!("If {cell} is empty"),
-                CompareOp::NotEmpty => return format!("If {cell} isn't empty"),
-                CompareOp::Contains => "contains",
+                CompareOp::Empty => {
+                    return if ar { format!("إذا كانت {} فارغة", v(cell)) } else { format!("If {cell} is empty") };
+                }
+                CompareOp::NotEmpty => {
+                    return if ar { format!("إذا لم تكن {} فارغة", v(cell)) } else { format!("If {cell} isn't empty") };
+                }
+                CompareOp::Contains => {
+                    if ar {
+                        return format!("إذا كان {} يحتوي {}", v(cell), v(&short(value)));
+                    }
+                    "contains"
+                }
             };
-            format!("If {cell} {op} {}", short(value))
+            if ar { format!("إذا كان {} {op} {}", v(cell), v(&short(value))) } else { format!("If {cell} {op} {}", short(value)) }
         }
         StepKind::Stop { message, .. } => {
             if message.is_empty() {
-                "Stop".into()
+                if ar { "إيقاف".into() } else { "Stop".into() }
+            } else if ar {
+                format!("إيقاف: {}", v(message))
             } else {
                 format!("Stop: {message}")
             }
@@ -1452,11 +1497,18 @@ fn step_list(app: &mut SheetApp, ui: &mut Ui, ed: &mut Editor, debugging: bool) 
             p.text(pos2(rect.left() + 48.0, rect.center().y), egui::Align2::RIGHT_CENTER, &row.key, theme::ui_font(11.5), t.text_dim);
             let (icon, cat) = category(&st);
             icons::paint(p, Rect::from_center_size(pos2(rect.left() + 62.0 + indent, rect.center().y), vec2(16.0, 16.0)), icon, t.cat(cat));
-            let text = summary(&st);
+            let lang = crate::i18n::current(ui.ctx());
+            let text = summary_in(lang, &st);
             let text_color = if st.enabled { t.text } else { t.text_disabled };
             let text_left = rect.left() + 76.0 + indent;
             let text_clip = Rect::from_min_max(pos2(text_left, rect.top()), pos2(rect.right() - 46.0, rect.bottom()));
-            p.with_clip_rect(text_clip).text(pos2(text_left, rect.center().y), egui::Align2::LEFT_CENTER, &text, theme::ui_font(12.5), text_color);
+            // The sentence starts at the reading edge: the right one in an Arabic interface.
+            let (anchor, align) = if lang.is_rtl() {
+                (pos2(text_clip.right(), rect.center().y), egui::Align2::RIGHT_CENTER)
+            } else {
+                (pos2(text_left, rect.center().y), egui::Align2::LEFT_CENTER)
+            };
+            p.with_clip_rect(text_clip).text(anchor, align, &text, theme::ui_font(12.5), text_color);
             resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Step {}: {text}", row.key)));
             // Error marker.
             let error = ed.errors.get(&row.key).cloned().or_else(|| static_error(&ed.draft, &st));
@@ -2560,6 +2612,15 @@ mod tests {
         assert_eq!(category(&s[1]).1, Cat::Purple);
         let long = Step::command("home.bold", json!({"range": "A1:B2"}));
         assert!(summary(&long).contains("range: A1:B2"), "{}", summary(&long));
+    }
+
+    #[test]
+    fn arabic_sentences_isolate_every_embedded_value() {
+        let st = Step::command("cell.set", json!({"cell": "B2", "input": "=SUM(A1:A9)"}));
+        let text = summary_in(crate::i18n::Language::Ar, &st);
+        assert_eq!(text, "عيّن \u{2068}B2\u{2069} إلى \u{2068}=SUM(A1:A9)\u{2069}");
+        assert_eq!(text.matches('\u{2068}').count(), text.matches('\u{2069}').count());
+        assert_eq!(summary_in(crate::i18n::Language::En, &st), "Set B2 to =SUM(A1:A9)");
     }
 
     #[test]
