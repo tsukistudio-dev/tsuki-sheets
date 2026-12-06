@@ -75,7 +75,10 @@ jobs:
             Send "ui.dialog" "{`"name`":`"$($env:DIALOG)`"}"
           }
           if ($env:DEBUG -eq "true" -and $env:MACRO) {
-            Send "engine.execute" "{`"command`":`"macro.debug`",`"params`":{`"name`":`"$($env:MACRO)`",`"action`":`"start`"}}"
+            # approve: the macro came with the workbook the app opened, so the engine asks before
+            # running it. The breakpoints pause before the first two steps, so the capture shows
+            # the debugger's status line and what the run has changed so far.
+            Send "engine.execute" "{`"command`":`"macro.debug`",`"params`":{`"name`":`"$($env:MACRO)`",`"action`":`"start`",`"approve`":true,`"breakpoints`":[`"1`",`"2`"],`"breakpointsOnly`":true}}"
             Send "engine.execute" "{`"command`":`"macro.debug`",`"params`":{`"name`":`"$($env:MACRO)`",`"action`":`"step`"}}"
           }
           Start-Sleep -Seconds 3

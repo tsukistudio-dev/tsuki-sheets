@@ -2051,7 +2051,10 @@ fn command_fields(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Edit
     let mut set: Option<(String, Json)> = None;
     egui::Grid::new(("me_params", path)).num_columns(3).spacing(vec2(8.0, 4.0)).show(ui, |ui| {
         for (k, v) in &fields {
-            ui.label(k.as_str());
+            // The parameter's name in the interface's language, with the key the macro file and
+            // the engine use as the tooltip; a key the catalog has no word for stays as it is.
+            let label = format!("Param|{k}");
+            ui.label(crate::i18n::tr(ui, &label)).on_hover_text(k.as_str());
             match v {
                 Json::String(s) if resolve::is_ref_key(k) => {
                     ui.vertical(|ui| ref_field(app, ui, d, ed, (path, k), s, in_repeat));
