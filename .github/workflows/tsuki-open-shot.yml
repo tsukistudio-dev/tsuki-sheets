@@ -1,0 +1,48 @@
+name: Tsuki open shot
+
+# Opens a workbook offscreen and renders the grid, so a reader or layout problem in a supplied file
+# shows up as a picture without a Windows desktop or a packaged build.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch or SHA of tsuki-sheets to render"
+        default: main
+      url:
+        description: "Public URL of the workbook to open"
+        required: true
+      name:
+        description: "Artifact and file name for the render"
+        default: book
+      size:
+        description: "Image size"
+        default: 1600x1000
+permissions:
+  contents: read
+jobs:
+  shot:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - name: Software Vulkan and fonts
+        run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers libvulkan1 fonts-noto-core fonts-dejavu-core
+      - name: Fetch the workbook
+        run: |
+          mkdir -p shots in
+          curl -sSL --fail -o "in/${{ inputs.name }}.xlsx" "${{ inputs.url }}"
+          ls -l in
+      - name: Render the workbook
+        run: |
+          cargo run --release -p gridcraft-ui-egui --example snapshot -- --in "in/${{ inputs.name }}.xlsx" --size "${{ inputs.size }}" --scale 1 "shots/${{ inputs.name }}.png" 2>&1 | tail -20
+          ls -l shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tsuki-open-shot
+          path: shots
