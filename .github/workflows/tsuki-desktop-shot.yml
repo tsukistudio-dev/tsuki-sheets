@@ -62,7 +62,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { "send failed: $method $body" }
             Start-Sleep -Seconds 2
           }
-          if ($env:LANG_CODE) { Send "app.language.set" "{`"language`":`"$($env:LANG_CODE)`"}" }
+          if ($env:LANG_CODE) { Send "engine.execute" "{`"command`":`"app.language.set`",`"params`":{`"language`":`"$($env:LANG_CODE)`"}}" }
           if ($env:MACRO) {
             $steps = '{"name":"' + $env:MACRO + '","description":"A demo macro","steps":['
             $steps += '{"command":"cell.set","params":{"cell":"B2","input":"=SUM(A1:A9)"}},'
@@ -79,7 +79,8 @@ jobs:
             Send "engine.execute" "{`"command`":`"macro.debug`",`"params`":{`"name`":`"$($env:MACRO)`",`"action`":`"step`"}}"
           }
           Start-Sleep -Seconds 3
-          Send "ui.screenshot" "{`"path`":`"$out\\desktop.png`"}"
+          $shot = $out.Replace(`\`, "/") + "/desktop.png"
+          Send "ui.screenshot" "{`"path`":`"$shot`"}"
           Start-Sleep -Seconds 10
           "screenshot: $(Test-Path "$out\\desktop.png")"
           if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
