@@ -559,3 +559,11 @@ labels they were already passing through the helper:
 Wording settled after review: Check is «تحقق» (the bare noun «فحص» read as "inspection"), Step is
 «خطوة واحدة» because it executes one step and a bare «خطوة» beside «إضافة خطوة» read as another add,
 and Continue is «استمرار». Run stays «تشغيل».
+
+### Output tab matches Inputs (added 2026-12-06)
+
+The macro editor's inspector reads «التفاصيل / المدخلات / إخراج»; the third tab now uses the article so
+the pair matches: «الإخراج». The shared `Output` row was checked before changing it: the only place that
+draws it through the catalog is that tab. The cell-style gallery's "Output" style and the token menu's
+`Output` suggestion draw their text directly, not through the catalog, so they keep the bare name - a
+token must stay `Output` anyway, because it is what the macro reads.
