@@ -75,7 +75,9 @@ fn dimensions(picture: &CellPicture) -> Option<(image::ImageFormat, (u32, u32))>
         return None;
     }
     let format = image::guess_format(&picture.data).ok()?;
-    if !matches!(format, image::ImageFormat::Png | image::ImageFormat::Jpeg | image::ImageFormat::Gif) {
+    const DRAWN: [image::ImageFormat; 5] =
+        [image::ImageFormat::Png, image::ImageFormat::Jpeg, image::ImageFormat::Gif, image::ImageFormat::Bmp, image::ImageFormat::Tiff];
+    if !DRAWN.contains(&format) {
         return None;
     }
     let dimensions = image::ImageReader::with_format(Cursor::new(&picture.data), format).into_dimensions().ok()?;
