@@ -373,3 +373,50 @@ The licence attribution line stays in English.
 | White - Red | أبيض - أحمر |
 | Win/Loss | ربح/خسارة |
 | {count} engine commands are available. See docs/mcp.md and docs/control-protocol.md. | يتوفر {count} من أوامر المحرك. راجع docs/mcp.md وdocs/control-protocol.md. |
+
+## Dialog strings routed through the catalog (added 2026-12-06)
+
+| English | Arabic |
+|---|---|
+| Save Anyway | حفظ على أي حال |
+| Save as Tsuki Sheets Workbook… | حفظ كمصنف Tsuki Sheets… |
+| Don't Replace | عدم الاستبدال |
+| {range} already holds data. Replace it with the model? | تحتوي {range} بالفعل على بيانات. هل تريد استبدالها بالنموذج؟ |
+| Save a copy as .{fmt} | حفظ نسخة بالامتداد .{fmt} |
+| {n}. {kind}  applies to {ranges} | {n}. {kind}  ينطبق على {ranges} |
+
+## Solver wording, changed after review (2026-12-06)
+
+The dialog title read «معاملات الحلّال», which Arabic readers parse as "halal parameters" because
+حلال and حلّال are the same letters without the shadda. It is now «معاملات الحل», a word that
+cannot be misread. The Add button read «جمع» ("sum"), which is the wrong verb for adding a
+constraint to a list; it is now «إضافة».
+
+| English | Arabic |
+|---|---|
+| Solver Parameters | معاملات الحل (was معاملات الحلّال) |
+| Solver Results | نتائج الحل (was نتائج الحلّال) |
+| Keep Solver Solution | الاحتفاظ بالحل (was الاحتفاظ بحل الحلّال) |
+| Solver | أداة الحل (was أداة الحلول) |
+| Add | إضافة (was جمع) |
+| Load | تحميل |
+| Answer | الإجابة |
+| Sensitivity | الحساسية |
+| Limits | الحدود |
+| Needs an optimal or converged solution: Solver stopped before reaching one. | يلزم حل أمثل أو متقارب: توقف Solver قبل الوصول إليه. |
+| Needs Simplex LP or GRG Nonlinear, a Max or Min objective and no integer constraints. | يلزم Simplex LP أو GRG Nonlinear، وهدف بحد أقصى أو أدنى، وبلا قيود عدد صحيح. |
+
+## Solver solving methods (added 2026-12-06)
+
+The catalog already held Arabic for GRG Nonlinear and for two of the three descriptions; those are
+kept, the dialog now asks the catalog for them, and Evolutionary got a name. Simplex LP stays in
+Latin script as an algorithm name.
+
+| English | Arabic |
+|---|---|
+| Simplex LP | Simplex LP |
+| Evolutionary | تطوري |
+| GRG Nonlinear | GRG غير خطي |
+| Simplex LP: for linear models; integer and binary constraints by branch and bound. | Simplex LP: للنماذج الخطية؛ القيود الصحيحة والثنائية بطريقة الفرع والحد. |
+| Evolutionary: a genetic search for models that aren't smooth; every variable cell needs bounds. | Evolutionary: بحث جيني للنماذج غير الملساء؛ كل خلية متغير تحتاج إلى حدود. |
+| GRG Nonlinear: a local optimum of a smooth model, from the current values. | GRG غير خطي: حل أمثل محلي لنموذج أملس، انطلاقاً من القيم الحالية. |

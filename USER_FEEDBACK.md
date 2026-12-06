@@ -262,18 +262,32 @@ The six-tab desktop capture (run 47297849264) showed Theme Colors, Standard Colo
 
 Known gap left: inside the Font tab the palette section labels and the swatch grids stay anchored to the left edge in Arabic, where Excel puts them at the right. The palette is drawn inside a popup that sizes itself to its content, the same situation that made a right-to-left layout explode the Name Manager dialog, so it needs the bounded-width treatment before it is attempted.
 
-## Known gap: English button labels still hardcoded in dialogs (audit 2026-12-04)
+## English button labels hardcoded in dialogs (audit 2026-12-04, refreshed 2026-12-06)
 
-Same class as the palette labels: drawn as literals, so the catalog is never asked. Found by searching the dialog and widget sources for direct English literals:
+Same class as the palette labels: drawn as literals, so the catalog is never asked. The 2026-12-04
+audit listed Replace All, Replace, Find All, Find Next, Blank workbook, Delete, Reset All, Options,
+Ignore Once, Add to Dictionary, Change, Change All, Keep and Cancel.
+
+On 2026-12-06 every one of those was found already routed through the catalog (`tr(...)`), so that
+table described a state that no longer existed. A fresh sweep of `crates/ui-egui/src/dialogs` and
+`widgets.rs` for English literals drawn straight into widgets found a different, smaller set, now
+routed as well:
 
 | Where | Label |
 |---|---|
-| dialogs/find.rs:77, :86, :94, :99 | Replace All, Replace, Find All, Find Next |
-| dialogs/show.rs:411 | Blank workbook |
-| dialogs/cond_format_rules.rs:44 | Delete |
-| dialogs/analysis.rs:236, :241, :564, :595, :636 | Replace, Cancel, Reset All, Options, Replace |
-| dialogs/spelling.rs:36, :39, :44, :48 | Ignore Once, Add to Dictionary, Change, Change All |
-| dialogs/charts.rs:155 | Keep |
-| widgets.rs:571 | Cancel |
+| dialogs/find.rs | Special…, {count} cell(s) found |
+| dialogs/show.rs | Browse…, Open…, the "Do you want to save the changes you made to {title}?" prompt and its Don't Save / Cancel / Save buttons, "Save a copy as .{fmt}", the engine command count line |
+| dialogs/analysis.rs | Add, Don't Replace, "{range} already holds data. Replace it with the model?" |
+| dialogs/spelling.rs | OK |
+| dialogs/cond_format_rules.rs | "{n}. {kind}  applies to {ranges}" |
+| dialogs/command_search.rs | the "Type a command, e.g. freeze, chart, bold…" hint |
+| widgets.rs | Hex, New, and the colour picker's OK |
 
-Most of these words already have rows in ar.rs, so routing them through the translation is a substitution, not new wording. The ones that need a new row are Blank workbook, Reset All, Ignore Once, Add to Dictionary, Change, Change All and Keep.
+Six of these keys had no Arabic row: Save Anyway, Save as Tsuki Sheets Workbook…, Don't Replace,
+"{range} already holds data. Replace it with the model?", "Save a copy as .{fmt}" and
+"{n}. {kind}  applies to {ranges}". They are now in `ar.rs` as draft wording and are on the
+ARABIC_REVIEW.md list.
+
+Left in English on purpose: the About box's licence sentence ("Based on GridCraft by the ArtCraft
+team (MIT OR Apache-2.0)…"). It is an attribution notice, and a translation of it would not be the
+notice.
