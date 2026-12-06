@@ -174,6 +174,15 @@ mod tests {
         bytes.into_inner()
     }
 
+    fn gif(w: u32, h: u32, color: [u8; 4]) -> Vec<u8> {
+        let mut bytes = Cursor::new(Vec::new());
+        {
+            let mut encoder = image::codecs::gif::GifEncoder::new(&mut bytes);
+            encoder.encode_frame(image::Frame::new(image::RgbaImage::from_pixel(w, h, image::Rgba(color)))).unwrap();
+        }
+        bytes.into_inner()
+    }
+
     fn key(doc: u64, id: u32, data: &[u8]) -> Key {
         Key { doc, id, len: data.len() }
     }
@@ -278,6 +287,8 @@ mod tests {
         assert_eq!(image::ImageReader::with_format(Cursor::new(&huge), image::ImageFormat::Png).into_dimensions().unwrap(), (20_000, 20_000));
         assert!(decode(&huge, 64).is_none());
         assert!(decode(&png(4, 2, [255, 0, 0, 255]), 64).is_some_and(|(i, complete)| i.size == [4, 2] && complete));
+        // Every picture format the reader stores is drawn: a GIF from a workbook is not a placeholder.
+        assert!(decode(&gif(6, 4, [0, 0, 255, 255]), 64).is_some_and(|(i, complete)| i.size == [6, 4] && complete));
     }
 
     fn crc32(bytes: &[u8]) -> u32 {
