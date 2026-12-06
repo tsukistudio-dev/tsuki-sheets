@@ -70,6 +70,9 @@ pub struct Editor {
     /// The last `macro.check` result (the grid overlays come from it).
     pub check: Option<Json>,
     /// The debugger's state while paused.
+    /// Where the editor last read the debugger's state from (`doc`, active cell), so a step taken
+    /// anywhere is noticed without asking the engine every frame.
+    pub debug_at: Option<(u64, String)>,
     pub debug: Option<Json>,
     /// What the last run, check or debug session ended with.
     pub outcome: Option<String>,
@@ -550,6 +553,7 @@ pub fn open(app: &mut SheetApp, params: &Json) -> Option<Dialog> {
         picker: None,
         check: None,
         debug: None,
+        debug_at: None,
         outcome: None,
         errors: BTreeMap::new(),
         ask_stop: false,
@@ -883,6 +887,27 @@ pub fn apply_debug(ed: &mut Editor, v: &Json) {
     }
 }
 
+/// Takes the debugger's state from the session, so a step taken anywhere shows here.
+///
+/// It asks the engine only when something changed - the run appeared, the cell the run stands on
+/// moved, or the run ended - because `macro.debug` is a journaled command and a paused debugger
+/// must not be re-queried every frame.
+fn refresh_debug(app: &mut SheetApp, ed: &mut Editor) {
+    if app.session.macro_debug.is_none() {
+        ed.debug = None;
+        ed.debug_at = None;
+        return;
+    }
+    let here = app.session.active().map(|d| (d.uid, d.selection.active.a1()));
+    if ed.debug.is_some() && ed.debug_at == here {
+        return;
+    }
+    if let Ok(v) = app.session.run("macro.debug", json!({"action": "state"})) {
+        apply_debug(ed, &v);
+        ed.debug_at = here;
+    }
+}
+
 // ---------------------------------------------------------------- the window
 
 /// Draws the editor window. `open` turns false when it closes.
@@ -903,10 +928,10 @@ pub fn window(app: &mut SheetApp, ctx: &egui::Context, d: &mut Dialog, open: &mu
         ed.start_debug = false;
         debug_action(app, &mut ed, "step");
     }
-    // The run ended elsewhere (the status bar, an agent).
-    if ed.debug.is_some() && app.session.macro_debug.is_none() {
-        ed.debug = None;
-    }
+    // The debugger's state belongs to the session, not to this window: a run can be started,
+    // stepped or ended anywhere (this editor's toolbar, the status bar, an agent), so the editor
+    // takes the engine's state in rather than keeping a copy that would drift.
+    refresh_debug(app, &mut ed);
     // Its workbook was closed: the macro went with it.
     if !app.session.documents().iter().any(|d| d.uid == ed.doc) {
         *open = false;
@@ -1731,7 +1756,7 @@ fn ref_field(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor, (
     if ed.refs.pick.as_deref() != Some(key.as_str()) || d.values.get(&key).is_none() {
         d.values.insert(key.clone(), json!(value));
     }
-    let width = (ui.available_width() - 96.0).clamp(120.0, 320.0);
+    let width = (ui.available_width() - 190.0).clamp(120.0, 320.0);
     ui.horizontal(|ui| {
         ref_edit(app, ui, d, &mut ed.refs, &key, width);
         apply_ref_value(ed, d, &key);
@@ -1742,7 +1767,11 @@ fn ref_field(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor, (
         let env = Env { wb: &wb, active_sheet: wb.active_sheet(), inputs: &inputs, output: None, item: None };
         let relative = !current.trim().is_empty() && resolve::is_token(&current, &env);
         if path != "@example" {
-            if ui.selectable_label(relative, "Rel").on_hover_text("Relative: a token that follows the input the macro runs on").clicked() && !relative
+            if ui
+                .selectable_label(relative, crate::i18n::tr(ui, "Relative"))
+                .on_hover_text(crate::i18n::tr(ui, "Relative: a token that follows the input the macro runs on"))
+                .clicked()
+                && !relative
             {
                 let place = resolve::resolve_ref(&current, &env).ok();
                 if let (Some(p), Some((name, input, _))) = (place, inputs.first())
@@ -1754,7 +1783,10 @@ fn ref_field(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor, (
                     ed.dirty = true;
                 }
             }
-            if ui.selectable_label(!relative && !current.trim().is_empty(), "Abs").on_hover_text("Absolute: always these cells").clicked()
+            if ui
+                .selectable_label(!relative && !current.trim().is_empty(), crate::i18n::tr(ui, "Absolute"))
+                .on_hover_text(crate::i18n::tr(ui, "Absolute: always these cells"))
+                .clicked()
                 && relative
                 && let Ok(p) = resolve::resolve_ref(&current, &env)
             {
@@ -1823,9 +1855,13 @@ fn step_tab(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) {
             StepKind::If { .. } => "If".into(),
             StepKind::Stop { .. } => "Stop".into(),
         };
-        ui.label(egui::RichText::new(format!("Step {path} · {title}")).strong());
+        let title = crate::i18n::tr(ui, &title);
+        let head = crate::i18n::current(ui.ctx()).tr_fill("Step {step} · {title}", &[("step", path.as_str()), ("title", title)]);
+        let head = ui.label(egui::RichText::new(head).strong());
         if let StepKind::Command { id, .. } = &st.kind {
-            ui.label(egui::RichText::new(id).monospace().color(t.text_dim));
+            // The command id is what the engine and a macro file call the step; the header says
+            // what the step does, in the interface's language, so the id is a tooltip.
+            head.on_hover_text(id.as_str());
             if ui.small_button(crate::i18n::tr(ui, "Change…")).clicked() {
                 ed.picker = Some(Picker { replace: Some(path.clone()), ..Default::default() });
             }
@@ -1834,8 +1870,8 @@ fn step_tab(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) {
     let mut enabled = st.enabled;
     let mut bp = st.breakpoint;
     ui.horizontal(|ui| {
-        let a = ui.checkbox(&mut enabled, "Enabled").changed();
-        let b = ui.checkbox(&mut bp, "Breakpoint").changed();
+        let a = ui.checkbox(&mut enabled, crate::i18n::tr(ui, "Enabled")).changed();
+        let b = ui.checkbox(&mut bp, crate::i18n::tr(ui, "Breakpoint")).changed();
         if (a || b)
             && let Some(s) = step_mut(&mut ed.draft.steps, &path)
         {
@@ -1930,7 +1966,7 @@ fn step_tab(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) {
         }
     }
     ui.add_space(6.0);
-    ui.label("Note:");
+    ui.label(crate::i18n::tr(ui, "Note:"));
     let mut note = st.note.clone();
     if ui.add(egui::TextEdit::multiline(&mut note).desired_rows(2).desired_width(f32::INFINITY).id_salt(("me_note", &path))).changed()
         && let Some(s) = step_mut(&mut ed.draft.steps, &path)
@@ -2005,7 +2041,7 @@ fn command_fields(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Edit
                     }
                 }
             }
-            if crate::widgets::icon_button(ui, Icon::Close, t.text_dim, "Remove this parameter", vec2(18.0, 18.0)).clicked() {
+            if crate::widgets::icon_button(ui, Icon::Close, t.text_dim, crate::i18n::tr(ui, "Remove this parameter"), vec2(18.0, 18.0)).clicked() {
                 remove = Some(k.clone());
             }
             ui.end_row();
@@ -2027,10 +2063,10 @@ fn command_fields(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Edit
         }
     }
     ui.horizontal(|ui| {
-        ui.add(egui::TextEdit::singleline(&mut ed.new_param.0).hint_text("parameter").desired_width(90.0).id_salt("me_np_k"));
-        ui.add(egui::TextEdit::singleline(&mut ed.new_param.1).hint_text("value").desired_width(140.0).id_salt("me_np_v"));
+        ui.add(egui::TextEdit::singleline(&mut ed.new_param.0).hint_text(crate::i18n::tr(ui, "parameter")).desired_width(90.0).id_salt("me_np_k"));
+        ui.add(egui::TextEdit::singleline(&mut ed.new_param.1).hint_text(crate::i18n::tr(ui, "value")).desired_width(140.0).id_salt("me_np_v"));
         let key = ed.new_param.0.trim().to_string();
-        if ui.add_enabled(!key.is_empty(), egui::Button::new("Add")).clicked() {
+        if ui.add_enabled(!key.is_empty(), egui::Button::new(crate::i18n::tr(ui, "Add"))).clicked() {
             let raw = ed.new_param.1.clone();
             let v = serde_json::from_str::<Json>(&raw).unwrap_or(Json::String(raw));
             if let Some(StepKind::Command { params, .. }) = step_mut(&mut ed.draft.steps, path).map(|s| &mut s.kind)
@@ -2052,7 +2088,9 @@ fn command_fields(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Edit
 
 fn inputs_tab(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) {
     let t = Tokens::get(ui.ctx());
-    ui.label(egui::RichText::new("The ranges the macro works on. Each is checked before the macro runs.").small().color(t.text_dim));
+    ui.label(
+        egui::RichText::new(crate::i18n::tr(ui, "The ranges the macro works on. Each is checked before the macro runs.")).small().color(t.text_dim),
+    );
     ui.horizontal_wrapped(|ui| {
         for (k, i) in ed.draft.inputs.iter().enumerate() {
             if ui.selectable_label(ed.input == k, i.name.as_str()).clicked() {
@@ -2073,7 +2111,7 @@ fn inputs_tab(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) 
     });
     let k = ed.input;
     let Some(mut i) = ed.draft.inputs.get(k).cloned() else {
-        ui.label(egui::RichText::new("No inputs: the macro works on fixed cells only.").color(t.text_dim));
+        ui.label(egui::RichText::new(crate::i18n::tr(ui, "No inputs: the macro works on fixed cells only.")).color(t.text_dim));
         return;
     };
     let before = i.clone();
@@ -2084,30 +2122,32 @@ fn inputs_tab(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) 
         ui.end_row();
         ui.label(crate::i18n::tr(ui, "Shape:"));
         ui.horizontal(|ui| {
-            ui.radio_value(&mut i.kind, InputKind::Range, "range");
-            ui.radio_value(&mut i.kind, InputKind::Cell, "single cell");
+            ui.radio_value(&mut i.kind, InputKind::Range, crate::i18n::tr(ui, "range"));
+            ui.radio_value(&mut i.kind, InputKind::Cell, crate::i18n::tr(ui, "single cell"));
         });
         ui.end_row();
         if i.kind == InputKind::Range {
             ui.label(crate::i18n::tr(ui, "Data rows:"));
             ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut i.rows[0]).range(0..=1_048_576).prefix("at least "));
+                ui.add(egui::DragValue::new(&mut i.rows[0]).range(0..=1_048_576).prefix(crate::i18n::tr(ui, "at least ")));
+                let lang = crate::i18n::current(ui.ctx());
                 ui.add(
                     egui::DragValue::new(&mut i.rows[1])
                         .range(0..=1_048_576)
-                        .prefix("at most ")
-                        .custom_formatter(|v, _| if v == 0.0 { "any".into() } else { format!("{v}") }),
+                        .prefix(crate::i18n::tr(ui, "at most "))
+                        .custom_formatter(|v, _| if v == 0.0 { lang.tr("any").to_string() } else { format!("{v}") }),
                 );
             });
             ui.end_row();
             ui.label(crate::i18n::tr(ui, "Columns:"));
             ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut i.cols[0]).range(0..=16_384).prefix("at least "));
+                ui.add(egui::DragValue::new(&mut i.cols[0]).range(0..=16_384).prefix(crate::i18n::tr(ui, "at least ")));
+                let lang = crate::i18n::current(ui.ctx());
                 ui.add(
                     egui::DragValue::new(&mut i.cols[1])
                         .range(0..=16_384)
-                        .prefix("at most ")
-                        .custom_formatter(|v, _| if v == 0.0 { "any".into() } else { format!("{v}") }),
+                        .prefix(crate::i18n::tr(ui, "at most "))
+                        .custom_formatter(|v, _| if v == 0.0 { lang.tr("any").to_string() } else { format!("{v}") }),
                 );
             });
             ui.end_row();
@@ -2116,7 +2156,7 @@ fn inputs_tab(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) 
             ui.end_row();
         }
         ui.label("");
-        ui.checkbox(&mut i.non_empty, "Every cell must hold something");
+        ui.checkbox(&mut i.non_empty, crate::i18n::tr(ui, "Every cell must hold something"));
         ui.end_row();
     });
     // Column types, one per column of the example (or of the list so far).

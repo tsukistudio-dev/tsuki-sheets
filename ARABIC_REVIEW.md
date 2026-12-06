@@ -602,3 +602,32 @@ placeholders keep their English names so the shape stays checkable:
 Step Into is now «خطوة واحدة», matching Excel's own Arabic for that button. That is also the label on
 the editor toolbar's Step button, so the two share one Arabic phrase - which is what Excel does - and
 they never appear in the same window.
+
+## The step inspector (added 2026-12-06)
+
+The desktop capture of the editor with a real macro in it showed the inspector still English - a
+surface that had never been seen because every earlier render showed the editor's empty state.
+
+| English | Arabic |
+| --- | --- |
+| Step {step} · {title} | الخطوة {step} · {title} |
+| Enter Cell (the step's action, from the command's label) | تعيين خلية |
+| Enabled | ممكّنة |
+| Breakpoint | نقطة توقف |
+| Relative | مرجع نسبي |
+| Absolute | مرجع مطلق |
+| parameter (the new-parameter hint) | المعامل |
+| value | القيمة |
+| Remove this parameter | إزالة هذا المعامل |
+| The ranges the macro works on. Each is checked before the macro runs. | النطاقات التي يعمل عليها الماكرو. يُتحقق من كل منها قبل تشغيل الماكرو. |
+| No inputs: the macro works on fixed cells only. | لا توجد مدخلات: يعمل الماكرو على خلايا ثابتة فقط. |
+| Every cell must hold something | يجب أن تحتوي كل خلية على شيء |
+| range / single cell (the input's shape) | نطاق / خلية واحدة |
+| at least / at most / any | بحد أدنى / بحد أقصى / أي |
+
+The step's engine id (`cell.set`) is no longer drawn in the header: the header says what the step
+does in the interface's language, and the id is the tooltip, since it is what the engine and a macro
+file call the step.
+
+«ممكّنة» is feminine because it agrees with «خطوة»; if the pair «ممكّنة / نقطة توقف» reads oddly
+together, the checkbox labels are the thing to reword.
