@@ -1534,7 +1534,7 @@ fn step_list(app: &mut SheetApp, ui: &mut Ui, ed: &mut Editor, debugging: bool) 
                     plain
                 } else {
                     ui.painter().layout_job(egui::text::LayoutJob {
-                        wrap: egui::text::TextWrapping { max_width: wrap, break_anywhere: true, overflow_character: None },
+                        wrap: egui::text::TextWrapping { max_width: wrap, break_anywhere: true, overflow_character: None, ..Default::default() },
                         ..egui::text::LayoutJob::simple(text.clone(), font, t.text, wrap)
                     })
                 }
