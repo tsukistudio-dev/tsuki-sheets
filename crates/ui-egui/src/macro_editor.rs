@@ -1323,7 +1323,10 @@ fn body(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) {
     ui.separator();
     let avail = ui.available_size();
     // The step list takes about half; in a narrow window the inspector keeps room for its tabs.
-    let left_w = (avail.x * 0.52).max(300.0).min((avail.x - 190.0).max(160.0));
+    // In Arabic the form's labels are the last cell of each row and need more room than the list
+    // does, so the list gives some of its half away.
+    let list_share = if crate::mirror::is_rtl(ui) { 0.42 } else { 0.52 };
+    let left_w = (avail.x * list_share).max(300.0).min((avail.x - 190.0).max(160.0));
     // The step list paints its rows by hand and mirrors itself, so its pane keeps the neutral
     // layout and is not flipped twice; the picker and the inspector are built from widgets and
     // follow the interface's direction like the rows above them.
