@@ -681,3 +681,22 @@ The line above the step list now says what the run is doing in the interface's l
 
 The values after «يعمل مع:» are named as the inspector names them («الخلية», «المحتوى») with each
 value isolated, instead of the params as JSON.
+
+## The Inputs tab (added 2026-12-06)
+
+Seen in pixels for the first time on capture 47688210945: the sentences and the shape radios were
+already Arabic, and this pass finished the rest.
+
+| English | Arabic |
+| --- | --- |
+| Add / Remove | إضافة / إزالة |
+| Name: | الاسم: |
+| Column {n} | العمود {n} |
+| anything / numbers / text / dates / TRUE or FALSE | أي شيء / أرقام / نص / تواريخ / صواب أو خطأ |
+| Always run on this range | يعمل دائمًا على هذا النطاق |
+| Otherwise the macro runs on the selection | وإلا يعمل الماكرو على التحديد |
+
+The example sentence used to carry the English button names inside it
+(«مثال (ما تستخدمه Check وRun وDebug هنا):»); it now names them as the toolbar does:
+«مثال (ما تستخدمه «تحقق» و«تشغيل» وتصحيح الأخطاء هنا):». «تصحيح الأخطاء» is the debugger, and it is
+open to review.

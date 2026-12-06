@@ -1513,9 +1513,12 @@ fn step_list(app: &mut SheetApp, ui: &mut Ui, ed: &mut Editor, debugging: bool) 
             let text = step.as_ref().map(|st| summary_in(lang, st)).unwrap_or_default();
             let galley = step.as_ref().map(|_| {
                 let wrap = if rtl { (w - 92.0 - indent - 26.0).max(60.0) } else { (w - 76.0 - indent - 46.0).max(60.0) };
-                let mut job = egui::text::LayoutJob::simple(text.clone(), theme::ui_font(12.5), t.text, wrap);
-                job.halign_min_is_start = false;
-                job.halign = if rtl { egui::Align::RIGHT } else { egui::Align::LEFT };
+                // `break_anywhere`: a formula is one long token with no spaces to break at, so
+                // without it the row stays as wide as the formula and the card clips it away.
+                let job = egui::text::LayoutJob {
+                    wrap: egui::text::TextWrapping { max_width: wrap, break_anywhere: true, overflow_character: None },
+                    ..egui::text::LayoutJob::simple(text.clone(), theme::ui_font(12.5), t.text, wrap)
+                };
                 ui.painter().layout_job(job)
             });
             let height = galley.as_ref().map_or(24.0, |g| (g.size().y + 8.0).max(24.0));
@@ -2245,13 +2248,15 @@ fn inputs_tab(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) 
                 ed.input = k;
             }
         }
-        if ui.small_button("Add").clicked() && ed.draft.inputs.len() < 64 {
+        if ui.small_button(crate::i18n::tr(ui, "Add")).clicked() && ed.draft.inputs.len() < 64 {
             let n = (2..).map(|k| format!("Input{k}")).find(|n| !ed.draft.inputs.iter().any(|i| i.name.eq_ignore_ascii_case(n))).unwrap_or_default();
             ed.draft.inputs.push(NamedInput { name: n, ..Default::default() });
             ed.input = ed.draft.inputs.len() - 1;
             ed.dirty = true;
         }
-        if ui.add_enabled(!ed.draft.inputs.is_empty(), egui::Button::new("Remove").small()).clicked() && ed.input < ed.draft.inputs.len() {
+        if ui.add_enabled(!ed.draft.inputs.is_empty(), egui::Button::new(crate::i18n::tr(ui, "Remove")).small()).clicked()
+            && ed.input < ed.draft.inputs.len()
+        {
             ed.draft.inputs.remove(ed.input);
             ed.input = ed.input.saturating_sub(1);
             ed.dirty = true;
@@ -2265,7 +2270,7 @@ fn inputs_tab(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) 
     let before = i.clone();
     ui.separator();
     egui::Grid::new("me_input").num_columns(2).spacing(vec2(8.0, 4.0)).show(ui, |ui| {
-        ui.label("Name:");
+        ui.label(crate::i18n::tr(ui, "Name:"));
         ui.add(egui::TextEdit::singleline(&mut i.name).desired_width(140.0).id_salt("me_in_name"));
         ui.end_row();
         ui.label(crate::i18n::tr(ui, "Shape:"));
@@ -2314,13 +2319,17 @@ fn inputs_tab(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) 
         let headers = if k == 0 { example_headers(app, &ed.example, i.header) } else { vec![] };
         egui::Grid::new("me_types").num_columns(2).show(ui, |ui| {
             for c in 0..ncols {
-                let label = headers.get(c).filter(|h| !h.is_empty()).cloned().unwrap_or_else(|| format!("Column {}", c + 1));
+                let label = headers
+                    .get(c)
+                    .filter(|h| !h.is_empty())
+                    .cloned()
+                    .unwrap_or_else(|| crate::i18n::current(ui.ctx()).tr_fill("Column {n}", &[("n", &(c + 1).to_string())]));
                 ui.label(label);
                 let mut ty = i.col_types.get(c).copied().unwrap_or(ColType::Any);
                 let before_ty = ty;
-                egui::ComboBox::from_id_salt(("me_ty", c)).selected_text(type_name(ty)).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt(("me_ty", c)).selected_text(crate::i18n::tr(ui, type_name(ty))).show_ui(ui, |ui| {
                     for x in [ColType::Any, ColType::Number, ColType::Text, ColType::Date, ColType::Bool] {
-                        ui.selectable_value(&mut ty, x, type_name(x));
+                        ui.selectable_value(&mut ty, x, crate::i18n::tr(ui, type_name(x)));
                     }
                 });
                 if ty != before_ty {
@@ -2352,7 +2361,10 @@ fn inputs_tab(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor) 
                 use_selection_as_example(app, ed);
             }
             let mut fixed = ed.draft.inputs.first().is_some_and(|i| i.default_ref.is_some());
-            if ui.checkbox(&mut fixed, "Always run on this range").on_hover_text("Otherwise the macro runs on the selection").changed()
+            if ui
+                .checkbox(&mut fixed, crate::i18n::tr(ui, "Always run on this range"))
+                .on_hover_text(crate::i18n::tr(ui, "Otherwise the macro runs on the selection"))
+                .changed()
                 && let Some(first) = ed.draft.inputs.first_mut()
             {
                 first.default_ref = fixed.then(|| ed.example.clone());
