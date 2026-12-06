@@ -982,9 +982,20 @@ pub fn window(app: &mut SheetApp, ctx: &egui::Context, d: &mut Dialog, open: &mu
         ed.tab = match d.tab.as_str() {
             "inputs" => Tab::Inputs,
             "output" => Tab::Output,
+            // The Add Step picker is a surface of its own, and nothing outside could open it.
+            "picker" => {
+                ed.picker = Some(Picker::default());
+                Tab::Step
+            }
             _ => Tab::Step,
         };
         d.tab.clear();
+    }
+    if !d.search.is_empty() {
+        if let Some(pk) = ed.picker.as_mut() {
+            pk.search = d.search.clone();
+        }
+        d.search.clear();
     }
     if ed.start_check {
         ed.start_check = false;
@@ -1459,10 +1470,10 @@ fn status_line(app: &SheetApp, ui: &mut Ui, ed: &Editor, t: &Tokens) {
     if app.grid.macro_overlay.is_some() {
         ui.horizontal(|ui| {
             for (label, c) in [
-                ("Inputs", t.sheet_macro_input),
-                ("Writes", t.sheet_macro_footprint),
-                ("Writes over data", t.sheet_macro_conflict),
-                ("Current step", t.sheet_macro_target),
+                (crate::i18n::tr(ui, "Inputs"), t.sheet_macro_input),
+                (crate::i18n::tr(ui, "Writes"), t.sheet_macro_footprint),
+                (crate::i18n::tr(ui, "Writes over data"), t.sheet_macro_conflict),
+                (crate::i18n::tr(ui, "Current step"), t.sheet_macro_target),
             ] {
                 let (r, _) = ui.allocate_exact_size(vec2(12.0, 12.0), Sense::hover());
                 ui.painter().rect_filled(r, 2.0, c);
@@ -1513,13 +1524,20 @@ fn step_list(app: &mut SheetApp, ui: &mut Ui, ed: &mut Editor, debugging: bool) 
             let text = step.as_ref().map(|st| summary_in(lang, st)).unwrap_or_default();
             let galley = step.as_ref().map(|_| {
                 let wrap = if rtl { (w - 92.0 - indent - 26.0).max(60.0) } else { (w - 76.0 - indent - 46.0).max(60.0) };
-                // `break_anywhere`: a formula is one long token with no spaces to break at, so
-                // without it the row stays as wide as the formula and the card clips it away.
-                let job = egui::text::LayoutJob {
-                    wrap: egui::text::TextWrapping { max_width: wrap, break_anywhere: true, overflow_character: None },
-                    ..egui::text::LayoutJob::simple(text.clone(), theme::ui_font(12.5), t.text, wrap)
-                };
-                ui.painter().layout_job(job)
+                // At spaces first, so Arabic prose is never broken mid-word (a mid-word break
+                // takes the letter shaping with it). Only a card that still cannot fit - because a
+                // formula is one long token with nothing to break at - is laid out again allowing
+                // a break anywhere, which is what keeps the whole formula on screen.
+                let font = theme::ui_font(12.5);
+                let plain = ui.painter().layout_job(egui::text::LayoutJob::simple(text.clone(), font.clone(), t.text, wrap));
+                if plain.size().x <= wrap + 0.5 {
+                    plain
+                } else {
+                    ui.painter().layout_job(egui::text::LayoutJob {
+                        wrap: egui::text::TextWrapping { max_width: wrap, break_anywhere: true, overflow_character: None },
+                        ..egui::text::LayoutJob::simple(text.clone(), font, t.text, wrap)
+                    })
+                }
             });
             let height = galley.as_ref().map_or(24.0, |g| (g.size().y + 8.0).max(24.0));
             let (rect, resp) = ui.allocate_exact_size(vec2(w, height), Sense::click_and_drag());
@@ -1752,8 +1770,9 @@ fn picker(ui: &mut Ui, ed: &mut Editor) {
     let Some(pk) = ed.picker.as_mut() else { return };
     let t = Tokens::get(ui.ctx());
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new(if pk.replace.is_some() { "Change the command" } else { "Add a step" }).strong());
-        if ui.small_button("Cancel").clicked() {
+        let head = if pk.replace.is_some() { crate::i18n::tr(ui, "Change the command") } else { crate::i18n::tr(ui, "Add a step") };
+        ui.label(egui::RichText::new(head).strong());
+        if ui.small_button(crate::i18n::tr(ui, "Cancel")).clicked() {
             pk.search = "\u{1}".into();
         }
     });
@@ -1763,7 +1782,7 @@ fn picker(ui: &mut Ui, ed: &mut Editor) {
     }
     let r = ui.add(
         egui::TextEdit::singleline(&mut pk.search)
-            .hint_text("Search commands, e.g. bold, sort, set…")
+            .hint_text(crate::i18n::tr(ui, "Search commands, e.g. bold, sort, set…"))
             .desired_width(f32::INFINITY)
             .id_salt("me_pick"),
     );
@@ -1785,14 +1804,14 @@ fn picker(ui: &mut Ui, ed: &mut Editor) {
     let mut chosen = ui.input(|i| i.key_pressed(egui::Key::Enter)).then_some(pk.index);
     egui::ScrollArea::vertical().id_salt("me_pick_list").auto_shrink([false, false]).show(ui, |ui| {
         for (i, (id, label, menu)) in items.iter().enumerate() {
-            let r = ui.add(egui::Button::selectable(i == pk.index, label.as_str()).min_size(vec2(ui.available_width(), 20.0)));
+            let r = ui.add(egui::Button::selectable(i == pk.index, crate::i18n::tr(ui, label)).min_size(vec2(ui.available_width(), 20.0)));
             if r.clicked() {
                 chosen = Some(i);
             }
             r.on_hover_text(format!("{id}  {menu}"));
         }
         if items.is_empty() {
-            ui.label(egui::RichText::new("No command matches.").color(t.text_dim));
+            ui.label(egui::RichText::new(crate::i18n::tr(ui, "No command matches.")).color(t.text_dim));
         }
     });
     let Some(item) = chosen.and_then(|i| items.get(i)).map(|x| x.0.clone()) else { return };

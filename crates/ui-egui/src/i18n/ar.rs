@@ -1258,7 +1258,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
             "لا توجد خطوات بعد. تختار «إضافة خطوة» أمراً، أو تسجل خطوة عبر «أتمتة › تسجيل ماكرو»."
         }
         "Check shows on the grid what the macro reads and writes. Click a step's gutter to set a breakpoint." => {
-            "يعرض «فحص» على الشبكة ما يقرأه الماكرو ويكتبه. انقر هامش الخطوة لتعيين نقطة توقف."
+            "يعرض «تحقق» على الشبكة ما يقرأه الماكرو ويكتبه. انقر هامش الخطوة لتعيين نقطة توقف."
         }
         "Runs with:" => "يعمل مع:",
         "Step Into" => "خطوة واحدة",
@@ -1334,6 +1334,13 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Column {n}" => "العمود {n}",
         "Always run on this range" => "يعمل دائمًا على هذا النطاق",
         "Otherwise the macro runs on the selection" => "وإلا يعمل الماكرو على التحديد",
+        "Add a step" => "إضافة خطوة",
+        "Change the command" => "تغيير الأمر",
+        "Search commands, e.g. bold, sort, set…" => "ابحث في الأوامر، مثل غامق أو فرز أو تعيين…",
+        "No command matches." => "لا يوجد أمر مطابق.",
+        "Writes" => "كتابة",
+        "Writes over data" => "كتابة فوق بيانات",
+        "Current step" => "الخطوة الحالية",
         "Formula" => "صيغة",
         "More Rules…" => "قواعد أخرى…",
         "Theme Colors" => "ألوان النسق",
