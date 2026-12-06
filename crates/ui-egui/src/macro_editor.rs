@@ -1046,7 +1046,15 @@ pub fn window(app: &mut SheetApp, ctx: &egui::Context, d: &mut Dialog, open: &mu
                     apply_ref_value(&mut ed, d, &key);
                     return;
                 }
-                body(app, ui, d, &mut ed);
+                // The whole editor is laid out in the interface's direction, once, here: a
+                // top-down layout whose cross alignment is the far side is what egui's own
+                // `horizontal` reads to decide which way a row runs, so every row below this -
+                // toolbar, status block, tabs, picker, form - follows without being mirrored by
+                // hand. The step list paints by hand and mirrors itself (`step_list`).
+                let dir = if crate::mirror::is_rtl(ui) { egui::Align::Max } else { egui::Align::Min };
+                ui.with_layout(egui::Layout::top_down(dir), |ui| {
+                    body(app, ui, d, &mut ed);
+                });
             });
         });
     if ed.refs.pick.is_some() && !ed.refs.drawn {
