@@ -576,7 +576,7 @@ and the relative-references checkbox are their own literals, so the first pass h
 
 | English | Arabic |
 | --- | --- |
-| Step Into | خطوة إلى داخل |
+| Step Into | خطوة واحدة (Excel's own wording) |
 | Create | إنشاء |
 | Options… | خيارات… |
 | Open the macro in the step editor and stop before its first step | فتح الماكرو في محرر الخطوات والتوقف قبل خطوته الأولى |
@@ -584,3 +584,21 @@ and the relative-references checkbox are their own literals, so the first pass h
 
 Run, Edit, Delete, Cancel, OK, Description and Use Relative References already had rows and are now
 drawn through them.
+
+### Macro editor status lines (added 2026-12-06)
+
+The debugger's status line is built from parts, so it needed `tr_fill` rather than a plain row. The
+placeholders keep their English names so the shape stays checkable:
+
+| English | Arabic |
+| --- | --- |
+| Paused before step {step} · {what} | متوقف قبل الخطوة {step} · {what} |
+| · pass {at} of {of} | · الدورة {at} من {of} |
+| · at a breakpoint | · عند نقطة توقف |
+| Changed so far: {cells} | تغيّر حتى الآن: {cells} |
+| nothing | لا شيء |
+| First row holds column names | الصف الأول يحتوي أسماء الأعمدة |
+
+Step Into is now «خطوة واحدة», matching Excel's own Arabic for that button. That is also the label on
+the editor toolbar's Step button, so the two share one Arabic phrase - which is what Excel does - and
+they never appear in the same window.
