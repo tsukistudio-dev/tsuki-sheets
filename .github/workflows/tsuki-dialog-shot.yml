@@ -17,6 +17,9 @@ on:
       tab:
         description: "Tab inside the dialog, when it has tabs (empty: the dialog's own default)"
         default: ""
+      pane:
+        description: "Task pane to open beside the grid, e.g. comments, watch, selection, formatChart (empty: none)"
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -45,6 +48,10 @@ jobs:
               name="$name-${{ inputs.tab }}"
             fi
             extra=(--dialog "$dialog")
+          fi
+          if [ -n "${{ inputs.pane }}" ]; then
+            extra+=(--pane "${{ inputs.pane }}")
+            name="$name-${{ inputs.pane }}"
           fi
           echo "dialog argument: $dialog"
           cargo run --release -p gridcraft-ui-egui --example snapshot -- --sample sales --size 1000x700 --scale 1 "${extra[@]}" --language "${{ inputs.language }}" "shots/$name-${{ inputs.language }}.png" 2>&1 | tail -5

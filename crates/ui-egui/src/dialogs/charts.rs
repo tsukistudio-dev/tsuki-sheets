@@ -155,7 +155,7 @@ pub(super) fn select_data(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog,
                     if ui.small_button(crate::i18n::current(ui.ctx()).tr("Keep")).clicked() {
                         remove.retain(|x| *x != i);
                     }
-                } else if ui.add_enabled(kept > 1, egui::Button::new("Remove").small()).clicked() {
+                } else if ui.add_enabled(kept > 1, egui::Button::new(crate::i18n::current(ui.ctx()).tr("Remove")).small()).clicked() {
                     remove.push(i);
                 }
             });
