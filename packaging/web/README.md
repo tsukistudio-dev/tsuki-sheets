@@ -163,7 +163,7 @@ Every GridCraft web build puts `window.gridcraft` on the page, from [`craft-web-
 
 ```js
 const book = await gridcraft.docInspect();               // sheets, used ranges, tables, charts, names, selection
-await gridcraft.execute("cell.set", { cell: "A1", input: "Total" });
+await tsukisheets.execute("cell.set", { cell: "A1", input: "Total" });
 const { data } = await gridcraft.screenshot();          // the canvas as PNG (base64)
 ```
 

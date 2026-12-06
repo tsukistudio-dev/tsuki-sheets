@@ -33,7 +33,7 @@ jobs:
           }
           function Files {
             $d = "$env:LOCALAPPDATA\Programs\Tsuki Studio\Tsuki Sheets"
-            if (Test-Path $d) { "dir exists: $d"; (Get-ChildItem $d -Recurse -File | Measure-Object).Count; (Get-Item "$d\gridcraft.exe" -ErrorAction SilentlyContinue).Length } else { "dir missing: $d" }
+            if (Test-Path $d) { "dir exists: $d"; (Get-ChildItem $d -Recurse -File | Measure-Object).Count; (Get-Item "$d\tsukisheets.exe" -ErrorAction SilentlyContinue).Length } else { "dir missing: $d" }
           }
           $old = (Get-ChildItem old/*.msi).FullName
           $new = (Get-ChildItem new/*.msi).FullName

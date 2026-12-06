@@ -8,7 +8,7 @@ Early alpha. The installers have not been tested on a real Windows machine by th
 ## Install
 Download from https://github.com/tsukistudio-dev/tsuki-sheets/releases
 - MSI installer: x64 or ARM64. Per-user install needs no administrator rights.
-- Portable zip: unzip and run gridcraft.exe (the program file keeps its upstream name).
+- Portable zip: unzip and run tsukisheets.exe (the program file keeps its upstream name).
 Check the download against SHA256SUMS.txt from the same release.
 
 ## Known limits (verified)

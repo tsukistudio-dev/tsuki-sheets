@@ -1,4 +1,4 @@
-//! Windows only: embed the app icon and version info (VERSIONINFO) into `gridcraft.exe`, so it
+//! Windows only: embed the app icon and version info (VERSIONINFO) into `tsukisheets.exe`, so it
 //! shows in Explorer, the taskbar, the Start menu and Alt-Tab.
 //!
 //! On every other target this does nothing but the channel work. A missing resource compiler is a
@@ -56,7 +56,7 @@ fn main() {
         .set("FileDescription", if nightly { "Tsuki Sheets Nightly spreadsheet" } else { "Tsuki Sheets spreadsheet" })
         .set("CompanyName", "Learning Machines LLC")
         .set("LegalCopyright", "Copyright (c) the Tsuki Sheets authors. MIT OR Apache-2.0.")
-        .set("OriginalFilename", "gridcraft.exe")
+        .set("OriginalFilename", "tsukisheets.exe")
         .set("InternalName", "gridcraft");
     if nightly {
         // The Launcher compares the PE ProductVersion with the exact feed identity.
@@ -67,6 +67,6 @@ fn main() {
             eprintln!("embedding Windows resources failed: {e}");
             std::process::exit(1);
         }
-        println!("cargo:warning=gridcraft.exe built without icon/version resources: {e}");
+        println!("cargo:warning=tsukisheets.exe built without icon/version resources: {e}");
     }
 }

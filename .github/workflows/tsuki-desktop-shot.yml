@@ -57,8 +57,8 @@ jobs:
           SEARCH: ${{ inputs.search }}
         run: |
           New-Item -ItemType Directory -Force out | Out-Null
-          $exe = (Resolve-Path target/release/gridcraft.exe).Path
-          $cli = (Resolve-Path target/release/gridcraft-cli.exe).Path
+          $exe = (Resolve-Path target/release/tsukisheets.exe).Path
+          $cli = (Resolve-Path target/release/tsukisheets-cli.exe).Path
           $file = (Resolve-Path "fx/${{ inputs.fixture }}").Path
           $env:GRIDCRAFT_CONTROL_TOKEN = "tsuki-desktop-shot-token"
           $out = (Resolve-Path out).Path

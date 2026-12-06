@@ -36,8 +36,8 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force out | Out-Null
           $report = Join-Path $PWD 'out/arabic-report.txt'
-          $exe = (Get-ChildItem app -Recurse -Filter gridcraft.exe | Select-Object -First 1).FullName
-          $cli = (Get-ChildItem app -Recurse -Filter gridcraft-cli.exe | Select-Object -First 1).FullName
+          $exe = (Get-ChildItem app -Recurse -Filter tsukisheets.exe | Select-Object -First 1).FullName
+          $cli = (Get-ChildItem app -Recurse -Filter tsukisheets-cli.exe | Select-Object -First 1).FullName
           $env:GRIDCRAFT_CONTROL_TOKEN = 'tsuki-arabic-desktop-check-token'
           $proc = Start-Process $exe -ArgumentList '--control','7979' -PassThru
           Start-Sleep -Seconds 20

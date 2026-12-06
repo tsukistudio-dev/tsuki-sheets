@@ -18,7 +18,7 @@
   imports keys.
 
 .EXAMPLE
-  pwsh packaging/windows/sign.ps1 dist/gridcraft.exe dist/gridcraft.msi
+  pwsh packaging/windows/sign.ps1 dist/tsukisheets.exe dist/gridcraft.msi
 #>
 param(
   [Parameter(Position = 0, ValueFromRemainingArguments = $true)]
