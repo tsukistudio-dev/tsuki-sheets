@@ -2203,7 +2203,7 @@ fn command_fields(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Edit
                         }
                         Json::String(s) => {
                             let mut text = s.clone();
-                            if ui.add(egui::TextEdit::singleline(&mut text).desired_width(220.0).id_salt(("me_p", path, k))).changed() {
+                            if ui.add(egui::TextEdit::singleline(&mut text).desired_width(170.0).id_salt(("me_p", path, k))).changed() {
                                 set = Some((k.clone(), json!(text)));
                             }
                         }
@@ -2225,7 +2225,7 @@ fn command_fields(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Edit
                             let ok = serde_json::from_str::<Json>(&text).is_ok();
                             let r = ui.add(
                                 egui::TextEdit::singleline(&mut text)
-                                    .desired_width(220.0)
+                                    .desired_width(170.0)
                                     .font(egui::TextStyle::Monospace)
                                     .text_color(if ok { t.text } else { t.danger })
                                     .id_salt(("me_pj", path, k)),
@@ -2265,8 +2265,8 @@ fn command_fields(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Edit
         }
     }
     ui.horizontal(|ui| {
-        ui.add(egui::TextEdit::singleline(&mut ed.new_param.0).hint_text(crate::i18n::tr(ui, "parameter")).desired_width(90.0).id_salt("me_np_k"));
-        ui.add(egui::TextEdit::singleline(&mut ed.new_param.1).hint_text(crate::i18n::tr(ui, "value")).desired_width(140.0).id_salt("me_np_v"));
+        ui.add(egui::TextEdit::singleline(&mut ed.new_param.0).hint_text(crate::i18n::tr(ui, "parameter")).desired_width(80.0).id_salt("me_np_k"));
+        ui.add(egui::TextEdit::singleline(&mut ed.new_param.1).hint_text(crate::i18n::tr(ui, "value")).desired_width(110.0).id_salt("me_np_v"));
         let key = ed.new_param.0.trim().to_string();
         if ui.add_enabled(!key.is_empty(), egui::Button::new(crate::i18n::tr(ui, "Add"))).clicked() {
             let raw = ed.new_param.1.clone();
